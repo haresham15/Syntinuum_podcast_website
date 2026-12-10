@@ -123,3 +123,26 @@ test("youtubeId format when set", () => {
     assert.ok(has(run([ep({}, { youtubeId: "short" })]), /youtubeId/));
     assert.deepEqual(run([ep({}, { youtubeId: undefined })]), []);
 });
+
+import { validateMetrics } from "./validate-content.lib.mjs";
+
+const epMetric = (over = {}) => ({ id: "episodes", value: 20, display: "20", ...over });
+
+test("metrics: matching episode count passes", () => {
+    assert.deepEqual(validateMetrics([epMetric()], 20), []);
+});
+
+test("metrics: episode count mismatch fails", () => {
+    assert.ok(has(validateMetrics([epMetric()], 21), /episodes value 20 does not match catalog length 21/));
+    assert.ok(has(validateMetrics([epMetric({ display: "19" })], 20), /display/));
+});
+
+test("metrics: missing episodes metric fails", () => {
+    assert.ok(has(validateMetrics([], 20), /missing episodes metric/));
+});
+
+test("metrics: platform split must total reach", () => {
+    const reach = { id: "reach", value: 10, display: "10" };
+    assert.deepEqual(validateMetrics([epMetric(), reach], 20, [{ value: 4 }, { value: 6 }]), []);
+    assert.ok(has(validateMetrics([epMetric(), reach], 20, [{ value: 4 }]), /platform split totals 4/));
+});
