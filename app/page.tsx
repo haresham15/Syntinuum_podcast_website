@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import Hero from '@/components/sections/Hero';
+import Act1Hero from '@/components/acts/Act1Hero';
+import PolarityZone from '@/components/scroll/PolarityZone';
 import About from '@/components/sections/About';
 import HistorySwitch from '@/components/sections/HistorySwitch';
 import Episodes from '@/components/sections/Episodes';
@@ -30,8 +31,10 @@ export default function Home() {
     return (
         <main className="min-h-screen">
             <JsonLd />
-            <Hero />
-            <About />
+            <Act1Hero />
+            <PolarityZone polarity="light">
+                <About />
+            </PolarityZone>
             <HistorySwitch />
             <Achievements />
             <Episodes />

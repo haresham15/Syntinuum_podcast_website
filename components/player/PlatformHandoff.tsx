@@ -53,14 +53,15 @@ export default function PlatformHandoff({ episode, className = "" }: { episode: 
                 aria-expanded={open}
                 aria-controls={id}
                 onClick={() => setOpen((o) => !o)}
-                className={`grid size-9 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${focusRing}`}
+                className={`grid size-9 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-(--hairline) hover:text-(--text) ${focusRing}`}
             >
                 <Headphones size={18} aria-hidden />
             </button>
             {open && (
                 <div
                     id={id}
-                    className="absolute bottom-full right-0 z-10 mb-3 flex w-48 flex-col rounded-2xl bg-(--surface-raised) p-1.5 shadow-2xl ring-1 ring-white/15"
+                    data-lenis-prevent=""
+                    className="absolute bottom-full right-0 z-10 mb-3 flex w-48 flex-col rounded-2xl bg-(--surface-raised) p-1.5 shadow-2xl ring-1 ring-(--hairline)"
                 >
                     {links.map((l) => (
                         <a
@@ -68,7 +69,7 @@ export default function PlatformHandoff({ episode, className = "" }: { episode: 
                             href={l.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-(--text) transition-colors hover:bg-white/10 ${focusRing}`}
+                            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-(--text) transition-colors hover:bg-(--hairline) ${focusRing}`}
                         >
                             <span className="size-2 rounded-full" style={{ background: l.dot }} aria-hidden />
                             {l.label}

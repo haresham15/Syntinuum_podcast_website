@@ -15,7 +15,7 @@ export default function About() {
                     initial={{ opacity: 0, x: -50 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    className="w-full md:w-1/3 relative rounded-2xl overflow-hidden group border border-zinc-800"
+                    className="w-full md:w-1/3 relative rounded-2xl overflow-hidden group border border-(--hairline)"
                 >
                     <div className="absolute inset-0 bg-gradient-to-br from-neon-purple/20 to-transparent opacity-50 group-hover:opacity-0 transition-opacity z-10" />
 
@@ -41,21 +41,21 @@ export default function About() {
                         viewport={{ once: true }}
                         className="mb-8"
                     >
-                        <div className="flex items-center gap-2 text-neon-primary font-mono text-sm mb-4">
+                        <div className="flex items-center gap-2 text-(--cyan-text) font-mono text-sm mb-4">
                             <Terminal size={16} />
                             <span>About the Show</span>
                         </div>
                         <h2 className="text-4xl md:text-5xl font-bold mb-6">The Architect</h2>
-                        <div className="space-y-4 text-zinc-400 leading-relaxed text-lg">
+                        <div className="space-y-4 text-(--text-muted) leading-relaxed text-lg">
                             <p>
-                                <span className="text-white font-semibold">Haresh Murugesan</span>{" // Computer Science Engineering Student @ OSU."}
+                                <span className="text-(--text) font-semibold">Haresh Murugesan</span>{" // Computer Science Engineering Student @ OSU."}
                             </p>
                             <p>
                                 The world is a rapidly compiling codebase. New frameworks for living are introduced daily.
                                 Most change people&apos;s lives in small ways. Others are generational creations helping millions navigate the world.
                             </p>
                             <p>
-                                <strong className="text-white">Syntinuum</strong> (formerly Adapt) documents this new reality.
+                                <strong className="text-(--text)">Syntinuum</strong> (formerly Adapt) documents this new reality.
                                 We look at innovations and inventions in their earliest form, while they are still being put through countless stress tests and their creators are continuously testing how they will change the world.
                                 Our goal is to document the progress of these creations and motivate the next generation to keep building toward meaningful change.
                             </p>
@@ -63,15 +63,15 @@ export default function About() {
                     </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-lg">
-                            <Cpu className="text-neon-blue mb-2" />
-                            <h3 className="text-white font-bold mb-1">Tech Implementations</h3>
-                            <p className="text-sm text-zinc-500">Analysis of emerging tech stacks in material reality.</p>
+                        <div className="p-4 bg-(--surface-raised) border border-(--hairline) rounded-lg">
+                            <Cpu className="text-(--cyan-text) mb-2" />
+                            <h3 className="text-(--text) font-bold mb-1">Tech Implementations</h3>
+                            <p className="text-sm text-(--text-muted)">Analysis of emerging tech stacks in material reality.</p>
                         </div>
-                        <div className="p-4 bg-zinc-900/50 border border-zinc-800 rounded-lg">
-                            <Terminal className="text-neon-purple mb-2" />
-                            <h3 className="text-white font-bold mb-1">System Updates</h3>
-                            <p className="text-sm text-zinc-500">Tracking the evolution of global adaptation strategies.</p>
+                        <div className="p-4 bg-(--surface-raised) border border-(--hairline) rounded-lg">
+                            <Terminal className="text-(--amber-text) mb-2" />
+                            <h3 className="text-(--text) font-bold mb-1">System Updates</h3>
+                            <p className="text-sm text-(--text-muted)">Tracking the evolution of global adaptation strategies.</p>
                         </div>
                     </div>
                 </div>

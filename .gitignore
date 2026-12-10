@@ -5,3 +5,4 @@ tsconfig.tsbuildinfo
 .superpowers/
 .env*.local
 /shots/
+.playwright-mcp/

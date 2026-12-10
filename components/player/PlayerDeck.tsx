@@ -14,7 +14,7 @@ import WaveformScrubber from "./WaveformScrubber";
 import { formatTime } from "./format-time";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber";
-const iconBtn = `grid size-9 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${focusRing}`;
+const iconBtn = `grid size-9 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-(--hairline) hover:text-(--text) ${focusRing}`;
 
 function Clock() {
     const t = useAudio((s) => s.currentTime);
@@ -31,7 +31,7 @@ function MobileProgress() {
     const d = useAudio((s) => s.duration);
     const pct = d > 0 ? Math.min(100, (t / d) * 100) : 0;
     return (
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-white/10 md:hidden" aria-hidden>
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-(--hairline) md:hidden" aria-hidden>
             <div className="h-full bg-amber" style={{ width: `${pct}%` }} />
         </div>
     );
@@ -44,7 +44,7 @@ function RateButton() {
             type="button"
             onClick={() => audioStore.getState().cycleRate()}
             aria-label={`Playback speed ${rate}x, change`}
-            className={`hidden h-9 min-w-11 shrink-0 items-center justify-center rounded-full px-2 font-mono text-xs tabular-nums text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) md:inline-flex ${focusRing}`}
+            className={`hidden h-9 min-w-11 shrink-0 items-center justify-center rounded-full px-2 font-mono text-xs tabular-nums text-(--text-muted) transition-colors hover:bg-(--hairline) hover:text-(--text) md:inline-flex ${focusRing}`}
         >
             {rate}x
         </button>
@@ -149,7 +149,7 @@ export default function PlayerDeck() {
 function DeckFace({ episode, playing, failed }: { episode: PlayerEpisode; playing: boolean; failed: boolean }) {
     return (
         <>
-            <span className="deck-spin relative size-11 shrink-0 overflow-hidden rounded-full ring-1 ring-white/20" data-playing={playing}>
+            <span className="deck-spin relative size-11 shrink-0 overflow-hidden rounded-full ring-1 ring-(--hairline)" data-playing={playing}>
                 <Image src={episode.coverImage} alt="" width={88} height={88} className="size-full object-cover" />
             </span>
             <span className="min-w-0 flex-1">

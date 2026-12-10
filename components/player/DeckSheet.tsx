@@ -8,6 +8,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { audioStore, useAudio, SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/lib/audio/store";
+import { scrollStore } from "@/lib/scroll/store";
 import type { PlayerEpisode } from "@/lib/content/types";
 import { platformLinks } from "./PlatformHandoff";
 import WaveformScrubber from "./WaveformScrubber";
@@ -72,6 +73,8 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
         const prevBody = document.body.style.overflow;
         html.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
+        // Lenis drives the page scroll itself, so overflow alone does not hold it still.
+        const releaseScroll = scrollStore.getState().lockScroll();
 
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
@@ -102,6 +105,7 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
             mq.removeEventListener("change", onMq);
             html.style.overflow = prevHtml;
             document.body.style.overflow = prevBody;
+            releaseScroll();
         };
     }, [onClose]);
 
@@ -112,6 +116,7 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
                 ref={panelRef}
                 role="dialog"
                 aria-modal="true"
+                data-lenis-prevent=""
                 aria-label={`Player: ${episode.title}`}
                 initial={reduced ? false : { y: "100%" }}
                 animate={{ y: 0 }}

@@ -55,9 +55,24 @@
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 }
 
-/* Polarity: a section or the page picks an act; tokens below follow it */
+/* Polarity tokens. Registered so <html> can animate them when the page polarity flips. */
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #07080a; }
+@property --surface-raised { syntax: "<color>"; inherits: true; initial-value: #0e1014; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #f4f1ea; }
+@property --text-muted { syntax: "<color>"; inherits: true; initial-value: #9ca1ab; }
+@property --hairline { syntax: "<color>"; inherits: true; initial-value: rgb(244 241 234 / 0.12); }
+@property --glass { syntax: "<color>"; inherits: true; initial-value: rgb(7 8 10 / 0.55); }
+@property --glass-rim { syntax: "<color>"; inherits: true; initial-value: rgb(255 255 255 / 0.16); }
+@property --amber-text { syntax: "<color>"; inherits: true; initial-value: #e85d2a; }
+@property --cyan-text { syntax: "<color>"; inherits: true; initial-value: #38bdf8; }
+
+/*
+ * Polarity: <html data-polarity> is the page polarity (PolarityZone flips it on scroll).
+ * Any other element with data-polarity pins its own subtree, except scroll zones
+ * (data-polarity-zone), whose content follows the page so it changes with the background.
+ */
 :root,
-[data-polarity="dark"] {
+[data-polarity="dark"]:not([data-polarity-zone]) {
   --surface: var(--color-obsidian);
   --surface-raised: var(--color-obsidian-2);
   --text: var(--color-alabaster);
@@ -65,10 +80,13 @@
   --hairline: rgb(244 241 234 / 0.12);
   --glass: rgb(7 8 10 / 0.55);
   --glass-rim: rgb(255 255 255 / 0.16);
+  --amber-text: var(--color-amber);
+  --cyan-text: var(--color-cyan);
   color-scheme: dark;
 }
 
-[data-polarity="light"] {
+:root[data-polarity="light"],
+[data-polarity="light"]:not([data-polarity-zone]) {
   --surface: var(--color-alabaster);
   --surface-raised: var(--color-alabaster-2);
   --text: var(--color-ink);
@@ -76,7 +94,24 @@
   --hairline: rgb(18 19 22 / 0.14);
   --glass: rgb(244 241 234 / 0.6);
   --glass-rim: rgb(255 255 255 / 0.7);
+  --amber-text: var(--color-amber-ink);
+  --cyan-text: var(--color-cyan-ink);
   color-scheme: light;
+}
+
+/* Page polarity flip: every token eases together, so text never outruns its background. */
+:root {
+  --nav-offset: 5rem; /* fixed navbar clearance for anchor targets */
+  scroll-padding-top: var(--nav-offset);
+  transition:
+    --surface 0.6s ease, --surface-raised 0.6s ease, --text 0.6s ease, --text-muted 0.6s ease,
+    --hairline 0.6s ease, --glass 0.6s ease, --glass-rim 0.6s ease, --amber-text 0.6s ease, --cyan-text 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
 }
 
 html,
@@ -276,4 +311,36 @@ body {
 
 html {
   scroll-padding-bottom: var(--deck-h, 0px);
+}
+
+/* Act 1 hero */
+.hero-glow {
+  background:
+    radial-gradient(55% 50% at 12% 88%, rgb(232 93 42 / 0.16), transparent 70%),
+    radial-gradient(45% 40% at 88% 18%, rgb(56 189 248 / 0.09), transparent 70%);
+}
+
+/* SplitText char masks: room for serif ascenders and the descender of "y" */
+.hero-char-mask {
+  padding-block: 0.1em 0.2em;
+  margin-block: -0.1em -0.2em;
+}
+
+/*
+ * Cold-open gate. The inline script in layout.tsx adds .js to <html> before first paint,
+ * so text that the hero animates in is hidden only when JS runs and motion is allowed.
+ * HeroStage sets it visible on mount; the delayed animation reveals it anyway if the
+ * bundle never runs.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    visibility: hidden;
+    animation: reveal-failsafe 0s 2.5s forwards;
+  }
+}
+
+@keyframes reveal-failsafe {
+  to {
+    visibility: visible;
+  }
 }

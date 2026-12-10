@@ -127,13 +127,17 @@ export default function RootLayout({
         <html
             lang="en"
             data-polarity="dark"
-            className={clsx(instrumentSerif.variable, geist.variable, geistMono.variable, "dark scroll-smooth")}
+            className={clsx(instrumentSerif.variable, geist.variable, geistMono.variable, "dark")}
             suppressHydrationWarning
         >
+            <head>
+                {/* Marks JS as running before first paint; motion code keys off html.js (see globals.css). */}
+                <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+            </head>
             <body
                 suppressHydrationWarning
                 className={clsx(
-                    "antialiased bg-(--surface) text-(--text) grain polarity-transition min-h-screen"
+                    "antialiased bg-(--surface) text-(--text) grain min-h-screen"
                 )}
             >
                 <Navbar />
