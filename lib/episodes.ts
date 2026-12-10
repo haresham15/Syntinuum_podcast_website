@@ -7,6 +7,7 @@ import {
     SPOTIFY_URL,
 } from "./content/platforms.ts";
 import type { Chapter, Episode } from "./content/types.ts";
+import { scoreRelated } from "./related.ts";
 
 export type { Episode } from "./content/types.ts";
 
@@ -85,5 +86,7 @@ export async function getEpisodeById(id: string): Promise<Episode | undefined> {
 }
 
 export async function getRelatedEpisodes(id: string, count: number): Promise<Episode[]> {
-    return episodes.filter((e) => e.slug !== id).slice(0, count);
+    const target = episodes.find((e) => e.slug === id);
+    if (!target) return [];
+    return scoreRelated(target, episodes, count);
 }
