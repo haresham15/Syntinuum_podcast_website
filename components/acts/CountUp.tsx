@@ -22,6 +22,7 @@ export default function CountUp({ display, className }: { display: string; class
                 el.removeAttribute("aria-label");
             };
             let rolled = false;
+            let tl: gsap.core.Timeline | null = null;
             mm.add(MOTION_OK, () => {
                 ScrollTrigger.create({
                     trigger: el,
@@ -31,7 +32,7 @@ export default function CountUp({ display, className }: { display: string; class
                         if (rolled) return;
                         rolled = true;
                         const chars = [...display];
-                        const lineH = (el.parentElement ?? el).getBoundingClientRect().height || 1;
+                        const lineH = el.getBoundingClientRect().height || 1;
                         const reels: HTMLElement[] = [];
                         el.setAttribute("role", "img");
                         el.setAttribute("aria-label", display);
@@ -60,11 +61,12 @@ export default function CountUp({ display, className }: { display: string; class
                             frag.append(win);
                         }
                         el.replaceChildren(frag);
-                        const tl = gsap.timeline({
+                        const roll = gsap.timeline({
                             onComplete: () => restore(),
                         });
+                        tl = roll;
                         reels.forEach((win, i) => {
-                            tl.fromTo(
+                            roll.fromTo(
                                 win.firstElementChild,
                                 { y: 0 },
                                 { y: -Number(win.dataset.to) * lineH, duration: 1.2 + i * 0.15, ease: "power3.out" },
@@ -74,6 +76,8 @@ export default function CountUp({ display, className }: { display: string; class
                     },
                 });
                 return () => {
+                    tl?.kill();
+                    tl = null;
                     if (el.querySelector("[aria-hidden]")) restore();
                 };
             });

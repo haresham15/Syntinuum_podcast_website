@@ -13,14 +13,14 @@ export default function BandSkew({ children, className }: { children: ReactNode;
         () => {
             const el = ref.current;
             if (!el) return;
-            // Pause the CSS marquee while the bands are offscreen (class toggle, no React state).
+            // Pause the CSS marquee while the bands are offscreen (attribute toggle, no React state).
             const st = ScrollTrigger.create({
                 trigger: el,
                 start: "top bottom",
                 end: "bottom top",
-                onToggle: (self) => el.classList.toggle("is-offscreen", !self.isActive),
+                onToggle: (self) => el.toggleAttribute("data-offscreen", !self.isActive),
             });
-            el.classList.toggle("is-offscreen", !st.isActive);
+            el.toggleAttribute("data-offscreen", !st.isActive);
             const mm = gsap.matchMedia();
             mm.add(MOTION_OK, () => {
                 const bands = gsap.utils.toArray<HTMLElement>("[data-band]", el);
