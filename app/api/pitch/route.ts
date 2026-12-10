@@ -1,51 +1,43 @@
 import { NextResponse } from "next/server";
 import { buildEmail } from "@/lib/pitch/email";
-import { isHoneypot, validatePitch, MAX_BODY_BYTES } from "@/lib/pitch/validate";
+import { checkRequest, readCapped } from "@/lib/pitch/guard";
+import { createLimiter } from "@/lib/pitch/rate-limit";
+import { isHoneypot, validatePitch } from "@/lib/pitch/validate";
 
 export const runtime = "nodejs";
 
 const FALLBACK = { ok: false, fallback: "mailto" } as const;
 const DEFAULT_FROM = "Syntinuum Pitches <onboarding@resend.dev>";
-const WINDOW_MS = 60 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-// Best-effort limiter. State lives in this process only, so on serverless each
-// warm instance counts separately; it blunts casual abuse, not a determined one.
-const hits = new Map<string, number[]>();
-
-function rateLimit(ip: string, now: number): number | null {
-    const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-    if (recent.length >= MAX_PER_WINDOW) {
-        hits.set(ip, recent);
-        return Math.max(1, Math.ceil((recent[0] + WINDOW_MS - now) / 1000));
-    }
-    recent.push(now);
-    hits.set(ip, recent);
-    if (hits.size > 5000) {
-        for (const [k, v] of hits) if (v.every((t) => now - t >= WINDOW_MS)) hits.delete(k);
-    }
-    return null;
-}
+const HOUR = 60 * 60 * 1000;
+// Coarse per-IP cap on every POST (blocks floods), and the user-facing cap that only
+// counts validated, non-honeypot submissions. Per-instance; see lib/pitch/rate-limit.ts.
+const coarse = createLimiter(30, HOUR, 5000);
+const perUser = createLimiter(5, HOUR, 5000);
 
 function json(body: unknown, status: number, headers?: Record<string, string>) {
     return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
+function tooMany(retry: number) {
+    return json({ ok: false, error: "Too many submissions. Try again later." }, 429, { "Retry-After": String(retry) });
+}
+
 export async function POST(request: Request) {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const retry = rateLimit(ip, Date.now());
-    if (retry !== null) return json({ ok: false, error: "Too many submissions. Try again later." }, 429, { "Retry-After": String(retry) });
+    // No client IP: only the coarse cap applies (shared bucket); the per-user cap needs an IP.
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+    const retryCoarse = coarse.consume(ip ?? "no-ip", Date.now());
+    if (retryCoarse !== null) return tooMany(retryCoarse);
 
-    const declared = Number(request.headers.get("content-length") ?? 0);
-    if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return json({ ok: false, error: "Request too large." }, 413);
+    const rejected = checkRequest(request.headers);
+    if (rejected) return json({ ok: false, error: rejected.error }, rejected.status);
 
-    let raw: string;
+    let raw: string | null;
     try {
-        raw = await request.text();
+        raw = await readCapped(request);
     } catch {
         return json({ ok: false, error: "Invalid request." }, 400);
     }
-    if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) return json({ ok: false, error: "Request too large." }, 413);
+    if (raw === null) return json({ ok: false, error: "Request too large." }, 413);
 
     let data: unknown;
     try {
@@ -54,11 +46,17 @@ export async function POST(request: Request) {
         return json({ ok: false, error: "Invalid JSON." }, 400);
     }
 
-    // Honeypot: look identical to success so bots learn nothing.
+    // Honeypot: short-circuited here, before validation, with a response identical to
+    // success so bots learn nothing. It does not count toward the per-user cap.
     if (isHoneypot(data)) return json({ ok: true }, 200);
 
     const result = validatePitch(data);
     if (!result.ok) return json({ ok: false, errors: result.errors }, 400);
+
+    if (ip) {
+        const retryUser = perUser.consume(ip, Date.now());
+        if (retryUser !== null) return tooMany(retryUser);
+    }
 
     const apiKey = process.env.RESEND_API_KEY;
     const to = process.env.PITCH_TO_EMAIL;

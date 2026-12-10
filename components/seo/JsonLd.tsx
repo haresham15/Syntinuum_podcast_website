@@ -1,4 +1,5 @@
 import { jsonLdString } from '@/lib/jsonld';
+import { INSTAGRAM_URL } from '@/lib/content/platforms';
 
 export default function JsonLd() {
     const podcastSchema = {
@@ -67,7 +68,7 @@ export default function JsonLd() {
         },
         url: 'https://syntinuumpodcast.com',
         sameAs: [
-            'https://www.instagram.com/adapt_podcast',
+            INSTAGRAM_URL,
             'https://x.com/AdaptPodcastCo',
             'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
             'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',

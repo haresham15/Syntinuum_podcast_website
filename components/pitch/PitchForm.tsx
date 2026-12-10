@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { DOMAINS } from "@/lib/content/types";
 import type { Domain } from "@/lib/content/types";
+import { INSTAGRAM_HANDLE } from "@/lib/content/platforms";
 
 type Relationship = "innovator" | "representative" | "fan";
 type Errors = Record<string, string>;
@@ -42,7 +43,10 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
     const [domains, setDomains] = useState<Domain[]>(initialDomain ? [initialDomain] : []);
     const [relationship, setRelationship] = useState<Relationship>("innovator");
     const [pitch, setPitch] = useState("");
+    // Every field is controlled so values survive the fallback panel and "Back to the form".
+    const [f, setF] = useState({ name: "", email: "", organization: "", role: "", link: "" });
     const [snapshot, setSnapshot] = useState<Record<string, string>>({});
+    const bind = (k: keyof typeof f) => ({ id: k, name: k, value: f[k], onChange: (e: ChangeEvent<HTMLInputElement>) => setF((cur) => ({ ...cur, [k]: e.target.value })) });
 
     const toggle = (d: Domain) =>
         setDomains((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : cur.length >= 3 ? cur : [...cur, d]));
@@ -51,12 +55,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const str = (k: string) => String(f.get(k) ?? "");
-        const payload = {
-            name: str("name"), email: str("email"), organization: str("organization"), role: str("role"),
-            link: str("link"), relationship, domains, pitch, company_website: str("company_website"),
-        };
+        const payload = { ...f, relationship, domains, pitch, company_website: String(new FormData(e.currentTarget).get("company_website") ?? "") };
         setSnapshot({ ...payload, domains: domains.join(", ") });
         setErrors({});
         setPhase("pending");
@@ -109,7 +108,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                         <a href={href} className={`mt-8 inline-flex rounded-full bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) transition-opacity hover:opacity-85 ${FOCUS}`}>Open in your email app</a>
                     </>
                 ) : (
-                    <p className="mt-6 max-w-lg text-body-lg">Please reach out on Instagram, <span className="font-mono">@syntinuum.evolutions</span>, and we will take it from there.</p>
+                    <p className="mt-6 max-w-lg text-body-lg">Please reach out on Instagram, <span className="font-mono">{INSTAGRAM_HANDLE}</span>, and we will take it from there.</p>
                 )}
                 <button type="button" onClick={() => setPhase("editing")} className={`mt-8 block font-mono text-sm underline underline-offset-4 ${FOCUS}`}>Back to the form</button>
             </div>
@@ -117,7 +116,8 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
     }
 
     const pending = phase === "pending";
-    const over = pitch.length > PITCH_MAX;
+    const pitchLen = pitch.trim().length; // same measure as the server (trimmed)
+    const over = pitchLen > PITCH_MAX;
 
     return (
         <form onSubmit={onSubmit} noValidate aria-busy={pending} className="space-y-10">
@@ -129,21 +129,21 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
 
             <div className="grid gap-10 sm:grid-cols-2">
                 <Field id="name" label="Your name" error={errors.name}>
-                    <input id="name" name="name" required maxLength={80} autoComplete="name" aria-invalid={!!errors.name} aria-describedby={describe("name")} className={INPUT} />
+                    <input {...bind("name")} required maxLength={80} autoComplete="name" aria-invalid={!!errors.name} aria-describedby={describe("name")} className={INPUT} />
                 </Field>
                 <Field id="email" label="Email" error={errors.email}>
-                    <input id="email" name="email" type="email" required maxLength={120} autoComplete="email" aria-invalid={!!errors.email} aria-describedby={describe("email")} className={INPUT} />
+                    <input {...bind("email")} type="email" required maxLength={120} autoComplete="email" aria-invalid={!!errors.email} aria-describedby={describe("email")} className={INPUT} />
                 </Field>
                 <Field id="organization" label="Organization" optional error={errors.organization}>
-                    <input id="organization" name="organization" maxLength={120} autoComplete="organization" aria-invalid={!!errors.organization} aria-describedby={describe("organization")} className={INPUT} />
+                    <input {...bind("organization")} maxLength={120} autoComplete="organization" aria-invalid={!!errors.organization} aria-describedby={describe("organization")} className={INPUT} />
                 </Field>
                 <Field id="role" label="Role" optional error={errors.role}>
-                    <input id="role" name="role" maxLength={80} autoComplete="organization-title" aria-invalid={!!errors.role} aria-describedby={describe("role")} className={INPUT} />
+                    <input {...bind("role")} maxLength={80} autoComplete="organization-title" aria-invalid={!!errors.role} aria-describedby={describe("role")} className={INPUT} />
                 </Field>
             </div>
 
             <Field id="link" label="Link" optional error={errors.link} hint="A website, paper or demo.">
-                <input id="link" name="link" type="url" maxLength={300} placeholder="https://" autoComplete="off" aria-invalid={!!errors.link} aria-describedby={describe("link", true)} className={INPUT} />
+                <input {...bind("link")} type="url" maxLength={300} placeholder="https://" autoComplete="off" aria-invalid={!!errors.link} aria-describedby={describe("link", true)} className={INPUT} />
             </Field>
 
             <fieldset aria-describedby={errors.relationship ? "relationship-error" : undefined}>

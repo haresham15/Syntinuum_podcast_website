@@ -21,7 +21,8 @@ export type PitchResult =
     | { ok: false; errors: Record<string, string> };
 
 const KEYS = new Set(["name", "email", "organization", "role", "link", "relationship", "domains", "pitch", "company_website"]);
-const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
+// No whitespace, comma, semicolon, angle brackets, quotes or extra "@" (header/recipient-list tricks).
+const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 
 function isRecord(x: unknown): x is Record<string, unknown> {
     return typeof x === "object" && x !== null && !Array.isArray(x);
@@ -36,13 +37,18 @@ export function validatePitch(input: unknown): PitchResult {
     if (!isRecord(input)) return { ok: false, errors: { _form: "Invalid submission." } };
     const errors: Record<string, string> = {};
     for (const k of Object.keys(input)) if (!KEYS.has(k)) errors._form = "Invalid submission.";
+    // The route short-circuits honeypot hits with a fake 200 before calling this; this
+    // is a backstop so a filled honeypot can never validate.
     if (isHoneypot(input)) errors._form = "Invalid submission.";
 
     // Single-line text: must be a string; control chars and runs of whitespace collapse to one space.
     const line = (key: string, min: number, max: number, label: string, optional: boolean): string => {
         const raw = input[key];
-        if (raw === undefined && optional) return "";
-        if (typeof raw !== "string") { errors[key] = `${label} is required.`; return ""; }
+        if (raw === undefined) {
+            if (!optional) errors[key] = `${label} is required.`;
+            return "";
+        }
+        if (typeof raw !== "string") { errors[key] = `${label} must be text.`; return ""; }
         const v = raw.replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim();
         if (v === "" && optional) return "";
         if (v.length < min) errors[key] = v === "" ? `${label} is required.` : `${label} must be at least ${min} characters.`;
@@ -58,14 +64,17 @@ export function validatePitch(input: unknown): PitchResult {
 
     let link = "";
     if (input.link !== undefined) {
-        if (typeof input.link !== "string") errors.link = "Enter a valid link.";
+        if (typeof input.link !== "string") errors.link = "Link must be text.";
         else {
             link = input.link.trim();
             if (link.length > 300) errors.link = "Link must be 300 characters or fewer.";
+            else if (/[\s\u0000-\u001f\u007f]/.test(link)) errors.link = "Link cannot contain spaces.";
             else if (link !== "") {
                 try {
                     const u = new URL(link);
                     if (u.protocol !== "http:" && u.protocol !== "https:") errors.link = "Link must start with http:// or https://.";
+                    else if (u.href.length > 300) errors.link = "Link must be 300 characters or fewer.";
+                    else link = u.href; // normalized form is what gets emailed
                 } catch {
                     errors.link = "Enter a valid link.";
                 }
@@ -86,7 +95,8 @@ export function validatePitch(input: unknown): PitchResult {
     } else domains = d as Domain[];
 
     let pitch = "";
-    if (typeof input.pitch !== "string") errors.pitch = "Pitch is required.";
+    if (input.pitch === undefined) errors.pitch = "Pitch is required.";
+    else if (typeof input.pitch !== "string") errors.pitch = "Pitch must be text.";
     else {
         pitch = input.pitch.replace(/\r\n?/g, "\n").trim();
         if (pitch.length < 50) errors.pitch = "Tell us a little more: at least 50 characters.";
