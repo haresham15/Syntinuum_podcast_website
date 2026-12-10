@@ -12,5 +12,5 @@ export function youtubeUrlFor(youtubeId?: string): string {
     return youtubeId ? `https://youtu.be/${youtubeId}` : YOUTUBE_CHANNEL_URL;
 }
 
-export const INSTAGRAM_URL = "https://www.instagram.com/adapt_podcast";
-export const INSTAGRAM_HANDLE = "@adapt_podcast";
+export const INSTAGRAM_URL = "https://www.instagram.com/syntinuum_podcast/";
+export const INSTAGRAM_HANDLE = "@syntinuum_podcast";
