@@ -137,7 +137,7 @@ export default function RootLayout({
             >
                 <Navbar />
                 <Providers>{children}</Providers>
-                <Analytics />
+                {process.env.VERCEL && <Analytics />}
                 {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
             </body>
         </html>

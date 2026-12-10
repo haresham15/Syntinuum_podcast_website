@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Local gate scratch scripts (gitignored workspace), not product code:
+    '.superpowers/**',
     // Default ignores of eslint-config-next:
     '.next/**',
     'out/**',

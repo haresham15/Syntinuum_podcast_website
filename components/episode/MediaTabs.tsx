@@ -161,7 +161,7 @@ export default function MediaTabs({ episode, links }: Props) {
                         aria-controls={`panel-${t.id}`}
                         tabIndex={tab === t.id ? 0 : -1}
                         onClick={() => select(t.id)}
-                        className={`-mb-px border-b-2 px-1 py-3 font-mono text-sm uppercase tracking-widest outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
+                        className={`-mb-px border-b-2 px-1 py-3 font-mono text-sm uppercase tracking-widest outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
                             tab === t.id ? "border-amber text-(--text)" : "border-transparent text-(--text-muted) hover:text-(--text)"
                         }`}
                     >

@@ -20,7 +20,7 @@ const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 const PITCH_MIN = 50;
 const PITCH_MAX = 1500;
 
-const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink";
+const FOCUS = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink";
 const INPUT = "block w-full border-0 border-b border-(--text)/40 bg-transparent px-0 py-3 text-body-lg text-(--text) outline-none transition-colors placeholder:text-(--text-muted)/70 focus:border-(--text) focus-visible:shadow-[0_1px_0_0_var(--color-amber-ink)] aria-[invalid=true]:border-amber-ink";
 
 function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: string; children: React.ReactNode }) {

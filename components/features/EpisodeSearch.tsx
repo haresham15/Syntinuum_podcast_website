@@ -69,7 +69,7 @@ export default function EpisodeSearch({ episodes }: { episodes: EpisodeCard[] })
                     ))
                 ) : (
                     <div className="col-span-1 md:col-span-2 text-center py-12 text-zinc-500 font-mono bg-zinc-900/30 rounded-xl border border-zinc-800/50">
-                        No transmissions found matching "{query}"
+                        No transmissions found matching &quot;{query}&quot;
                     </div>
                 )}
             </div>

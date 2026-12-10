@@ -13,7 +13,7 @@ export default function RelatedTransmissions({ items }: { items: RelatedCard[] }
                 <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((ep) => (
                         <li key={ep.slug}>
-                            <Link href={`/episodes/${ep.slug}`} className="group block outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber">
+                            <Link href={`/episodes/${ep.slug}`} className="group block outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber">
                                 <div className="relative aspect-video overflow-hidden rounded-lg bg-obsidian-2">
                                     <Image src={ep.coverImage} alt={`Cover art for ${ep.title}`} fill sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw" className="object-cover opacity-90 transition-opacity group-hover:opacity-100" />
                                 </div>

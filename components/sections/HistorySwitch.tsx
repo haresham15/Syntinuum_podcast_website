@@ -29,15 +29,15 @@ export default function HistorySwitch() {
 
                     <div className="space-y-6 text-zinc-400 leading-relaxed">
                         <p>
-                            We started as "Adapt: Implementing Innovations". The mission was clear, but the scope was limited.
-                            We realized that adaptation isn't just a reaction—it's a continuous synthesis of new variables.
-                            Adapt isn't the only lesson the leaders I talked to had to offer...
+                            We started as &quot;Adapt: Implementing Innovations&quot;. The mission was clear, but the scope was limited.
+                            We realized that adaptation isn&apos;t just a reaction—it&apos;s a continuous synthesis of new variables.
+                            Adapt isn&apos;t the only lesson the leaders I talked to had to offer...
                         </p>
                         <p>
                             The rebrand to <strong className="text-white">Syntinuum</strong> represents this shift.
-                            It is the continuum of synthesis. A platform where we don't just talk about change, we decode the
+                            It is the continuum of synthesis. A platform where we don&apos;t just talk about change, we decode the
                             patterns that make innovation recurring and sustainable and the leaders behind it.
-                            Because simply, adapting and change can't be taught like algebra...
+                            Because simply, adapting and change can&apos;t be taught like algebra...
 
                             <br />
                             <br />
@@ -56,7 +56,7 @@ export default function HistorySwitch() {
 
                     <div className="mt-8 p-4 bg-zinc-900/30 border-l-2 border-neon-blue">
                         <p className="font-mono text-sm text-zinc-300">
-                            "The old name was a command. The new name is a state of thinking and learning."
+                            &quot;The old name was a command. The new name is a state of thinking and learning.&quot;
                         </p>
                     </div>
                 </div>
