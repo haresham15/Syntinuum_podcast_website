@@ -79,12 +79,15 @@ export function createAudioStore() {
             const c = controller;
             if (!c) return;
             const seq = ++playSeq;
-            set({ status: "loading", error: undefined });
+            // Already playing: el.play() resolves without firing play/playing, so a
+            // "loading" set here would never be cleared.
+            if (get().status !== "playing") set({ status: "loading", error: undefined });
             try {
                 await c.play();
             } catch {
                 // Autoplay policy (NotAllowedError) or an interrupted play (AbortError).
-                if (seq === playSeq) set({ status: "paused" });
+                // Keep "error" if the element's error event already landed.
+                if (seq === playSeq && get().status !== "error") set({ status: "paused" });
             }
         }
 
@@ -110,7 +113,10 @@ export function createAudioStore() {
                     // Retry after an error: reload the source where it stopped.
                     startAt ??= current.currentTime;
                 }
-                const at = Math.max(0, startAt ?? 0);
+                const max = ep.durationSeconds > 0 ? ep.durationSeconds : Infinity;
+                const at = startAt !== undefined && Number.isFinite(startAt)
+                    ? Math.min(Math.max(0, startAt), max)
+                    : 0;
                 playSeq++;
                 set({
                     episode: ep,
@@ -152,6 +158,7 @@ export function createAudioStore() {
             },
 
             seek(t) {
+                if (!Number.isFinite(t)) return;
                 const { duration } = get();
                 const max = duration > 0 ? duration : Infinity;
                 const clamped = Math.min(Math.max(0, t), max);

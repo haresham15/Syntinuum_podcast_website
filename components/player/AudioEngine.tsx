@@ -103,7 +103,11 @@ export default function AudioEngine() {
                 el.src = url;
                 el.load();
             },
-            play: () => el.play(),
+            async play() {
+                await el.play();
+                // If it was already playing, no play/playing event fires; settle here.
+                if (!el.paused) _report({ status: "playing" });
+            },
             pause: () => el.pause(),
             seek(t) {
                 // Before metadata the element cannot seek; apply on loadedmetadata.
@@ -126,8 +130,15 @@ export default function AudioEngine() {
         };
         const onDurationChange = () => _report({ duration: el.duration });
         const onPlay = () => _report({ status: "loading" });
-        const onPlaying = () => _report({ status: "playing" });
-        const onWaiting = () => _report({ status: "loading" });
+        // Queued playing/waiting events can land after a pause; ignore them then.
+        const onPlaying = () => {
+            if (el.paused) return;
+            _report({ status: "playing" });
+        };
+        const onWaiting = () => {
+            if (el.paused) return;
+            _report({ status: "loading" });
+        };
         const onPause = () => {
             // A queued pause from swapping src can land after a new play() call.
             if (!el.paused) return;
