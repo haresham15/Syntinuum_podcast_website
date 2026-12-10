@@ -4,7 +4,7 @@ import PolarityZone from '@/components/scroll/PolarityZone';
 import About from '@/components/sections/About';
 import HistorySwitch from '@/components/sections/HistorySwitch';
 import Episodes from '@/components/sections/Episodes';
-import Achievements from '@/components/sections/Achievements';
+import Act2Credibility from '@/components/acts/Act2Credibility';
 import Subscribe from '@/components/sections/Subscribe';
 import SeasonCarousel from '@/components/sections/SeasonCarousel';
 import { getEpisodesBySeason, toCard } from '@/lib/episodes';
@@ -36,7 +36,7 @@ export default function Home() {
                 <About />
             </PolarityZone>
             <HistorySwitch />
-            <Achievements />
+            <Act2Credibility />
             <Episodes />
             <SeasonCarousel id="season3" seasonTitle="SEASON 03: Growing and Learning" badgeText="Latest" episodes={getEpisodesBySeason(3).map(toCard)} colorTheme="purple" trailingCard={nextTransmission} />
             <SeasonCarousel id="season2" seasonTitle="SEASON 02: The Next Iteration" badgeText="Season Two" episodes={getEpisodesBySeason(2).map(toCard)} colorTheme="purple" />

@@ -11,7 +11,7 @@ const navItems = [
     { name: 'Home', path: '/', icon: Home },
     { name: 'About', path: '#about', icon: Info },
     { name: 'History', path: '#history', icon: History },
-    { name: 'Achievements', path: '#achievements', icon: Trophy },
+    { name: 'Achievements', path: '#act-credibility', icon: Trophy },
     { name: 'Changelog', path: '#episodes', icon: FileText },
     { name: 'Seasons', path: '#season3', icon: Disc },
     { name: 'Subscribe', path: '#subscribe', icon: Mail },
