@@ -233,3 +233,39 @@ body {
   color: var(--color-cyan);
   text-shadow: 2px 2px var(--color-amber);
 }
+
+/* Player deck */
+body {
+  padding-bottom: var(--deck-h, 0px);
+}
+
+.deck-spin {
+  animation: deck-spin 18s linear infinite;
+  animation-play-state: paused;
+}
+
+.deck-spin[data-playing="true"] {
+  animation-play-state: running;
+}
+
+@keyframes deck-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-spin {
+    animation: none;
+  }
+}
+
+/* Refraction: desktop Chromium only; other engines keep the plain glass */
+@media (min-width: 768px) {
+  @supports (backdrop-filter: url(#a)) and (not (-webkit-touch-callout: none)) {
+    .deck {
+      -webkit-backdrop-filter: url(#deck-refract) blur(18px) saturate(140%);
+      backdrop-filter: url(#deck-refract) blur(18px) saturate(140%);
+    }
+  }
+}
