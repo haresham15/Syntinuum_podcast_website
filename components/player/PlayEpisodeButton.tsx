@@ -12,7 +12,7 @@ export default function PlayEpisodeButton({ episode, className }: { episode: Pla
             onClick={() => audioStore.getState().load(episode, { autoplay: true })}
             className={
                 className ??
-                "inline-flex w-fit items-center gap-2 rounded-full bg-amber px-6 py-3 font-bold text-obsidian shadow-lg shadow-amber/20 transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alabaster"
+                "inline-flex w-fit items-center whitespace-nowrap gap-2 rounded-full bg-amber px-6 py-3 font-bold text-obsidian shadow-lg shadow-amber/20 transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alabaster"
             }
         >
             <Play size={18} fill="currentColor" aria-hidden />

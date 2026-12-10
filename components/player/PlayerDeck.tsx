@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, Maximize2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { audioStore, useAudio, SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/lib/audio/store";
 import type { PlayerEpisode } from "@/lib/content/types";
 import { restoreLast } from "./AudioEngine";
@@ -13,13 +13,13 @@ import WaveformScrubber from "./WaveformScrubber";
 import { formatTime } from "./format-time";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber";
-const iconBtn = `grid size-9 place-items-center rounded-full text-mist transition-colors hover:bg-white/10 hover:text-alabaster ${focusRing}`;
+const iconBtn = `grid size-9 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${focusRing}`;
 
 function Clock() {
     const t = useAudio((s) => s.currentTime);
     const d = useAudio((s) => s.duration);
     return (
-        <span className="hidden shrink-0 font-mono text-xs tabular-nums text-mist md:inline" aria-hidden>
+        <span className="hidden shrink-0 font-mono text-xs tabular-nums text-(--text-muted) md:inline" aria-hidden>
             {formatTime(t)} / {formatTime(d)}
         </span>
     );
@@ -43,36 +43,56 @@ function RateButton() {
             type="button"
             onClick={() => audioStore.getState().cycleRate()}
             aria-label={`Playback speed ${rate}x, change`}
-            className={`hidden h-9 min-w-11 shrink-0 items-center justify-center rounded-full px-2 font-mono text-xs tabular-nums text-mist transition-colors hover:bg-white/10 hover:text-alabaster md:inline-flex ${focusRing}`}
+            className={`hidden h-9 min-w-11 shrink-0 items-center justify-center rounded-full px-2 font-mono text-xs tabular-nums text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) md:inline-flex ${focusRing}`}
         >
             {rate}x
         </button>
     );
 }
 
+const INTERACTIVE_ROLES = new Set([
+    "button", "menuitem", "tab", "checkbox", "switch", "option", "combobox", "slider", "textbox", "radio",
+]);
+const INTERACTIVE_SELECTOR =
+    'input, textarea, select, button, a, summary, iframe, video, audio, [contenteditable]:not([contenteditable="false"])';
+
 function isInteractiveTarget(el: EventTarget | null): boolean {
     if (!(el instanceof HTMLElement)) return false;
-    if (el.isContentEditable) return true;
-    return !!el.closest('input, textarea, select, button, a, [role="slider"], [role="button"]');
+    if (el.isContentEditable || el.closest(INTERACTIVE_SELECTOR)) return true;
+    for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+        const role = n.getAttribute("role");
+        if (role && INTERACTIVE_ROLES.has(role)) return true;
+    }
+    return false;
 }
 
-export default function PlayerDeck({ catalog }: { catalog: PlayerEpisode[] }) {
+export default function PlayerDeck() {
     const episode = useAudio((s) => s.episode);
     const status = useAudio((s) => s.status);
     const reduced = useReducedMotion();
     const deckRef = useRef<HTMLDivElement>(null);
     const hasEpisode = episode !== null;
 
-    // Cue the last-played episode, paused, for returning visitors.
+    const [announce, setAnnounce] = useState("");
+
+    // Cue the last-played episode, paused, for returning visitors. The subscription
+    // is set up first so a restore is announced as "Ready", a user load as "Now playing".
     useEffect(() => {
-        restoreLast((slug) => catalog.find((e) => e.slug === slug));
-    }, [catalog]);
+        const unsub = audioStore.subscribe((s, prev) => {
+            const ep = s.episode;
+            if (!ep || ep.slug === prev.episode?.slug) return;
+            const who = ep.guestNames ? ` with ${ep.guestNames}` : "";
+            setAnnounce(`${s.status === "paused" ? "Ready" : "Now playing"}: ${ep.title}${who}`);
+        });
+        restoreLast();
+        return unsub;
+    }, []);
 
     // Space toggles playback unless focus is on a control.
     useEffect(() => {
         if (!hasEpisode) return;
         const onKey = (e: KeyboardEvent) => {
-            if (e.code !== "Space" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.code !== "Space" || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
             if (isInteractiveTarget(e.target)) return;
             e.preventDefault();
             void audioStore.getState().toggle();
@@ -101,11 +121,10 @@ export default function PlayerDeck({ catalog }: { catalog: PlayerEpisode[] }) {
         };
     }, [hasEpisode]);
 
-    const announce = episode ? `Now playing: ${episode.title} with ${episode.guestNames}` : "";
-
     return (
         <>
             <div aria-live="polite" className="sr-only">{announce}</div>
+            <div role="status" className="sr-only">{status === "error" ? "Can't play this episode here" : ""}</div>
             {episode && (
                 <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center md:bottom-5 md:px-4">
                     <motion.div
@@ -115,19 +134,13 @@ export default function PlayerDeck({ catalog }: { catalog: PlayerEpisode[] }) {
                         initial={reduced ? false : { y: 140, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26, mass: 0.9 }}
-                        className="deck glass pointer-events-auto relative flex w-full items-center gap-3 px-3 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:h-[68px] md:max-w-[760px] md:gap-4 md:rounded-full md:p-0 md:pr-4 md:pl-3"
+                        className="deck glass pointer-events-auto relative flex w-full items-center gap-3 px-3 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:h-[68px] md:max-w-[860px] md:gap-4 md:rounded-full md:p-0 md:pr-4 md:pl-3"
                     >
                         <MobileProgress />
                         <Body episode={episode} status={status} />
                     </motion.div>
                 </div>
             )}
-            <svg width="0" height="0" className="absolute" aria-hidden focusable="false">
-                <filter id="deck-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="noise" />
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" />
-                </filter>
-            </svg>
         </>
     );
 }
@@ -148,7 +161,7 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
         <>
             <Link
                 href={room}
-                className={`flex min-w-0 items-center gap-3 rounded-full md:w-44 md:flex-none ${focusRing} max-md:flex-1`}
+                className={`flex min-w-0 items-center gap-3 rounded-full ${failed ? "md:w-72" : "md:w-36"} md:flex-none ${focusRing} max-md:flex-1`}
                 aria-label={`${episode.title}, open listening room`}
             >
                 <span
@@ -158,8 +171,8 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                     <Image src={episode.coverImage} alt="" width={88} height={88} className="size-full object-cover" />
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate font-sans text-sm font-medium leading-tight text-alabaster">{episode.title}</span>
-                    <span className="block truncate font-mono text-[11px] leading-tight text-mist">
+                    <span className="block truncate font-sans text-sm font-medium leading-tight text-(--text)">{episode.title}</span>
+                    <span className="block truncate font-mono text-[11px] leading-tight text-(--text-muted)">
                         {failed ? "Can't play this episode here" : episode.guestNames}
                     </span>
                 </span>
@@ -170,7 +183,7 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                     type="button"
                     aria-label="Back 15 seconds"
                     onClick={() => audioStore.getState().skip(SKIP_BACK_SECONDS)}
-                    className={`${iconBtn} hidden md:grid ${failed ? "md:hidden" : ""}`}
+                    className={`${iconBtn} hidden ${failed ? "" : "md:grid"}`}
                 >
                     <RotateCcw size={18} aria-hidden />
                 </button>
@@ -179,9 +192,11 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                     aria-label={failed ? "Retry" : playing || busy ? "Pause" : "Play"}
                     aria-busy={busy}
                     onClick={onPrimary}
-                    className={`grid size-11 place-items-center rounded-full bg-alabaster text-obsidian ring-2 ring-amber ring-offset-2 ring-offset-transparent transition-transform hover:scale-105 active:scale-95 ${focusRing}`}
+                    className={`grid size-11 place-items-center rounded-full bg-(--text) text-(--surface) ring-2 ring-amber ring-offset-2 ring-offset-transparent transition-transform hover:scale-105 active:scale-95 ${focusRing}`}
                 >
-                    {busy ? (
+                    {failed ? (
+                        <RotateCcw size={20} aria-hidden />
+                    ) : busy ? (
                         <Loader2 size={20} className="animate-spin" aria-hidden />
                     ) : playing ? (
                         <Pause size={20} fill="currentColor" aria-hidden />
@@ -193,14 +208,14 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                     type="button"
                     aria-label="Forward 30 seconds"
                     onClick={() => audioStore.getState().skip(SKIP_FORWARD_SECONDS)}
-                    className={`${iconBtn} hidden md:grid ${failed ? "md:hidden" : ""}`}
+                    className={`${iconBtn} hidden ${failed ? "" : "md:grid"}`}
                 >
                     <RotateCw size={18} aria-hidden />
                 </button>
             </div>
 
             {failed ? (
-                <span className="hidden min-w-0 flex-1 truncate text-sm text-mist md:block">Can&apos;t play this episode here</span>
+                <span className="hidden min-w-0 flex-1 md:block" />
             ) : (
                 <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex">
                     <WaveformScrubber slug={episode.slug} />
@@ -210,9 +225,6 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
 
             {!failed && <RateButton />}
             <PlatformHandoff episode={episode} className={failed ? "" : "hidden md:block"} />
-            <Link href={room} aria-label="Open listening room" className={`${iconBtn} hidden md:grid`}>
-                <Maximize2 size={17} aria-hidden />
-            </Link>
         </>
     );
 }

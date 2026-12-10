@@ -260,12 +260,13 @@ body {
   }
 }
 
-/* Refraction: desktop Chromium only; other engines keep the plain glass */
-@media (min-width: 768px) {
-  @supports (backdrop-filter: url(#a)) and (not (-webkit-touch-callout: none)) {
-    .deck {
-      -webkit-backdrop-filter: url(#deck-refract) blur(18px) saturate(140%);
-      backdrop-filter: url(#deck-refract) blur(18px) saturate(140%);
-    }
+/* Deck surface: denser than plain glass so text stays legible over busy content */
+@media (prefers-reduced-transparency: no-preference) {
+  .deck {
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
   }
+}
+
+html {
+  scroll-padding-bottom: var(--deck-h, 0px);
 }

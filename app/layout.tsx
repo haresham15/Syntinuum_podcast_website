@@ -6,7 +6,6 @@ import "./globals.css";
 import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
 import Providers from "@/components/providers/Providers";
-import { getAllEpisodes, toPlayerEpisode } from "@/lib/episodes";
 
 const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
@@ -118,12 +117,11 @@ export const viewport = {
     maximumScale: 1,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const catalog = (await getAllEpisodes()).map(toPlayerEpisode);
     return (
         <html
             lang="en"
@@ -138,7 +136,7 @@ export default async function RootLayout({
                 )}
             >
                 <Navbar />
-                <Providers catalog={catalog}>{children}</Providers>
+                <Providers>{children}</Providers>
                 <Analytics />
                 {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
             </body>

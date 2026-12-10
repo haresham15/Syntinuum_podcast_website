@@ -17,59 +17,23 @@ import {
     type AudioController,
     type PlaybackRate,
 } from "@/lib/audio/store";
+import { readLast, saveLast } from "@/lib/audio/last-played";
 
-export const LAST_PLAYED_KEY = "syntinuum:last";
+export { LAST_PLAYED_KEY } from "@/lib/audio/last-played";
 const PERSIST_EVERY_MS = 5000;
 const TIMEUPDATE_EVERY_MS = 250;
 
-interface LastPlayed {
-    slug: string;
-    currentTime: number;
-}
-
-function saveLast(slug: string, currentTime: number) {
-    try {
-        const value: LastPlayed = { slug, currentTime: Math.floor(currentTime) };
-        localStorage.setItem(LAST_PLAYED_KEY, JSON.stringify(value));
-    } catch {
-        // Storage full or blocked (private mode): resuming is a nicety, not required.
-    }
-}
-
-function readLast(): LastPlayed | null {
-    try {
-        const raw = localStorage.getItem(LAST_PLAYED_KEY);
-        if (!raw) return null;
-        const v: unknown = JSON.parse(raw);
-        if (
-            v && typeof v === "object" &&
-            typeof (v as LastPlayed).slug === "string" &&
-            typeof (v as LastPlayed).currentTime === "number" &&
-            Number.isFinite((v as LastPlayed).currentTime)
-        ) {
-            return v as LastPlayed;
-        }
-    } catch {
-        // Corrupt JSON or blocked storage.
-    }
-    return null;
-}
-
 /**
  * Cue the last-played episode at its saved position, without autoplay.
- * For the deck (Task 2.2) to call once on mount. Does nothing if an episode is
- * already loaded or the saved slug is unknown. Returns the restored episode.
+ * The full PlayerEpisode is stored with the position, so no catalog is needed.
+ * Does nothing if an episode is already loaded or the saved record is invalid.
  */
-export function restoreLast(
-    catalogLookup: (slug: string) => PlayerEpisode | undefined,
-): PlayerEpisode | null {
+export function restoreLast(): PlayerEpisode | null {
     if (typeof window === "undefined" || audioStore.getState().episode) return null;
     const last = readLast();
     if (!last) return null;
-    const ep = catalogLookup(last.slug);
-    if (!ep) return null;
-    audioStore.getState().load(ep, { startAt: last.currentTime, autoplay: false });
-    return ep;
+    audioStore.getState().load(last.episode, { startAt: last.currentTime, autoplay: false });
+    return last.episode;
 }
 
 const MEDIA_ERRORS: Record<number, string> = {
@@ -92,8 +56,8 @@ export default function AudioEngine() {
         let lastSave = 0;
 
         const persist = () => {
-            const slug = audioStore.getState().episode?.slug;
-            if (slug) saveLast(slug, el.currentTime);
+            const ep = audioStore.getState().episode;
+            if (ep) saveLast(ep, el.currentTime);
             lastSave = Date.now();
         };
 
@@ -142,13 +106,15 @@ export default function AudioEngine() {
         const onPause = () => {
             // A queued pause from swapping src can land after a new play() call.
             if (!el.paused) return;
+            // A failed load can fire pause after error; keep the error state.
+            if (el.error) return;
             _report({ status: "paused", currentTime: el.currentTime });
             persist();
         };
         const onEnded = () => {
             _report({ status: "paused", currentTime: el.currentTime });
-            const slug = audioStore.getState().episode?.slug;
-            if (slug) saveLast(slug, 0);
+            const ep = audioStore.getState().episode;
+            if (ep) saveLast(ep, 0);
         };
         const onError = () => {
             if (!el.error) return;
