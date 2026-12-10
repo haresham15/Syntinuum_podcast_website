@@ -26,7 +26,8 @@
         "react-dom": "^19.2.1",
         "react-markdown": "^10.1.0",
         "rehype-slug": "^6.0.0",
-        "tailwind-merge": "^2.0.0"
+        "tailwind-merge": "^2.0.0",
+        "zustand": "^5.1.0"
     },
     "devDependencies": {
         "@types/node": "^20.0.0",

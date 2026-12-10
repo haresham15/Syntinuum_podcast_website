@@ -6,19 +6,39 @@ import {
     CASTBOX_URL,
     SPOTIFY_URL,
 } from "./content/platforms.ts";
-import type { Chapter, Episode, EpisodeCard } from "./content/types.ts";
+import type { Chapter, Episode, EpisodeCard, PlayerEpisode } from "./content/types.ts";
 import { scoreRelated } from "./related.ts";
 
-export type { Episode, EpisodeCard } from "./content/types.ts";
+export type { Episode, EpisodeCard, PlayerEpisode } from "./content/types.ts";
+
+function guestNamesOf(ep: Episode): string {
+    return ep.guests.map((g) => g.name).join(" & ");
+}
 
 export function toCard(ep: Episode): EpisodeCard {
     return {
         slug: ep.slug,
         title: ep.title,
-        guestNames: ep.guests.map((g) => g.name).join(" & "),
+        guestNames: guestNamesOf(ep),
         product: ep.product,
         summary: ep.summary,
         coverImage: ep.media.coverImage,
+    };
+}
+
+/** The slice of an episode the audio store and player UI use. */
+export function toPlayerEpisode(ep: Episode): PlayerEpisode {
+    return {
+        slug: ep.slug,
+        title: ep.title,
+        guestNames: guestNamesOf(ep),
+        coverImage: ep.media.coverImage,
+        accentHex: ep.media.accentHex,
+        audioUrl: ep.media.rssAudioUrl,
+        durationSeconds: ep.durationSeconds,
+        youtubeId: ep.media.youtubeId,
+        spotifyUrl: ep.media.spotifyUrl,
+        appleUrl: ep.media.appleUrl,
     };
 }
 

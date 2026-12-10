@@ -25,6 +25,20 @@ export interface EpisodeCard {
     coverImage: string;
 }
 
+/** What the persistent audio player needs. Plain data, safe to pass to client components. */
+export interface PlayerEpisode {
+    slug: string;
+    title: string;
+    guestNames: string;
+    coverImage: string;
+    accentHex: string;
+    audioUrl: string;
+    durationSeconds: number;
+    youtubeId?: string;
+    spotifyUrl: string;
+    appleUrl: string;
+}
+
 export interface Chapter {
     timeSeconds: number;
     label: string;
