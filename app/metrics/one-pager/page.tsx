@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getAllEpisodes } from "@/lib/episodes";
-import { metrics, rankings, showDescription, hostLine, pitchPath, pitchDisplay } from "@/lib/content/metrics";
+import { metrics, rankings, hostLine, pitchPath, pitchDisplay } from "@/lib/content/metrics";
 import { formatReleaseDate, indexLabel } from "@/lib/episode-format";
-import { formatAsOf, latestAsOf, recentEpisodes, sourceNotes } from "@/lib/metrics";
+import { formatAsOf, latestAsOf, pressDescription, recentEpisodes, sourceNotes } from "@/lib/metrics";
 import PrintButton from "@/components/metrics/PrintButton";
 
 export const metadata: Metadata = {
@@ -27,7 +27,8 @@ const PRINT_CSS = `
 `;
 
 export default async function OnePagerPage() {
-    const episodes = recentEpisodes(await getAllEpisodes(), 6);
+    const all = await getAllEpisodes();
+    const episodes = recentEpisodes(all, 6);
     const notes = sourceNotes();
 
     return (
@@ -48,7 +49,7 @@ export default async function OnePagerPage() {
                 </header>
 
                 <section className="avoid-break mt-6">
-                    <p className="text-body">{showDescription}</p>
+                    <p className="text-body">{pressDescription(all)}</p>
                     <p className="mt-2 font-mono text-xs text-(--text-muted)">{hostLine}</p>
                 </section>
 

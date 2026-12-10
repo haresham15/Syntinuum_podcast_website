@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpRight, Download } from "lucide-react";
 import { getAllEpisodes } from "@/lib/episodes";
-import { metrics, rankings, platformSplit, showDescription, hostLine, pitchPath } from "@/lib/content/metrics";
+import { metrics, rankings, platformSplit, hostLine, pitchPath } from "@/lib/content/metrics";
 import type { Metric } from "@/lib/content/metrics";
-import { formatAsOf, guestOrganizations, latestAsOf, sourceNotes } from "@/lib/metrics";
+import { formatAsOf, guestOrganizations, latestAsOf, pressDescription, sourceNotes } from "@/lib/metrics";
 import PlatformBars from "@/components/metrics/PlatformBars";
 
 export const metadata: Metadata = {
@@ -36,6 +36,16 @@ function MetricFigure({ m, n }: { m: Metric; n: number }) {
             </p>
             <p className="mt-3 text-body-lg">{m.label}</p>
             {m.detail && <p className="mt-2 font-mono text-sm text-(--text-muted)">{m.detail}</p>}
+            {m.id === "reach" && (
+                <dl className="mt-10 max-w-md font-mono text-sm">
+                    {platformSplit.map((p) => (
+                        <div key={p.label} className="flex justify-between gap-6 border-t border-(--hairline) py-2">
+                            <dt className="text-(--text-muted)">{p.label}</dt>
+                            <dd className="tabular-nums">{p.value.toLocaleString("en-US")}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
         </div>
     );
 }
@@ -98,7 +108,7 @@ export default async function MetricsPage() {
                 <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[1.1fr_1fr]">
                     <div>
                         <h2 id="press" className="font-display text-display-2">Press kit</h2>
-                        <p className="mt-8 max-w-xl text-body-lg">{showDescription}</p>
+                        <p className="mt-8 max-w-xl text-body-lg">{pressDescription(episodes)}</p>
                         <p className="mt-6 font-mono text-sm text-(--text-muted)">{hostLine}</p>
                         <div className="mt-10 flex flex-wrap gap-4">
                             <Link href="/metrics/one-pager" className="inline-flex items-center gap-2 rounded-full bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) outline-none transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">

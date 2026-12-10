@@ -112,8 +112,8 @@ export const platformSplit: PlatformShare[] = [
     { label: "Audio streams", value: 615 },
 ];
 
-export const showDescription =
-    "Syntinuum is a technology and innovation podcast that sits down with the founders and researchers building what comes next. Episodes cover AI, wearables, biotech, cleantech and design, one conversation at a time.";
+export const showIntro = "Syntinuum is a technology and innovation interview podcast hosted by Haresh Murugesan.";
+export const showFormat = "Each episode is a long-form conversation with a founder, executive or researcher about how their product was built, across";
 
 export const hostLine = "Hosted by Haresh Murugesan";
 

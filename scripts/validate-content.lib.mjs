@@ -81,11 +81,12 @@ export function validateMetrics(metrics, episodeCount, platformSplit = []) {
     if (!eps) err("missing episodes metric");
     else {
         if (eps.value !== episodeCount) err(`episodes value ${eps.value} does not match catalog length ${episodeCount}`);
-        if (!eps.display.startsWith(String(episodeCount))) err(`episodes display "${eps.display}" does not match catalog length ${episodeCount}`);
+        if (eps.display !== String(episodeCount)) err(`episodes display "${eps.display}" does not match catalog length ${episodeCount}`);
     }
 
     const reach = metrics.find((m) => m.id === "reach");
-    if (reach && platformSplit.length) {
+    if (!platformSplit.length) err("platformSplit is empty or missing");
+    else if (reach) {
         const total = platformSplit.reduce((s, p) => s + p.value, 0);
         if (total !== reach.value) err(`platform split totals ${total}, reach is ${reach.value}`);
     }

@@ -129,12 +129,21 @@ import { validateMetrics } from "./validate-content.lib.mjs";
 const epMetric = (over = {}) => ({ id: "episodes", value: 20, display: "20", ...over });
 
 test("metrics: matching episode count passes", () => {
-    assert.deepEqual(validateMetrics([epMetric()], 20), []);
+    assert.deepEqual(validateMetrics([epMetric()], 20, [{ value: 1 }]), []);
 });
 
 test("metrics: episode count mismatch fails", () => {
-    assert.ok(has(validateMetrics([epMetric()], 21), /episodes value 20 does not match catalog length 21/));
-    assert.ok(has(validateMetrics([epMetric({ display: "19" })], 20), /display/));
+    assert.ok(has(validateMetrics([epMetric()], 21, [{ value: 1 }]), /episodes value 20 does not match catalog length 21/));
+    assert.ok(has(validateMetrics([epMetric({ display: "19" })], 20, [{ value: 1 }]), /display/));
+});
+
+test("metrics: display must equal the count exactly", () => {
+    assert.ok(has(validateMetrics([epMetric({ display: "20+" })], 20, [{ value: 1 }]), /display/));
+});
+
+test("metrics: empty platform split fails", () => {
+    assert.ok(has(validateMetrics([epMetric()], 20), /platformSplit is empty/));
+    assert.ok(has(validateMetrics([epMetric()], 20, []), /platformSplit is empty/));
 });
 
 test("metrics: missing episodes metric fails", () => {
