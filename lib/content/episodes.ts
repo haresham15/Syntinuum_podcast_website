@@ -1,4 +1,4 @@
-import type { Domain, Guest } from "./types";
+import type { Domain, Guest } from "./types.ts";
 
 // Hand-authored editorial fields only. RSS-derived fields (dates, duration,
 // show notes, chapters, audio) come from rss-snapshot.json and are merged in

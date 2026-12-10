@@ -1,14 +1,14 @@
-import snapshot from "./content/rss-snapshot.json";
-import { episodeMeta } from "./content/episodes";
+import snapshot from "./content/rss-snapshot.json" with { type: "json" };
+import { episodeMeta } from "./content/episodes.ts";
 import {
     AMAZON_URL,
     APPLE_URL,
     CASTBOX_URL,
     SPOTIFY_URL,
-} from "./content/platforms";
-import type { Chapter, Episode } from "./content/types";
+} from "./content/platforms.ts";
+import type { Chapter, Episode } from "./content/types.ts";
 
-export type { Episode } from "./content/types";
+export type { Episode } from "./content/types.ts";
 
 interface SnapshotItem {
     slug: string;

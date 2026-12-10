@@ -1,10 +1,13 @@
-export type Domain =
-    | "AI & Data"
-    | "Hardware & Wearables"
-    | "Bio & FoodTech"
-    | "MedTech & Neuro"
-    | "CleanTech"
-    | "Architecture & Design";
+export const DOMAINS = [
+    "AI & Data",
+    "Hardware & Wearables",
+    "Bio & FoodTech",
+    "MedTech & Neuro",
+    "CleanTech",
+    "Architecture & Design",
+] as const;
+
+export type Domain = (typeof DOMAINS)[number];
 
 export interface Guest {
     name: string;
