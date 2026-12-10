@@ -1,6 +1,6 @@
-import { EpisodeData } from "@/lib/episodes";
+import { Episode } from "@/lib/episodes";
 
-export default function EpisodeJsonLd({ episode }: { episode: EpisodeData }) {
+export default function EpisodeJsonLd({ episode }: { episode: Episode & { content: string } }) {
     const episodeSchema = {
         '@context': 'https://schema.org',
         '@type': 'PodcastEpisode',

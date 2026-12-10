@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { EpisodeData } from '@/lib/episodes';
+import { Episode } from '@/lib/episodes';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, User, Box, ArrowRight } from 'lucide-react';
 
-export default function EpisodeSearch({ episodes }: { episodes: EpisodeData[] }) {
+export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
     const [query, setQuery] = useState('');
 
     const filteredEpisodes = episodes.filter(ep => {

@@ -6,6 +6,13 @@ export interface Episode {
     desc: string;
     image: string;
     link: string;
+    content?: string;
+    date?: string;
+    spotifyLink?: string;
+    appleLink?: string;
+    youtubeLink?: string;
+    amazonLink?: string;
+    castboxLink?: string;
 }
 
 export const season1Episodes: Episode[] = [
@@ -201,7 +208,7 @@ export async function getAllEpisodes(): Promise<Episode[]> {
     return [...season1Episodes, ...season2Episodes, ...season3Episodes];
 }
 
-export async function getEpisodeById(id: string): Promise<(Episode & { content?: string, date?: string }) | undefined> {
+export async function getEpisodeById(id: string): Promise<(Episode & { content: string, date: string }) | undefined> {
     const episodes = await getAllEpisodes();
     const ep = episodes.find(e => e.id === id);
     if (!ep) return undefined;

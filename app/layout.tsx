@@ -9,6 +9,13 @@ import Navbar from "@/components/layout/Navbar";
 const inter = Inter({ subsets: ["latin"], variable: "--font-geist-sans" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
+// Each verification tag is included only when its env var is set.
+const verification: NonNullable<Metadata["verification"]> = {};
+if (process.env.GOOGLE_SITE_VERIFICATION) verification.google = process.env.GOOGLE_SITE_VERIFICATION;
+if (process.env.YANDEX_VERIFICATION) verification.yandex = process.env.YANDEX_VERIFICATION;
+// Bing uses a meta tag approach handled by the same field
+if (process.env.BING_SITE_VERIFICATION) verification.other = { 'msvalidate.01': process.env.BING_SITE_VERIFICATION };
+
 export const metadata: Metadata = {
     metadataBase: new URL('https://syntinuumpodcast.com'),
     title: {
@@ -98,14 +105,7 @@ export const metadata: Metadata = {
             'max-snippet': -1,
         },
     },
-    verification: {
-        google: "YOUR_GOOGLE_SEARCH_CONSOLE_HTML_TAG_ID_HERE",
-        yandex: "YOUR_YANDEX_VERIFICATION_ID_HERE",
-        // Bing uses a meta tag approach handled by the same field
-        other: {
-            'msvalidate.01': 'YOUR_BING_WEBMASTER_VERIFICATION_ID_HERE',
-        },
-    },
+    verification,
 };
 
 export const viewport = {
@@ -133,7 +133,7 @@ export default function RootLayout({
                 <Navbar />
                 {children}
                 <Analytics />
-                <GoogleAnalytics gaId="G-YOUR_GA_MEASUREMENT_ID" />
+                {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
             </body>
         </html>
     );
