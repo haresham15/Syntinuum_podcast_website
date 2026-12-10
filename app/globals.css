@@ -353,11 +353,12 @@ html {
   }
 }
 
-/* Act 2 marquee bands: the track holds two identical copies, so -50% loops seamlessly. */
-@keyframes band-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes band-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+/* Act 2 marquee bands: the track holds --copies identical lists; shifting by one copy loops seamlessly. */
+@keyframes band-left { from { transform: translateX(0); } to { transform: translateX(calc(-100% / var(--copies))); } }
+@keyframes band-right { from { transform: translateX(calc(-100% / var(--copies))); } to { transform: translateX(0); } }
 .band-track { animation: band-left 60s linear infinite; will-change: transform; }
 .band-track[data-dir="right"] { animation-name: band-right; animation-duration: 75s; }
+.is-offscreen .band-track { animation-play-state: paused; will-change: auto; }
 @media (prefers-reduced-motion: reduce) {
   .band-track, .band-track[data-dir="right"] { animation: none; will-change: auto; }
 }

@@ -16,15 +16,25 @@ export default function CountUp({ display, className }: { display: string; class
             const el = ref.current;
             if (!el) return;
             const mm = gsap.matchMedia();
+            const restore = () => {
+                el.textContent = display;
+                el.removeAttribute("role");
+                el.removeAttribute("aria-label");
+            };
+            let rolled = false;
             mm.add(MOTION_OK, () => {
                 ScrollTrigger.create({
                     trigger: el,
                     start: "top 88%",
                     once: true,
                     onEnter: () => {
+                        if (rolled) return;
+                        rolled = true;
                         const chars = [...display];
-                        const lineH = el.getBoundingClientRect().height || 1;
+                        const lineH = (el.parentElement ?? el).getBoundingClientRect().height || 1;
                         const reels: HTMLElement[] = [];
+                        el.setAttribute("role", "img");
+                        el.setAttribute("aria-label", display);
                         const frag = document.createDocumentFragment();
                         for (const ch of chars) {
                             if (!/\d/.test(ch)) {
@@ -32,6 +42,7 @@ export default function CountUp({ display, className }: { display: string; class
                                 continue;
                             }
                             const win = document.createElement("span");
+                            win.setAttribute("aria-hidden", "true");
                             win.style.cssText = `display:inline-block;overflow:hidden;height:${lineH}px;line-height:${lineH}px;vertical-align:top`;
                             const reel = document.createElement("span");
                             reel.style.cssText = "display:block;will-change:transform";
@@ -50,9 +61,7 @@ export default function CountUp({ display, className }: { display: string; class
                         }
                         el.replaceChildren(frag);
                         const tl = gsap.timeline({
-                            onComplete: () => {
-                                el.textContent = display;
-                            },
+                            onComplete: () => restore(),
                         });
                         reels.forEach((win, i) => {
                             tl.fromTo(
@@ -64,13 +73,16 @@ export default function CountUp({ display, className }: { display: string; class
                         });
                     },
                 });
+                return () => {
+                    if (el.querySelector("[aria-hidden]")) restore();
+                };
             });
         },
         { scope: ref, dependencies: [display] },
     );
 
     return (
-        <span ref={ref} className={className}>
+        <span ref={ref} className={`inline-block ${className ?? ""}`}>
             {display}
         </span>
     );

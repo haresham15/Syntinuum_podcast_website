@@ -27,6 +27,13 @@ export function sourceNotes(ms: Metric[] = metrics, rs: Ranking[] = rankings): S
     return [...ms, ...rs].map((x, i) => ({ n: i + 1, source: x.source, asOf: x.asOf }));
 }
 
+/** Look up a headline metric by id; throws if the id is not in the data. */
+export function metricById(id: string, ms: Metric[] = metrics): Metric {
+    const m = ms.find((x) => x.id === id);
+    if (!m) throw new Error(`Unknown metric id: ${id}`);
+    return m;
+}
+
 /** Unique guest organizations, sorted. */
 export function guestOrganizations(episodes: Episode[]): string[] {
     const orgs = new Set<string>();
