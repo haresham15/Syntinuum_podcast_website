@@ -1,25 +1,161 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+/* Font families reference next/font variables set on <html>, so they must resolve there. */
+@theme inline {
+  --font-display: var(--font-instrument-serif), "Iowan Old Style", "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
 
-  --neon-primary: #00f0ff;
-  --neon-purple: #bd00ff;
-  --neon-blue: #0047ff;
+@theme {
+  /* Acts: obsidian (dark) and archival alabaster (light) */
+  --color-obsidian: #07080a;
+  --color-obsidian-2: #0e1014; /* raised surface on obsidian */
+  --color-alabaster: #f4f1ea;
+  --color-alabaster-2: #eae6dc; /* raised surface on alabaster */
+  --color-ink: #121316; /* body text on alabaster */
+  --color-mist: #9ca1ab; /* muted text on obsidian */
+  --color-graphite: #55575e; /* muted text on alabaster */
 
-  --font-geist-mono: 'Courier New', Courier, monospace;
-  /* Fallback until fonts loaded */
-  --font-geist-sans: Arial, Helvetica, sans-serif;
+  /* Signal accents, used sparingly */
+  --color-amber: #e85d2a;
+  --color-cyan: #38bdf8;
+  --color-gold: #d4af37;
+  /* Accent text on alabaster (amber and cyan fail 4.5:1 there) */
+  --color-amber-ink: #b8431a;
+  --color-cyan-ink: #0369a1;
+
+  /* legacy: remove in Sprint 3 */
+  --color-neon-primary: var(--color-cyan);
+  --color-neon-purple: var(--color-amber);
+  --color-neon-blue: var(--color-cyan);
+  --color-background: var(--color-obsidian);
+  --color-foreground: var(--color-alabaster);
+
+  /* Type scale: display (serif), then body (sans) */
+  --text-hero: clamp(3.5rem, 2rem + 7.5vw, 9rem);
+  --text-hero--line-height: 0.92;
+  --text-hero--letter-spacing: -0.03em;
+  --text-display-1: clamp(2.75rem, 1.75rem + 4.5vw, 6rem);
+  --text-display-1--line-height: 0.98;
+  --text-display-1--letter-spacing: -0.03em;
+  --text-display-2: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
+  --text-display-2--line-height: 1.05;
+  --text-display-2--letter-spacing: -0.03em;
+  --text-body-lg: 1.1875rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --tracking-display: -0.03em;
+
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+/* Polarity: a section or the page picks an act; tokens below follow it */
+:root,
+[data-polarity="dark"] {
+  --surface: var(--color-obsidian);
+  --surface-raised: var(--color-obsidian-2);
+  --text: var(--color-alabaster);
+  --text-muted: var(--color-mist);
+  --hairline: rgb(244 241 234 / 0.12);
+  --glass: rgb(7 8 10 / 0.55);
+  --glass-rim: rgb(255 255 255 / 0.16);
+  color-scheme: dark;
+}
+
+[data-polarity="light"] {
+  --surface: var(--color-alabaster);
+  --surface-raised: var(--color-alabaster-2);
+  --text: var(--color-ink);
+  --text-muted: var(--color-graphite);
+  --hairline: rgb(18 19 22 / 0.14);
+  --glass: rgb(244 241 234 / 0.6);
+  --glass-rim: rgb(255 255 255 / 0.7);
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--surface);
+  color: var(--text);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-geist-sans);
+  font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-obsidian);
+}
+
+/* Smooth act change when a polarity attribute flips */
+@utility polarity-transition {
+  transition: background-color 0.6s var(--ease-in-out-quint), color 0.6s var(--ease-in-out-quint);
+}
+
+/* Film grain: fixed, static, 3% */
+@utility grain {
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* Glass: translucent surface with a specular rim */
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 1px var(--hairline);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--surface-raised);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Brushed-metal hairline: a 1px rule that fades at both ends */
+@utility hairline {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(to right, transparent, var(--hairline) 15%, var(--hairline) 85%, transparent);
+}
+
+/* Frequency ticks: a row of fine marks, every 5th taller */
+@utility ticks {
+  height: 10px;
+  background-image:
+    repeating-linear-gradient(to right, var(--text-muted) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(to right, var(--text-muted) 0 1px, transparent 1px 40px);
+  background-size: 100% 5px, 100% 10px;
+  background-repeat: no-repeat;
+  background-position: bottom left, bottom left;
+  opacity: 0.5;
 }
 
 /* Fallback utilities for cross-browser support */
@@ -33,14 +169,6 @@ body {
   background-clip: text;
 }
 
-/* Grid Background */
-.bg-grid {
-  background-size: 50px 50px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-}
-
 /* Scrollbar utilities */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
@@ -51,22 +179,26 @@ body {
   scrollbar-width: none;
 }
 
-/* Custom Scrollbar for other elements */
+/* Scrollbar: obsidian track, graphite thumb */
+* {
+  scrollbar-color: var(--color-graphite) var(--color-obsidian);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #111;
+  background: var(--color-obsidian);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333;
+  background: var(--color-graphite);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--neon-primary);
+  background: var(--color-mist);
 }
 
 /* Glitch Animation Keyframes */
@@ -98,6 +230,6 @@ body {
 
 .animate-glitch:hover {
   animation: glitch 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
-  color: var(--neon-primary);
-  text-shadow: 2px 2px var(--neon-purple);
+  color: var(--color-cyan);
+  text-shadow: 2px 2px var(--color-amber);
 }

@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-geist-sans" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+
+// Each verification tag is included only when its env var is set.
+const verification: NonNullable<Metadata["verification"]> = {};
+if (process.env.GOOGLE_SITE_VERIFICATION) verification.google = process.env.GOOGLE_SITE_VERIFICATION;
+if (process.env.YANDEX_VERIFICATION) verification.yandex = process.env.YANDEX_VERIFICATION;
+// Bing uses a meta tag approach handled by the same field
+if (process.env.BING_SITE_VERIFICATION) verification.other = { 'msvalidate.01': process.env.BING_SITE_VERIFICATION };
 
 export const metadata: Metadata = {
     metadataBase: new URL('https://syntinuumpodcast.com'),
@@ -98,18 +106,11 @@ export const metadata: Metadata = {
             'max-snippet': -1,
         },
     },
-    verification: {
-        google: "YOUR_GOOGLE_SEARCH_CONSOLE_HTML_TAG_ID_HERE",
-        yandex: "YOUR_YANDEX_VERIFICATION_ID_HERE",
-        // Bing uses a meta tag approach handled by the same field
-        other: {
-            'msvalidate.01': 'YOUR_BING_WEBMASTER_VERIFICATION_ID_HERE',
-        },
-    },
+    verification,
 };
 
 export const viewport = {
-    themeColor: '#000000',
+    themeColor: '#07080A',
     width: 'device-width',
     initialScale: 1,
     maximumScale: 1,
@@ -121,19 +122,22 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+        <html
+            lang="en"
+            data-polarity="dark"
+            className={clsx(instrumentSerif.variable, geist.variable, geistMono.variable, "dark scroll-smooth")}
+            suppressHydrationWarning
+        >
             <body
                 suppressHydrationWarning
                 className={clsx(
-                    inter.variable,
-                    jetbrainsMono.variable,
-                    "antialiased bg-background text-foreground bg-grid min-h-screen selection:bg-neon-primary selection:text-black"
+                    "antialiased bg-(--surface) text-(--text) grain polarity-transition min-h-screen"
                 )}
             >
                 <Navbar />
                 {children}
                 <Analytics />
-                <GoogleAnalytics gaId="G-YOUR_GA_MEASUREMENT_ID" />
+                {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
             </body>
         </html>
     );

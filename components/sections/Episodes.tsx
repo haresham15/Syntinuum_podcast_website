@@ -15,7 +15,7 @@ const episodes = [
         id: "v2.0.1",
         title: "Season 2: The Next Iteration",
         date: "2024-01-15",
-        desc: "Upgrading the podcast core. New guests, higher fidelity production, and deeper analysis of product innovation in today's world and ends",
+        desc: "Upgrading the podcast core. New guests, higher fidelity production, and deeper analysis of product innovation shaping today's world.",
         link: "https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98"
     },
     {
@@ -67,7 +67,7 @@ export default function Episodes() {
                                     onClick={() => window.dispatchEvent(new CustomEvent('open-listen-modal'))}
                                     className="inline-flex items-center gap-2 text-xs font-mono font-bold bg-white text-black px-4 py-2 rounded hover:scale-105 transition-transform"
                                 >
-                                    <Play size={12} fill="black" /> DEPLOY TO AUDIO
+                                    <Play size={12} fill="black" /> Listen to the latest
                                 </button>
                             </div>
                         </motion.div>

@@ -1,16 +1,18 @@
-import { EpisodeData } from "@/lib/episodes";
+import { Episode } from "@/lib/episodes";
+import { youtubeUrlFor } from "@/lib/content/platforms";
 
-export default function EpisodeJsonLd({ episode }: { episode: EpisodeData }) {
+export default function EpisodeJsonLd({ episode }: { episode: Episode }) {
+    const guestNames = episode.guests.map((g) => g.name).join(" & ");
     const episodeSchema = {
         '@context': 'https://schema.org',
         '@type': 'PodcastEpisode',
         name: episode.title,
         headline: `${episode.title} – Syntinuum Podcast`,
-        description: `${episode.content.substring(0, 200).trim()}... Listen to ${episode.guest} discuss ${episode.product || episode.title} on the Syntinuum Podcast.`,
-        datePublished: episode.date,
+        description: `${episode.summary.substring(0, 200).trim()}... Listen to ${guestNames} discuss ${episode.product || episode.title} on the Syntinuum Podcast.`,
+        datePublished: episode.releaseDate,
         timeRequired: 'PT45M',
-        url: `https://syntinuumpodcast.com/episodes/${episode.id}`,
-        image: episode.image ? `https://syntinuumpodcast.com${episode.image}` : 'https://syntinuumpodcast.com/icon.png',
+        url: `https://syntinuumpodcast.com/episodes/${episode.slug}`,
+        image: episode.media.coverImage ? `https://syntinuumpodcast.com${episode.media.coverImage}` : 'https://syntinuumpodcast.com/icon.png',
         partOfSeries: {
             '@type': 'PodcastSeries',
             name: 'Syntinuum: Endless Evolutions',
@@ -21,30 +23,30 @@ export default function EpisodeJsonLd({ episode }: { episode: EpisodeData }) {
             name: 'Haresh Murugesan',
             url: 'https://syntinuumpodcast.com',
         },
-        ...(episode.guest && {
-            actor: {
+        ...(episode.guests.length > 0 && {
+            actor: episode.guests.map((g) => ({
                 '@type': 'Person',
-                name: episode.guest
-            }
+                name: g.name
+            }))
         }),
-        ...(episode.spotifyLink && {
+        ...(episode.media.rssAudioUrl && {
             associatedMedia: {
                 '@type': 'AudioObject',
-                contentUrl: episode.spotifyLink,
+                contentUrl: episode.media.rssAudioUrl,
                 encodingFormat: 'audio/mpeg',
             }
         }),
-        ...(episode.youtubeLink && {
+        ...(episode.media.youtubeId && {
             video: {
                 '@type': 'VideoObject',
                 name: `${episode.title} – Syntinuum Podcast`,
-                description: `Watch ${episode.guest} discuss ${episode.product || episode.title}.`,
-                contentUrl: episode.youtubeLink,
-                thumbnailUrl: episode.image ? `https://syntinuumpodcast.com${episode.image}` : 'https://syntinuumpodcast.com/icon.png',
-                uploadDate: episode.date,
+                description: `Watch ${guestNames} discuss ${episode.product || episode.title}.`,
+                contentUrl: youtubeUrlFor(episode.media.youtubeId),
+                thumbnailUrl: episode.media.coverImage ? `https://syntinuumpodcast.com${episode.media.coverImage}` : 'https://syntinuumpodcast.com/icon.png',
+                uploadDate: episode.releaseDate,
             }
         }),
-        keywords: `${episode.title}, ${episode.guest}, ${episode.product || ''}, Syntinuum, technology podcast, innovation podcast, Haresh Murugesan`.trim(),
+        keywords: `${episode.title}, ${guestNames}, ${episode.product || ''}, Syntinuum, technology podcast, innovation podcast, Haresh Murugesan`.trim(),
     };
 
     const breadcrumbSchema = {
@@ -67,7 +69,7 @@ export default function EpisodeJsonLd({ episode }: { episode: EpisodeData }) {
                 '@type': 'ListItem',
                 position: 3,
                 name: episode.title,
-                item: `https://syntinuumpodcast.com/episodes/${episode.id}`,
+                item: `https://syntinuumpodcast.com/episodes/${episode.slug}`,
             },
         ],
     };

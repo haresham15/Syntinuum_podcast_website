@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Play, User, Box } from 'lucide-react';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Episode } from '@/lib/episodes';
+import type { EpisodeCard } from '@/lib/content/types';
 
 export type ColorTheme = 'primary' | 'purple' | 'blue';
 
@@ -12,7 +12,8 @@ interface SeasonCarouselProps {
     id: string;
     seasonTitle: string;
     badgeText: string;
-    episodes: Episode[];
+    episodes: EpisodeCard[];
+    trailingCard?: React.ReactNode;
     colorTheme: ColorTheme;
 }
 
@@ -61,7 +62,7 @@ const colorConfig = {
     }
 };
 
-export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, colorTheme }: SeasonCarouselProps) {
+export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, colorTheme, trailingCard }: SeasonCarouselProps) {
     const carouselRef = useRef<HTMLDivElement>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [startX, setStartX] = useState(0);
@@ -128,7 +129,7 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                 <div className="flex gap-6 w-max">
                     {episodes.map((ep, i) => (
                         <motion.div
-                            key={ep.id}
+                            key={ep.slug}
                             initial={{ opacity: 0, x: 50 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
@@ -137,9 +138,9 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                         >
                             {/* Image Placeholder */}
                             <div className="h-48 bg-zinc-800 relative overflow-hidden group-hover:scale-105 transition-transform duration-700 flex items-center justify-center">
-                                {ep.image ? (
+                                {ep.coverImage ? (
                                     <img
-                                        src={ep.image}
+                                        src={ep.coverImage}
                                         alt={ep.title}
                                         className="w-full h-full object-cover pointer-events-none"
                                         onError={(e) => {
@@ -163,12 +164,12 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                             </div>
 
                             <div className="p-6">
-                                <h3 className={`text-xl font-bold mb-3 line-clamp-1 transition-colors ${ep.title === 'Coming Soon' ? 'text-zinc-500' : `text-white group-hover:${theme.text.split(' ')[0]}`}`}>{ep.title}</h3>
+                                <h3 className={`text-xl font-bold mb-3 line-clamp-1 transition-colors text-white group-hover:${theme.text.split(' ')[0]}`}>{ep.title}</h3>
 
                                 <div className="space-y-2 mb-4">
                                     <div className="flex items-center gap-2 text-sm text-zinc-400">
                                         <User size={14} className={colorTheme === 'primary' ? 'text-neon-blue' : theme.text} />
-                                        <span className="font-mono">{ep.guest}</span>
+                                        <span className="font-mono">{ep.guestNames}</span>
                                     </div>
                                     {ep.product && (
                                         <div className="flex items-center gap-2 text-sm text-zinc-400">
@@ -179,30 +180,29 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                                 </div>
 
                                 <p className="text-zinc-500 text-sm leading-relaxed line-clamp-2 mb-6 pointer-events-none">
-                                    {ep.desc}
+                                    {ep.summary}
                                 </p>
 
-                                {ep.title === 'Coming Soon' ? (
-                                    <button disabled className="block w-full text-center py-2 rounded-lg border transition-all text-xs font-mono font-bold tracking-widest uppercase mt-auto border-zinc-800 text-zinc-600 cursor-not-allowed">
-                                        Soon
-                                    </button>
-                                ) : (
-                                    <Link 
-                                        href={`/episodes/${ep.id}`} 
-                                        onClick={(e) => {
-                                            // Prevent click if we were dragging
-                                            if (isDragging) {
-                                                e.preventDefault();
-                                            }
-                                        }}
-                                        className={`block w-full text-center py-2 rounded-lg border transition-all text-xs font-mono font-bold tracking-widest uppercase mt-auto border-zinc-700 ${theme.viewBtnHoverBg} ${theme.viewBtnHoverText} ${theme.viewBtnHoverBorder}`}
-                                    >
-                                        View Episode
-                                    </Link>
-                                )}
+                                <Link 
+                                    href={`/episodes/${ep.slug}`} 
+                                    onClick={(e) => {
+                                        // Prevent click if we were dragging
+                                        if (isDragging) {
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                    className={`block w-full text-center py-2 rounded-lg border transition-all text-xs font-mono font-bold tracking-widest uppercase mt-auto border-zinc-700 ${theme.viewBtnHoverBg} ${theme.viewBtnHoverText} ${theme.viewBtnHoverBorder}`}
+                                >
+                                    View Episode
+                                </Link>
                             </div>
                         </motion.div>
                     ))}
+                    {trailingCard && (
+                        <div className={`group relative w-[300px] md:w-[350px] flex-shrink-0 ${theme.bg} border border-zinc-800 rounded-2xl overflow-hidden ${theme.hoverBorder} transition-all ${theme.shadow}`}>
+                            {trailingCard}
+                        </div>
+                    )}
                 </div>
             </div>
         </section>

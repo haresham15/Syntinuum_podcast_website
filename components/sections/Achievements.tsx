@@ -37,7 +37,7 @@ export default function Achievements() {
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent flex items-end p-8">
                                 <div>
                                     <div className="text-2xl font-bold text-white mb-2">Top Charts</div>
-                                    <div className="text-sm text-zinc-400 font-mono">RANKING_ALGORITHM_SUCCESS</div>
+                                    <div className="text-sm text-zinc-400 font-mono">Recognition</div>
                                 </div>
                             </div>
                         </div>
