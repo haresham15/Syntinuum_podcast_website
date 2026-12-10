@@ -98,7 +98,7 @@ export default function JsonLd() {
                 '@type': 'ListItem',
                 position: 3,
                 name: 'Season 3',
-                item: `${SITE_URL}/#season3`,
+                item: `${SITE_URL}/#act-spotlight`,
             },
         ],
     };

@@ -55,6 +55,7 @@ export interface Episode {
     tags: string[];
     releaseDate: string; // ISO 8601, from snapshot pubDate
     durationSeconds: number; // from snapshot
+    hookStartSeconds?: number; // editorial, optional: where the 60-second preview starts
     summary: string; // existing site desc, copy-scrubbed
     showNotes: string; // snapshot descriptionText
     takeaways: string[];

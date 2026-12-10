@@ -14,6 +14,8 @@ export interface EpisodeMeta {
     coverImage: string;
     accentHex: string;
     youtubeId?: string;
+    /** Where "Hear 60 seconds" starts, in seconds. Optional; unset means 0. */
+    hookStartSeconds?: number;
 }
 
 export const episodeMeta: Record<string, EpisodeMeta> = {

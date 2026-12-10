@@ -34,6 +34,9 @@ export function validateEpisodes(episodes, { fileExists, now = new Date() }) {
         else if (t > now.getTime()) err(`releaseDate "${e.releaseDate}" is in the future`);
 
         if (!(e.durationSeconds > 0)) err(`durationSeconds must be > 0 (got ${e.durationSeconds})`);
+        if (e.hookStartSeconds != null && !(e.hookStartSeconds >= 0 && e.hookStartSeconds < e.durationSeconds)) {
+            err(`hookStartSeconds ${e.hookStartSeconds} must be >= 0 and before durationSeconds ${e.durationSeconds}`);
+        }
 
         for (const d of e.domains) {
             if (!DOMAINS.includes(d)) err(`domain "${d}" is not in DOMAINS`);

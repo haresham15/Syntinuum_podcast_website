@@ -44,6 +44,8 @@ export interface AudioState {
     rate: PlaybackRate;
     expanded: boolean;
     error?: string;
+    /** Bumped by every seek() and skip(), never by playback progress, so observers can tell them apart. */
+    seekCount: number;
 
     load(ep: PlayerEpisode, opts?: LoadOptions): void;
     play(): Promise<void>;
@@ -99,6 +101,7 @@ export function createAudioStore() {
             rate: 1,
             expanded: false,
             error: undefined,
+            seekCount: 0,
 
             load(ep, opts = {}) {
                 const { autoplay = false } = opts;
@@ -162,7 +165,7 @@ export function createAudioStore() {
                 const { duration } = get();
                 const max = duration > 0 ? duration : Infinity;
                 const clamped = Math.min(Math.max(0, t), max);
-                set({ currentTime: clamped });
+                set({ currentTime: clamped, seekCount: get().seekCount + 1 });
                 if (pending) pending.startAt = clamped;
                 else controller?.seek(clamped);
             },

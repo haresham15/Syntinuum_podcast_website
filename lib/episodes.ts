@@ -80,6 +80,7 @@ function buildEpisodes(): Episode[] {
             tags: meta.tags,
             releaseDate: item.pubDate,
             durationSeconds: item.durationSeconds,
+            hookStartSeconds: meta.hookStartSeconds,
             summary: meta.summary,
             showNotes: item.descriptionText,
             takeaways: meta.takeaways,

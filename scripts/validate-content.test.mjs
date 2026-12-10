@@ -124,6 +124,15 @@ test("youtubeId format when set", () => {
     assert.deepEqual(run([ep({}, { youtubeId: undefined })]), []);
 });
 
+test("hookStartSeconds is optional and must fall inside the episode", () => {
+    assert.deepEqual(run([ep({ hookStartSeconds: undefined })]), []);
+    assert.deepEqual(run([ep({ hookStartSeconds: 0 })]), []);
+    assert.deepEqual(run([ep({ hookStartSeconds: 754 })]), []);
+    assert.ok(has(run([ep({ hookStartSeconds: -1 })]), /hookStartSeconds/));
+    assert.ok(has(run([ep({ hookStartSeconds: 1000 })]), /hookStartSeconds/));
+    assert.ok(has(run([ep({ hookStartSeconds: Number.NaN })]), /hookStartSeconds/));
+});
+
 import { validateMetrics } from "./validate-content.lib.mjs";
 
 const epMetric = (over = {}) => ({ id: "episodes", value: 20, display: "20", ...over });

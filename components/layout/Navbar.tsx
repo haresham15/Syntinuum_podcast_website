@@ -12,7 +12,7 @@ const navItems = [
     { name: 'About', path: '#act-manifesto', icon: Info },
     { name: 'History', path: '#act-eras', icon: History },
     { name: 'Achievements', path: '#act-credibility', icon: Trophy },
-    { name: 'Seasons', path: '#season3', icon: Disc },
+    { name: 'Seasons', path: '#act-spotlight', icon: Disc },
     { name: 'Subscribe', path: '#subscribe', icon: Mail },
 ];
 
