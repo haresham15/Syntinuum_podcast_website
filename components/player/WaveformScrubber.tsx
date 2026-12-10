@@ -9,7 +9,7 @@ const BAR = 3;
 const GAP = 2;
 
 /** Canvas waveform that doubles as the seek slider. */
-export default function WaveformScrubber({ slug }: { slug: string }) {
+export default function WaveformScrubber({ slug, size: variant = "deck" }: { slug: string; size?: "deck" | "lg" }) {
     const currentTime = useAudio((s) => s.currentTime);
     const duration = useAudio((s) => s.duration);
     const wrapRef = useRef<HTMLDivElement>(null);
@@ -151,7 +151,7 @@ export default function WaveformScrubber({ slug }: { slug: string }) {
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onPointerLeave={() => setHover(null)}
-            className="relative h-9 min-w-0 flex-1 cursor-pointer touch-none rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            className={`relative min-w-0 flex-1 cursor-pointer touch-none rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${variant === "lg" ? "h-24 sm:h-28" : "h-9"}`}
         >
             <canvas ref={canvasRef} className="block h-full w-full" style={{ width: "100%", height: "100%" }} aria-hidden />
             {hover !== null && (

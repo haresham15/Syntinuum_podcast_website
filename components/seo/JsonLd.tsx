@@ -1,4 +1,4 @@
-'use client';
+import { jsonLdString } from '@/lib/jsonld';
 
 export default function JsonLd() {
     const podcastSchema = {
@@ -23,32 +23,13 @@ export default function JsonLd() {
         genre: ['Technology', 'Innovation', 'Science', 'Artificial Intelligence', 'Sustainability', 'Engineering'],
         inLanguage: 'en',
         keywords: 'technology podcast, innovation podcast, AI podcast, wearable technology, sustainability, emerging tech, smart devices, neural interfaces, hydrogen fuel, startup founders, Haresh Murugesan, Ohio State, Syntinuum',
-        webFeed: [
-            {
-                '@type': 'URL',
-                name: 'Spotify',
-                url: 'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
-            },
-            {
-                '@type': 'URL',
-                name: 'Apple Podcasts',
-                url: 'https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958',
-            },
-            {
-                '@type': 'URL',
-                name: 'YouTube',
-                url: 'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
-            },
-            {
-                '@type': 'URL',
-                name: 'Amazon Music',
-                url: 'https://music.amazon.com/podcasts/a9b7e115-185a-4324-ae2d-33488a4fd26c/syntinuum-endless-evolutions',
-            },
-            {
-                '@type': 'URL',
-                name: 'Castbox',
-                url: 'https://castbox.fm/channel/Syntinuum%3A-Endless-Evolutions-id6033032?country=us',
-            },
+        webFeed: 'https://anchor.fm/s/e7741084/podcast/rss',
+        sameAs: [
+            'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
+            'https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958',
+            'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
+            'https://music.amazon.com/podcasts/a9b7e115-185a-4324-ae2d-33488a4fd26c/syntinuum-endless-evolutions',
+            'https://castbox.fm/channel/Syntinuum%3A-Endless-Evolutions-id6033032?country=us',
         ],
     };
 
@@ -171,23 +152,23 @@ export default function JsonLd() {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(podcastSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(podcastSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(websiteSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(personSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(faqSchema) }}
             />
         </>
     );
