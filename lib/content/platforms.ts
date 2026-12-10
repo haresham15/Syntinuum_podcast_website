@@ -1,3 +1,5 @@
+export const SITE_URL = "https://syntinuumpodcast.com";
+
 // Show-level platform URLs shared by every episode.
 export const SPOTIFY_URL = "https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98";
 export const APPLE_URL = "https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958";

@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 
 // Asymmetric 12-column placement. Reach leads; the rest vary in span and type size.
 const LAYOUT: Record<string, { span: string; num: string }> = {
-    reach: { span: "lg:col-span-6", num: "text-hero" },
-    shortform: { span: "lg:col-span-3", num: "text-display-1" },
-    youtube: { span: "lg:col-span-3", num: "text-display-1" },
+    reach: { span: "lg:col-span-6 lg:row-span-2", num: "text-hero" },
+    shortform: { span: "lg:col-span-6 lg:col-start-7", num: "text-display-1" },
+    youtube: { span: "lg:col-span-6 lg:col-start-7", num: "text-display-1" },
     rating: { span: "lg:col-span-3", num: "text-display-2" },
     followers: { span: "lg:col-span-3", num: "text-display-2" },
     episodes: { span: "lg:col-span-3", num: "text-display-2" },
@@ -31,7 +31,7 @@ function MetricFigure({ m, n }: { m: Metric; n: number }) {
             <p className={`font-display tabular-nums text-(--text) ${l.num}`}>
                 {m.display}
                 <sup className="ml-1 align-super font-mono text-xs tracking-normal">
-                    <a href={`#src-${n}`} aria-label={`Source ${n}`} className="inline-flex min-h-11 min-w-11 items-center justify-center -mx-[15px] -my-[15px] text-amber outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{n}</a>
+                    <a href={`#src-${n}`} aria-label={`Source ${n}`} className="inline-flex min-h-11 min-w-11 items-center justify-start -my-[15px] -mr-[30px] text-amber outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{n}</a>
                 </sup>
             </p>
             <p className="mt-3 text-body-lg">{m.label}</p>
@@ -84,7 +84,7 @@ export default async function MetricsPage() {
                                 <div>
                                     <p className="font-display text-3xl leading-tight">
                                         {r.label}
-                                        <sup className="ml-1 font-mono text-xs"><a href={`#src-${metrics.length + i + 1}`} aria-label={`Source ${metrics.length + i + 1}`} className="inline-flex min-h-11 min-w-11 items-center justify-center -mx-[15px] -my-[15px] text-amber outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{metrics.length + i + 1}</a></sup>
+                                        <sup className="ml-1 font-mono text-xs"><a href={`#src-${metrics.length + i + 1}`} aria-label={`Source ${metrics.length + i + 1}`} className="inline-flex min-h-11 min-w-11 items-center justify-start -my-[15px] -mr-[30px] text-amber outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{metrics.length + i + 1}</a></sup>
                                     </p>
                                     {r.detail && <p className="mt-1 text-body text-(--text-muted)">{r.detail}</p>}
                                 </div>

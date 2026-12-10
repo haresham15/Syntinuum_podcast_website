@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/content/platforms";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
@@ -19,7 +20,7 @@ if (process.env.YANDEX_VERIFICATION) verification.yandex = process.env.YANDEX_VE
 if (process.env.BING_SITE_VERIFICATION) verification.other = { 'msvalidate.01': process.env.BING_SITE_VERIFICATION };
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://syntinuumpodcast.com'),
+    metadataBase: new URL(SITE_URL),
     title: {
         default: "Syntinuum Podcast | Technology & Innovation Podcast | Emerging Tech, AI, Sustainability",
         template: "%s | Syntinuum Podcast"

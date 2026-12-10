@@ -8,7 +8,7 @@ import { ChevronUp, Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-rea
 import { audioStore, useAudio, SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/lib/audio/store";
 import type { PlayerEpisode } from "@/lib/content/types";
 import { restoreLast } from "./AudioEngine";
-import DeckSheet from "./DeckSheet";
+import DeckSheet, { type SheetCloseReason } from "./DeckSheet";
 import PlatformHandoff from "./PlatformHandoff";
 import WaveformScrubber from "./WaveformScrubber";
 import { formatTime } from "./format-time";
@@ -169,9 +169,10 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
     const room = `/episodes/${episode.slug}`;
     const [sheet, setSheet] = useState(false);
     const openerRef = useRef<HTMLButtonElement>(null);
-    const closeSheet = useCallback(() => {
+    const closeSheet = useCallback((reason: SheetCloseReason) => {
         setSheet(false);
-        requestAnimationFrame(() => openerRef.current?.focus());
+        // Only a deliberate dismiss returns focus; navigation and the resize auto-close must not steal it.
+        if (reason === "dismiss") requestAnimationFrame(() => openerRef.current?.focus());
     }, []);
 
     const onPrimary = () => {

@@ -47,7 +47,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
     const [domains, setDomains] = useState<Domain[]>(initialDomain ? [initialDomain] : []);
     const [relationship, setRelationship] = useState<Relationship>("innovator");
     const [pitch, setPitch] = useState("");
-    const [copied, setCopied] = useState(false);
+    const [copied, setCopied] = useState<"idle" | "ok" | "failed">("idle");
     // Every field is controlled so values survive the fallback panel and "Back to the form".
     const [f, setF] = useState({ name: "", email: "", organization: "", role: "", link: "" });
     const [snapshot, setSnapshot] = useState<Record<string, string>>({});
@@ -106,11 +106,11 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
         const copyMessage = async () => {
             try {
                 await navigator.clipboard.writeText(body);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
+                setCopied("ok");
             } catch {
-                /* clipboard blocked: stay silent */
+                setCopied("failed");
             }
+            setTimeout(() => setCopied("idle"), 2000);
         };
         const href = CONTACT ? `mailto:${CONTACT}?subject=${encodeURIComponent(`Guest pitch: ${snapshot.name}`)}&body=${encodeURIComponent(body)}` : null;
         return (
@@ -124,8 +124,11 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                 ) : (
                     <p className="mt-6 max-w-lg text-body-lg">Please reach out on Instagram, <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center font-mono underline underline-offset-4 ${FOCUS}`}>{INSTAGRAM_HANDLE}</a>, and we will take it from there. Copy your message below and paste it in a DM.</p>
                 )}
-                <div className="mt-8 flex flex-wrap items-center gap-x-8">
-                    <button type="button" onClick={copyMessage} className={`inline-flex min-h-11 items-center rounded-full px-6 font-mono text-sm text-(--text) ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) ${FOCUS}`}>{copied ? "Message copied" : "Copy my message"}</button>
+                <label htmlFor="fallback-message" className="mt-8 block font-mono text-sm uppercase tracking-widest text-(--text-muted)">Your message</label>
+                <textarea id="fallback-message" readOnly rows={8} value={body} onFocus={(e) => e.currentTarget.select()} className="mt-2 block w-full border border-(--text)/40 bg-transparent px-3 py-3 font-mono text-sm text-(--text) outline-none focus-visible:border-amber-ink focus-visible:shadow-[inset_0_0_0_1px_var(--color-amber-ink)]" />
+                <div className="mt-6 flex flex-wrap items-center gap-x-8">
+                    <button type="button" onClick={copyMessage} className={`inline-flex min-h-11 items-center rounded-full px-6 font-mono text-sm text-(--text) ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) ${FOCUS}`}>{copied === "ok" ? "Message copied" : "Copy my message"}</button>
+                    <span role="status" className="font-mono text-sm text-amber-ink">{copied === "failed" ? "Copy failed — select the text" : ""}</span>
                     <button type="button" onClick={() => setPhase("editing")} className={`inline-flex min-h-11 items-center font-mono text-sm underline underline-offset-4 ${FOCUS}`}>Back to the form</button>
                 </div>
             </div>
