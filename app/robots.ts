@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/content/platforms";
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
             allow: '/',
             disallow: ['/design', '/api/'],
         },
-        sitemap: 'https://syntinuumpodcast.com/sitemap.xml',
+        sitemap: `${SITE_URL}/sitemap.xml`,
     };
 }

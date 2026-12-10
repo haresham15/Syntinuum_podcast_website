@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/content/platforms";
 import { jsonLdString } from '@/lib/jsonld';
 import { INSTAGRAM_URL } from '@/lib/content/platforms';
 
@@ -9,8 +10,8 @@ export default function JsonLd() {
         alternateName: ['Syntinuum Podcast', 'Syntinuum', 'Adapt: Implementing Innovations', 'Adapt Podcast'],
         description:
             'Syntinuum is a technology and innovation podcast exploring emerging tech, AI, wearable technology, sustainable innovation, hydrogen fuel cells, smart devices, neural interfaces, and the visionary founders building the future. Hosted by Haresh Murugesan, a Computer Science student at The Ohio State University. Listen free on Spotify, Apple Podcasts, YouTube, Amazon Music, and Castbox.',
-        url: 'https://syntinuumpodcast.com',
-        image: 'https://syntinuumpodcast.com/icon.png',
+        url: SITE_URL,
+        image: `${SITE_URL}/icon.png`,
         author: {
             '@type': 'Person',
             name: 'Haresh Murugesan',
@@ -19,7 +20,7 @@ export default function JsonLd() {
                 '@type': 'CollegeOrUniversity',
                 name: 'The Ohio State University',
             },
-            url: 'https://syntinuumpodcast.com',
+            url: SITE_URL,
         },
         genre: ['Technology', 'Innovation', 'Science', 'Artificial Intelligence', 'Sustainability', 'Engineering'],
         inLanguage: 'en',
@@ -39,7 +40,7 @@ export default function JsonLd() {
         '@type': 'WebSite',
         name: 'Syntinuum Podcast',
         alternateName: ['Syntinuum: Endless Evolutions', 'Syntinuum', 'syntinuumpodcast.com'],
-        url: 'https://syntinuumpodcast.com',
+        url: SITE_URL,
         description:
             'Official website for Syntinuum, a technology and innovation podcast exploring emerging tech, AI, wearable technology, sustainability, and the leaders building the future. Browse episodes, listen on your favorite platform, and discover the latest innovations.',
         publisher: {
@@ -50,7 +51,7 @@ export default function JsonLd() {
             '@type': 'SearchAction',
             target: {
                 '@type': 'EntryPoint',
-                urlTemplate: 'https://syntinuumpodcast.com/?q={search_term_string}',
+                urlTemplate: `${SITE_URL}/?q={search_term_string}`,
             },
             'query-input': 'required name=search_term_string',
         },
@@ -66,7 +67,7 @@ export default function JsonLd() {
             '@type': 'CollegeOrUniversity',
             name: 'The Ohio State University',
         },
-        url: 'https://syntinuumpodcast.com',
+        url: SITE_URL,
         sameAs: [
             INSTAGRAM_URL,
             'https://x.com/AdaptPodcastCo',
@@ -85,19 +86,19 @@ export default function JsonLd() {
                 '@type': 'ListItem',
                 position: 1,
                 name: 'Home',
-                item: 'https://syntinuumpodcast.com',
+                item: SITE_URL,
             },
             {
                 '@type': 'ListItem',
                 position: 2,
                 name: 'Episodes',
-                item: 'https://syntinuumpodcast.com/#episodes',
+                item: `${SITE_URL}/#episodes`,
             },
             {
                 '@type': 'ListItem',
                 position: 3,
                 name: 'Season 3',
-                item: 'https://syntinuumpodcast.com/#season3',
+                item: `${SITE_URL}/#season3`,
             },
         ],
     };

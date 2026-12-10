@@ -46,13 +46,12 @@ export type SheetCloseReason = "dismiss" | "nav" | "resize";
 
 export default function DeckSheet({ episode, status, onClose }: { episode: PlayerEpisode; status: string; onClose: (reason: SheetCloseReason) => void }) {
     const pathname = usePathname();
-    const firstPath = useRef(true);
+    const prevPath = useRef(pathname);
     useEffect(() => {
-        if (firstPath.current) {
-            firstPath.current = false;
-            return;
+        if (prevPath.current !== pathname) {
+            prevPath.current = pathname;
+            onClose("nav");
         }
-        onClose("nav");
     }, [pathname, onClose]);
     const reduced = useReducedMotion();
     const panelRef = useRef<HTMLDivElement>(null);

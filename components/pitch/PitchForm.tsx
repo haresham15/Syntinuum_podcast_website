@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { DOMAINS } from "@/lib/content/types";
 import type { Domain } from "@/lib/content/types";
@@ -48,6 +48,8 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
     const [relationship, setRelationship] = useState<Relationship>("innovator");
     const [pitch, setPitch] = useState("");
     const [copied, setCopied] = useState<"idle" | "ok" | "failed">("idle");
+    const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(copyTimer.current), []);
     // Every field is controlled so values survive the fallback panel and "Back to the form".
     const [f, setF] = useState({ name: "", email: "", organization: "", role: "", link: "" });
     const [snapshot, setSnapshot] = useState<Record<string, string>>({});
@@ -110,7 +112,8 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
             } catch {
                 setCopied("failed");
             }
-            setTimeout(() => setCopied("idle"), 2000);
+            clearTimeout(copyTimer.current);
+            copyTimer.current = setTimeout(() => setCopied("idle"), 2000);
         };
         const href = CONTACT ? `mailto:${CONTACT}?subject=${encodeURIComponent(`Guest pitch: ${snapshot.name}`)}&body=${encodeURIComponent(body)}` : null;
         return (

@@ -1,7 +1,8 @@
+import { SITE_URL } from "@/lib/content/platforms";
 import { MetadataRoute } from 'next';
 import { getAllEpisodes } from '@/lib/episodes';
 
-const SITE = 'https://syntinuumpodcast.com';
+const SITE = SITE_URL;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const episodes = await getAllEpisodes();

@@ -1,9 +1,10 @@
+import { SITE_URL } from "@/lib/content/platforms";
 import type { Episode } from "@/lib/episodes";
 import { youtubeUrlFor } from "@/lib/content/platforms";
 import { isoDuration } from "@/lib/episode-format";
 import { jsonLdString } from "@/lib/jsonld";
 
-const SITE = "https://syntinuumpodcast.com";
+const SITE = SITE_URL;
 
 export default function EpisodeJsonLd({ episode }: { episode: Episode }) {
     const url = `${SITE}/episodes/${episode.slug}`;
