@@ -9,7 +9,7 @@ export default function Hero() {
     return (
         <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-20">
             {/* Background Ambience */}
-            <div className="absolute inset-0 w-full h-full bg-grid z-0 opacity-20" />
+            <div className="absolute inset-0 w-full h-full z-0 opacity-20" />
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-neon-primary/20 rounded-full blur-[100px] animate-pulse" />
 
             <div className="z-10 text-center px-4">
@@ -77,7 +77,7 @@ export default function Hero() {
                     transition={{ duration: 0.8, delay: 2.5 }}
                     className="mt-8 flex flex-col sm:flex-row gap-4 justify-center"
                 >
-                    <button onClick={() => window.dispatchEvent(new CustomEvent('open-listen-modal'))} className="group relative px-6 py-3 font-mono font-bold text-black bg-[var(--neon-primary)] rounded-lg overflow-hidden transition-all hover:scale-105 hover:bg-white hover:shadow-[0_0_20px_var(--neon-purple)]">
+                    <button onClick={() => window.dispatchEvent(new CustomEvent('open-listen-modal'))} className="group relative px-6 py-3 font-mono font-bold text-black bg-[var(--color-neon-primary)] rounded-lg overflow-hidden transition-all hover:scale-105 hover:bg-white hover:shadow-[0_0_20px_var(--color-neon-purple)]">
                         <span className="relative z-10 flex items-center gap-2">
                             START LISTENING
                             <motion.span

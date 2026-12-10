@@ -84,7 +84,7 @@ export default function Navbar() {
                                 <span className="hidden sm:inline">{item.name}</span>
                                 {isActive && (
                                     <motion.span
-                                        className="absolute -bottom-1 left-0 right-0 h-px bg-neon-primary shadow-[0_0_8px_var(--neon-primary)]"
+                                        className="absolute -bottom-1 left-0 right-0 h-px bg-neon-primary shadow-[0_0_8px_var(--color-neon-primary)]"
                                         layoutId="navbar-underline"
                                     />
                                 )}
