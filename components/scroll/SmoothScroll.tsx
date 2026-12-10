@@ -1,11 +1,24 @@
 "use client";
 
 import "lenis/dist/lenis.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { scrollStore } from "@/lib/scroll/store";
+import { arrivalScroll, createScrollMemory, MEMORY_STORAGE_KEY, type Arrival } from "@/lib/scroll/memory";
 import { gsap, ScrollTrigger, REDUCED_MOTION } from "./gsap";
+
+// Scroll offset per page, for Back/Forward and reload (scrollRestoration is manual).
+let memory = createScrollMemory();
+// True between a popstate and the arrival it causes.
+let traversal = false;
+// Pathname of the page on screen. Keyed by what React rendered, not by location: Next updates
+// the URL after the new page is in the DOM, and App Router history entries carry no key.
+let currentKey = "";
+// Not while a Back/Forward is pending: the page being left must keep its offset.
+const remember = () => {
+    if (!traversal && currentKey) memory.save(currentKey, window.scrollY);
+};
 
 /** Lenis driven by the GSAP ticker, feeding ScrollTrigger and the scroll store. Returns its teardown. */
 function startLenis(): () => void {
@@ -14,6 +27,7 @@ function startLenis(): () => void {
     lenis.on("scroll", (l: Lenis) => {
         ScrollTrigger.update();
         store.setScroll({ progress: l.progress, velocity: l.velocity, direction: l.direction });
+        remember();
     });
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -27,15 +41,29 @@ function startLenis(): () => void {
     };
 }
 
-/** Reduced motion: native scroll. One page-wide ScrollTrigger keeps the store's progress current. */
+/** Reduced motion: native scroll. One page-wide ScrollTrigger keeps the store current. */
 function startNative(): () => void {
     const store = scrollStore.getState();
     const st = ScrollTrigger.create({
         start: 0,
         end: "max",
-        onUpdate: (self) => store.setScroll({ progress: self.progress, velocity: self.getVelocity(), direction: self.direction }),
+        onUpdate: (self) => {
+            // ScrollTrigger reports px/s; the store's unit is Lenis's px per frame (60 fps).
+            store.setScroll({ progress: self.progress, velocity: self.getVelocity() / 60, direction: self.direction });
+            remember();
+        },
     });
     return () => st.kill();
+}
+
+function jump(y: number) {
+    const lenis = scrollStore.getState().lenis;
+    if (lenis) {
+        lenis.resize(); // the new page's height, before Lenis clamps the target
+        lenis.scrollTo(y, { immediate: true, force: true });
+    } else {
+        window.scrollTo(0, y);
+    }
 }
 
 function scrollToHashTarget(hash: string, immediate: boolean): boolean {
@@ -44,16 +72,43 @@ function scrollToHashTarget(hash: string, immediate: boolean): boolean {
     if (!el) return false;
     // Lenis, like native scrolling, honours html scroll-padding-top (the navbar) and the target's scroll-margin-top.
     const lenis = scrollStore.getState().lenis;
-    if (lenis) lenis.scrollTo(el, { immediate, force: immediate });
-    else el.scrollIntoView();
+    if (lenis) {
+        if (immediate) lenis.resize();
+        lenis.scrollTo(el, { immediate, force: immediate });
+    } else {
+        el.scrollIntoView();
+    }
     return true;
 }
 
 /**
- * Page scroll engine, mounted once in Providers. Renders nothing.
+ * Put the page where an arrival says, with ScrollTrigger measured for this page.
+ * Restore and hash need pin spacing measured first; top re-measures at the top.
+ * Runs before paint (layout effect), so no frame shows the old offset or stale triggers.
+ */
+function land(a: Arrival) {
+    if (a.kind === "top") {
+        jump(0);
+        ScrollTrigger.refresh();
+        return;
+    }
+    ScrollTrigger.refresh();
+    if (a.kind === "restore") jump(a.y);
+    else if (!scrollToHashTarget(a.hash, true)) jump(0);
+    ScrollTrigger.update();
+}
+
+function arrival(isTraversal: boolean, pathname: string): Arrival {
+    return arrivalScroll({ traversal: isTraversal, pathname, key: pathname, hash: window.location.hash, memory });
+}
+
+/**
+ * Page scroll engine, mounted once in Providers after the page content (so its layout
+ * effects run after the page's triggers exist). Renders nothing.
  * - Smooth scroll (Lenis) unless prefers-reduced-motion: reduce, which keeps native scroll.
  * - Same-page anchor links scroll through Lenis, clear of the navbar (html scroll-padding-top).
- * - On a route change: back to the top (or to the hash target), then ScrollTrigger.refresh().
+ * - Arrivals: push navigations and the home page go to the hash target or the top;
+ *   Back/Forward and reload on other pages restore the remembered offset.
  */
 export default function SmoothScroll() {
     const pathname = usePathname();
@@ -61,11 +116,25 @@ export default function SmoothScroll() {
 
     // Engine: rebuilt live if the motion preference changes.
     useEffect(() => {
-        // Route changes always start at the top (below), so neither the browser nor ScrollTrigger may
-        // restore an old offset on back/forward. ScrollTrigger re-applies its own scrollRestoration value
-        // after every refresh, so it is set through ScrollTrigger rather than on history directly.
+        // ScrollTrigger re-applies its own scrollRestoration value after every refresh,
+        // so "manual" is set through ScrollTrigger rather than on history directly.
         const restoration = window.history.scrollRestoration;
         ScrollTrigger.clearScrollMemory("manual");
+        try {
+            memory = createScrollMemory(sessionStorage.getItem(MEMORY_STORAGE_KEY));
+        } catch {
+            // Storage blocked: positions are kept for this document only.
+        }
+        const onPageHide = () => {
+            try {
+                remember();
+                sessionStorage.setItem(MEMORY_STORAGE_KEY, memory.toJSON());
+            } catch {
+                // Storage full or blocked: nothing to restore next time.
+            }
+        };
+        window.addEventListener("pagehide", onPageHide);
+
         const mq = window.matchMedia(REDUCED_MOTION);
         let teardown: (() => void) | null = null;
         const setup = () => {
@@ -76,19 +145,42 @@ export default function SmoothScroll() {
         };
         setup();
         mq.addEventListener("change", setup);
-        // A deep link (/#about) jumped before pins added their spacing; land on the target again.
-        const raf = requestAnimationFrame(() => scrollToHashTarget(window.location.hash, true));
+
+        // First load: a reload or Back into this document restores its offset; a deep link
+        // (/#about) lands again now that pins have added their spacing.
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        currentKey = window.location.pathname;
+        const first = arrival(nav?.type === "reload" || nav?.type === "back_forward", currentKey);
+        const raf = first.kind === "top" ? 0 : requestAnimationFrame(() => land(first));
+
         let alive = true;
         // Web fonts change text metrics; re-measure trigger positions once they settle.
         document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
         return () => {
             alive = false;
             cancelAnimationFrame(raf);
+            window.removeEventListener("pagehide", onPageHide);
             ScrollTrigger.clearScrollMemory(restoration);
             mq.removeEventListener("change", setup);
             teardown?.();
             teardown = null;
         };
+    }, []);
+
+    // Back/Forward. A pathname change is handled by the route effect below; a same-page
+    // change (only the hash differs) never re-renders, so it lands here.
+    useEffect(() => {
+        const onPop = () => {
+            traversal = true;
+            const path = window.location.pathname;
+            requestAnimationFrame(() => {
+                if (path !== prevPath.current || window.location.pathname !== path) return;
+                traversal = false;
+                land(arrival(true, path));
+            });
+        };
+        window.addEventListener("popstate", onPop);
+        return () => window.removeEventListener("popstate", onPop);
     }, []);
 
     // Same-page anchors. Capture phase on window runs before Next's Link handler, which
@@ -105,6 +197,7 @@ export default function SmoothScroll() {
             if (!url.hash || url.origin !== here.origin || url.pathname !== here.pathname || url.search !== here.search) return;
             if (!document.getElementById(decodeURIComponent(url.hash.slice(1)))) return;
             e.preventDefault();
+            remember();
             scrollToHashTarget(url.hash, false);
             if (here.hash !== url.hash) window.history.pushState(window.history.state, "", url.hash);
         };
@@ -112,18 +205,16 @@ export default function SmoothScroll() {
         return () => window.removeEventListener("click", onClick, { capture: true });
     }, []);
 
-    // Route change: top of the new page (or its hash target), then re-measure triggers after paint.
-    useEffect(() => {
+    // Route change, before paint: the new page's triggers already exist (SmoothScroll
+    // renders after the page), so measure and land in the same frame.
+    useLayoutEffect(() => {
         if (prevPath.current === pathname) return;
         prevPath.current = pathname;
         ScrollTrigger.clearScrollMemory();
-        if (!scrollToHashTarget(window.location.hash, true)) {
-            const lenis = scrollStore.getState().lenis;
-            if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
-            else window.scrollTo(0, 0);
-        }
-        const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
-        return () => cancelAnimationFrame(raf);
+        currentKey = pathname;
+        const a = arrival(traversal, pathname);
+        traversal = false;
+        land(a);
     }, [pathname]);
 
     return null;

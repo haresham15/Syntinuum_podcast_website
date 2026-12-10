@@ -12,8 +12,9 @@ import SmoothScroll from "@/components/scroll/SmoothScroll";
 export default function Providers({ children }: { children: ReactNode }) {
     return (
         <>
-            <SmoothScroll />
             {children}
+            {/* After the page: its route layout effect runs once the page's ScrollTriggers exist. */}
+            <SmoothScroll />
             <PlayerDeck />
             <AudioEngine />
         </>

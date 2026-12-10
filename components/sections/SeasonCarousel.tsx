@@ -142,6 +142,8 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                                     <img
                                         src={ep.coverImage}
                                         alt={ep.title}
+                                        loading="lazy"
+                                        decoding="async"
                                         className="w-full h-full object-cover pointer-events-none"
                                         onError={(e) => {
                                             (e.target as HTMLImageElement).style.display = 'none';

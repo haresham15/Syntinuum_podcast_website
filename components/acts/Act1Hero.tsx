@@ -28,17 +28,20 @@ export default async function Act1Hero() {
                     </p>
 
                     <div className="my-auto py-10 md:py-14">
-                        <h1
-                            data-hero="wordmark"
-                            data-reveal=""
-                            className="font-display text-[clamp(4.25rem,1rem+15vw,11rem)] leading-[0.9] tracking-[-0.03em] whitespace-nowrap text-(--text)"
-                        >
-                            Syntinuum
-                        </h1>
-                        <p data-hero="tagline" data-reveal="" className="mt-5 font-display text-display-2 italic text-(--text-muted) md:mt-10">
-                            Endless Evolutions
-                        </p>
-                        <p data-hero="rise" data-reveal="" className="mt-8 max-w-[36ch] text-body-lg text-(--text)">
+                        <div data-hero="dissolve">
+                            <div className="hero-rise">
+                                <h1
+                                    data-hero="wordmark"
+                                    className="font-display text-[clamp(4.25rem,1rem+15vw,11rem)] leading-[0.9] tracking-[-0.03em] whitespace-nowrap text-(--text)"
+                                >
+                                    Syntinuum
+                                </h1>
+                            </div>
+                            <p data-hero="tagline" className="hero-fade mt-5 font-display text-display-2 italic text-(--text-muted) md:mt-10">
+                                Endless Evolutions
+                            </p>
+                        </div>
+                        <p data-hero="rise" className="mt-8 max-w-[36ch] text-body-lg text-(--text)">
                             Conversations with the people building new technology, recorded while the work is still in progress.
                         </p>
                     </div>

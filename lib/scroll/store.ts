@@ -14,6 +14,8 @@ export const DEFAULT_POLARITY: Polarity = "dark";
 export interface ScrollEngine {
     stop(): void;
     start(): void;
+    /** Re-measure the page (after a route change replaced its content). */
+    resize(): void;
     scrollTo(
         target: number | string | HTMLElement,
         options?: { offset?: number; immediate?: boolean; force?: boolean; lock?: boolean; onComplete?: () => void },
@@ -30,7 +32,7 @@ export interface ScrollSample {
 export interface ScrollState {
     /** Page scroll progress, 0 at the top and 1 at the bottom. */
     progress: number;
-    /** Lenis velocity (px per frame) or ScrollTrigger velocity (px/s) when reduced. */
+    /** Signed px per frame at 60 fps (Lenis velocity; ScrollTrigger px/s ÷ 60 under reduced motion). */
     velocity: number;
     direction: ScrollDirection;
     /** prefers-reduced-motion: reduce. No Lenis, no pins, no scrubs. */

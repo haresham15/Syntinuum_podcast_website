@@ -130,10 +130,6 @@ export default function RootLayout({
             className={clsx(instrumentSerif.variable, geist.variable, geistMono.variable, "dark")}
             suppressHydrationWarning
         >
-            <head>
-                {/* Marks JS as running before first paint; motion code keys off html.js (see globals.css). */}
-                <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-            </head>
             <body
                 suppressHydrationWarning
                 className={clsx(
