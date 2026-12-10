@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-geist-sans" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 // Each verification tag is included only when its env var is set.
 const verification: NonNullable<Metadata["verification"]> = {};
@@ -109,7 +110,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-    themeColor: '#000000',
+    themeColor: '#07080A',
     width: 'device-width',
     initialScale: 1,
     maximumScale: 1,
@@ -121,13 +122,16 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+        <html
+            lang="en"
+            data-polarity="dark"
+            className={clsx(instrumentSerif.variable, geist.variable, geistMono.variable, "dark scroll-smooth")}
+            suppressHydrationWarning
+        >
             <body
                 suppressHydrationWarning
                 className={clsx(
-                    inter.variable,
-                    jetbrainsMono.variable,
-                    "antialiased bg-background text-foreground bg-grid min-h-screen selection:bg-neon-primary selection:text-black"
+                    "antialiased bg-(--surface) text-(--text) grain polarity-transition min-h-screen"
                 )}
             >
                 <Navbar />
