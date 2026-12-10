@@ -9,15 +9,19 @@ import { formatTime } from "@/components/player/format-time";
 
 function DeepLinkInner({ episode }: { episode: PlayerEpisode }) {
     const raw = useSearchParams().get("t");
-    const t = raw && /^\d+$/.test(raw) ? Number(raw) : null;
-    const playingThis = useAudio((s) => s.episode?.slug === episode.slug && s.status === "playing");
+    const t = raw && /^\d+$/.test(raw) ? Math.min(Number(raw), Math.floor(episode.durationSeconds)) : null;
+    // Hidden once this episode plays, or once the listener has moved away from the linked time.
+    const settled = useAudio((s) => s.episode?.slug === episode.slug && t !== null && (s.status === "playing" || Math.abs(s.currentTime - t) > 2));
 
     useEffect(() => {
         if (t === null) return;
-        audioStore.getState().load(episode, { startAt: t });
+        const s = audioStore.getState();
+        // Never interrupt anything that is playing; the Resume button covers that case.
+        if (s.status === "playing" || s.status === "loading") return;
+        s.load(episode, { startAt: t });
     }, [t, episode]);
 
-    if (t === null || playingThis) return null;
+    if (t === null || settled) return null;
     return (
         <button
             type="button"

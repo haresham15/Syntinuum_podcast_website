@@ -16,14 +16,15 @@ function decodeEntities(s) {
 export function htmlToText(html) {
   const text = html
     .replace(/<\s*br\s*\/?>/gi, "\n")
-    .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, "\n")
+    .replace(/<\/?\s*(p|div|li|h[1-6]|ul|ol|blockquote)(?:\s[^>]*)?>/gi, "\n\n")
     .replace(/<[^>]*>/g, "");
   return decodeEntities(text)
     .replace(/\r/g, "")
     .split("\n")
     .map((l) => l.trim())
-    .filter(Boolean)
-    .join("\n");
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export function parseDuration(value) {

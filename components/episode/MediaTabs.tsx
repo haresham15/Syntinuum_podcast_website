@@ -81,7 +81,10 @@ function YouTubeFacade({ id, title }: { id: string; title: string }) {
             ) : (
                 <button
                     type="button"
-                    onClick={() => setActive(true)}
+                    onClick={() => {
+                        audioStore.getState().pause();
+                        setActive(true);
+                    }}
                     aria-label={`Play video: ${title}`}
                     className="group absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-alabaster"
                 >
@@ -167,15 +170,15 @@ export default function MediaTabs({ episode, links }: Props) {
                 ))}
             </div>
 
-            <div role="tabpanel" id="panel-listen" aria-labelledby="tab-listen" hidden={tab !== "listen"} className="pt-8">
+            <div role="tabpanel" id="panel-listen" aria-labelledby="tab-listen" hidden={tab !== "listen"} tabIndex={0} className="pt-8">
                 <ListenPanel episode={episode} />
             </div>
             {hasVideo && (
-                <div role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" hidden={tab !== "watch"} className="pt-8">
+                <div role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" hidden={tab !== "watch"} tabIndex={0} className="pt-8">
                     <YouTubeFacade id={episode.youtubeId!} title={episode.title} />
                 </div>
             )}
-            <div role="tabpanel" id="panel-spotify" aria-labelledby="tab-spotify" hidden={tab !== "spotify"} className="pt-8">
+            <div role="tabpanel" id="panel-spotify" aria-labelledby="tab-spotify" hidden={tab !== "spotify"} tabIndex={0} className="pt-8">
                 {spotifyMounted && (
                     <iframe
                         src={SPOTIFY_EMBED}
