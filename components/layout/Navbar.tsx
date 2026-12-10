@@ -5,14 +5,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Home, Play, Info, Mail, History, Trophy, FileText, Disc } from 'lucide-react';
+import { Home, Play, Info, Mail, History, Trophy, Disc } from 'lucide-react';
 
 const navItems = [
     { name: 'Home', path: '/', icon: Home },
-    { name: 'About', path: '#about', icon: Info },
-    { name: 'History', path: '#history', icon: History },
+    { name: 'About', path: '#act-manifesto', icon: Info },
+    { name: 'History', path: '#act-eras', icon: History },
     { name: 'Achievements', path: '#act-credibility', icon: Trophy },
-    { name: 'Changelog', path: '#episodes', icon: FileText },
     { name: 'Seasons', path: '#season3', icon: Disc },
     { name: 'Subscribe', path: '#subscribe', icon: Mail },
 ];

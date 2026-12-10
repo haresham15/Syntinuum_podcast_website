@@ -10,6 +10,16 @@ export function formatReleaseDate(iso: string): string {
     return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
+/** "Aug 2023 – Jul 2024": first and last release month of a set of ISO dates (UTC). One month gives "Mar 2026". */
+export function seasonSpan(releaseDates: string[]): string {
+    if (!releaseDates.length) return "";
+    const sorted = [...releaseDates].sort();
+    const month = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+    const first = month(sorted[0]);
+    const last = month(sorted[sorted.length - 1]);
+    return first === last ? first : `${first} – ${last}`;
+}
+
 /** "50 min" */
 export function formatMinutes(seconds: number): string {
     return `${Math.floor(seconds / 60)} min`;
