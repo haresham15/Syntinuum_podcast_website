@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { ChevronUp, Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { audioStore, useAudio, SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/lib/audio/store";
 import type { PlayerEpisode } from "@/lib/content/types";
 import { restoreLast } from "./AudioEngine";
+import DeckSheet from "./DeckSheet";
 import PlatformHandoff from "./PlatformHandoff";
 import WaveformScrubber from "./WaveformScrubber";
 import { formatTime } from "./format-time";
@@ -145,11 +146,33 @@ export default function PlayerDeck() {
     );
 }
 
+function DeckFace({ episode, playing, failed }: { episode: PlayerEpisode; playing: boolean; failed: boolean }) {
+    return (
+        <>
+            <span className="deck-spin relative size-11 shrink-0 overflow-hidden rounded-full ring-1 ring-white/20" data-playing={playing}>
+                <Image src={episode.coverImage} alt="" width={88} height={88} className="size-full object-cover" />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block truncate font-sans text-sm font-medium leading-tight text-(--text)">{episode.title}</span>
+                <span className="block truncate font-mono text-xs leading-tight text-(--text-muted)">
+                    {failed ? "Can't play this episode here" : episode.guestNames}
+                </span>
+            </span>
+        </>
+    );
+}
+
 function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
     const playing = status === "playing";
     const busy = status === "loading";
     const failed = status === "error";
     const room = `/episodes/${episode.slug}`;
+    const [sheet, setSheet] = useState(false);
+    const openerRef = useRef<HTMLButtonElement>(null);
+    const closeSheet = useCallback(() => {
+        setSheet(false);
+        requestAnimationFrame(() => openerRef.current?.focus());
+    }, []);
 
     const onPrimary = () => {
         const s = audioStore.getState();
@@ -159,23 +182,26 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
 
     return (
         <>
+            {/* Mobile: cover and title open the expanded sheet (which links to the Listening Room). Desktop: they link straight to it. */}
+            <button
+                ref={openerRef}
+                type="button"
+                onClick={() => setSheet(true)}
+                aria-haspopup="dialog"
+                aria-expanded={sheet}
+                aria-label={`${episode.title}, open player`}
+                className={`flex min-w-0 flex-1 items-center gap-3 rounded-full text-left md:hidden ${focusRing}`}
+            >
+                <DeckFace episode={episode} playing={playing} failed={failed} />
+                <ChevronUp size={18} className="shrink-0 text-(--text-muted)" aria-hidden />
+            </button>
+            {sheet && <DeckSheet episode={episode} status={status} onClose={closeSheet} />}
             <Link
                 href={room}
-                className={`flex min-w-0 items-center gap-3 rounded-full ${failed ? "md:w-72" : "md:w-36"} md:flex-none ${focusRing} max-md:flex-1`}
+                className={`hidden min-w-0 items-center gap-3 rounded-full md:flex ${failed ? "md:w-72" : "md:w-36"} md:flex-none ${focusRing}`}
                 aria-label={`${episode.title}, open listening room`}
             >
-                <span
-                    className="deck-spin relative size-11 shrink-0 overflow-hidden rounded-full ring-1 ring-white/20"
-                    data-playing={playing}
-                >
-                    <Image src={episode.coverImage} alt="" width={88} height={88} className="size-full object-cover" />
-                </span>
-                <span className="min-w-0 flex-1">
-                    <span className="block truncate font-sans text-sm font-medium leading-tight text-(--text)">{episode.title}</span>
-                    <span className="block truncate font-mono text-[11px] leading-tight text-(--text-muted)">
-                        {failed ? "Can't play this episode here" : episode.guestNames}
-                    </span>
-                </span>
+                <DeckFace episode={episode} playing={playing} failed={failed} />
             </Link>
 
             <div className="flex shrink-0 items-center gap-1">

@@ -7,6 +7,14 @@ import type { PlayerEpisode } from "@/lib/content/types";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber";
 
+export function platformLinks(episode: PlayerEpisode) {
+    return [
+        { label: "Spotify", href: episode.spotifyUrl, dot: "#1DB954" },
+        { label: "Apple Podcasts", href: episode.appleUrl, dot: "#C48CF5" },
+        ...(episode.youtubeId ? [{ label: "YouTube", href: youtubeUrlFor(episode.youtubeId), dot: "#FF4B4B" }] : []),
+    ];
+}
+
 /** Button plus small glass popover linking out to the episode on other platforms. */
 export default function PlatformHandoff({ episode, className = "" }: { episode: PlayerEpisode; className?: string }) {
     const [open, setOpen] = useState(false);
@@ -33,11 +41,7 @@ export default function PlatformHandoff({ episode, className = "" }: { episode: 
         };
     }, [open]);
 
-    const links = [
-        { label: "Spotify", href: episode.spotifyUrl, dot: "#1DB954" },
-        { label: "Apple Podcasts", href: episode.appleUrl, dot: "#C48CF5" },
-        ...(episode.youtubeId ? [{ label: "YouTube", href: youtubeUrlFor(episode.youtubeId), dot: "#FF4B4B" }] : []),
-    ];
+    const links = platformLinks(episode);
 
     return (
         <div ref={rootRef} className={`relative ${className}`}>

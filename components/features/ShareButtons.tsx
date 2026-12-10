@@ -1,48 +1,49 @@
 'use client';
 
-import { useState } from 'react';
-import { Share2, Linkedin, Twitter, Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
-export default function ShareButtons({ title, slug }: { title: string, slug: string }) {
+const LINK =
+    'inline-flex min-h-11 items-center font-mono text-sm text-(--text) underline decoration-(--hairline) underline-offset-4 transition-colors hover:text-amber-ink hover:decoration-amber-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink';
+
+/** Mono text links to share an episode: X / Twitter, LinkedIn, copy link. */
+export default function ShareButtons({ title, slug }: { title: string; slug: string }) {
     const [copied, setCopied] = useState(false);
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(timer.current), []);
     const url = `https://syntinuumpodcast.com/episodes/${slug}`;
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setCopied(false), 2000);
+        } catch {
+            /* clipboard blocked: stay silent rather than claim success */
+        }
     };
 
     return (
-        <div className="flex items-center gap-3">
-            <span className="text-sm font-mono text-zinc-500 mr-2">SHARE:</span>
-            
+        <div className="flex flex-wrap items-center gap-x-6">
+            <span className="font-mono text-sm uppercase tracking-widest text-(--text-muted)">Share</span>
             <a
                 href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Listening to ${title} on the Syntinuum Podcast`)}&url=${encodeURIComponent(url)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-[#1DA1F2] hover:border-[#1DA1F2] hover:bg-[#1DA1F2]/10 transition-all shadow-lg"
-                title="Share on X / Twitter"
+                className={LINK}
             >
-                <Twitter size={18} />
+                X / Twitter
             </a>
-
             <a
                 href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-[#0A66C2] hover:border-[#0A66C2] hover:bg-[#0A66C2]/10 transition-all shadow-lg"
-                title="Share on LinkedIn"
+                className={LINK}
             >
-                <Linkedin size={18} />
+                LinkedIn
             </a>
-
-            <button
-                onClick={handleCopy}
-                className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-white hover:bg-white/10 transition-all shadow-lg"
-                title="Copy Link"
-            >
-                {copied ? <Check size={18} className="text-green-500" /> : <Share2 size={18} />}
+            <button type="button" onClick={handleCopy} className={LINK} aria-live="polite">
+                {copied ? 'Link copied' : 'Copy link'}
             </button>
         </div>
     );

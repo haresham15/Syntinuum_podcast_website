@@ -80,10 +80,12 @@ export default async function EpisodePage({ params }: Params) {
             {/* Cinema header */}
             <header data-polarity="dark" className="relative isolate overflow-hidden bg-(--surface) px-4 pb-16 pt-28 text-(--text) sm:px-8" style={{ "--accent": episode.media.accentHex } as React.CSSProperties}>
                 <Image src={episode.media.coverImage} alt="" fill priority sizes="100vw" quality={40} aria-hidden className="-z-20 scale-125 object-cover opacity-30 blur-3xl" />
-                <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(70% 80% at 25% 35%, color-mix(in oklab, var(--accent) 75%, var(--color-amber) 25%) 0%, transparent 70%), linear-gradient(to bottom, transparent 55%, var(--color-obsidian))", opacity: 0.55 }} />
+                <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(70% 80% at 25% 35%, color-mix(in oklab, var(--accent) 75%, var(--color-amber) 25%) 0%, transparent 70%), linear-gradient(to bottom, transparent 55%, var(--color-obsidian))", opacity: 0.34 }} />
+                {/* Scrim: keeps text over the glow and blurred cover at AA contrast */}
+                <div aria-hidden className="absolute inset-0 -z-10 bg-obsidian/55" />
 
-                <div className="mx-auto max-w-6xl">
-                    <Link href="/episodes" className="inline-flex items-center gap-2 font-mono text-sm text-(--text-muted) outline-none transition-colors hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber">
+                <div className="page-container">
+                    <Link href="/episodes" className="inline-flex min-h-11 items-center gap-2 font-mono text-sm text-alabaster/80 transition-colors hover:text-alabaster focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-alabaster">
                         <ArrowLeft size={16} aria-hidden />
                         All episodes
                     </Link>
@@ -94,7 +96,7 @@ export default async function EpisodePage({ params }: Params) {
                         </CoverTilt>
 
                         <div>
-                            <p className="font-mono text-sm uppercase tracking-widest text-amber">{indexLabel(episode.season, episode.episodeNumber)}</p>
+                            <p className="font-mono text-sm uppercase tracking-widest text-[color-mix(in_oklab,var(--color-amber)_75%,var(--color-alabaster))]">{indexLabel(episode.season, episode.episodeNumber)}</p>
                             <h1 className="mt-3 font-display text-display-1 text-balance">{episode.title}</h1>
 
                             {episode.guests.length > 0 && (
@@ -124,14 +126,14 @@ export default async function EpisodePage({ params }: Params) {
 
             {/* Media */}
             <section data-polarity="dark" className="bg-(--surface) px-4 pb-20 text-(--text) sm:px-8">
-                <div className="mx-auto max-w-6xl">
+                <div className="page-container">
                     <MediaTabs episode={player} links={links} />
                 </div>
             </section>
 
             {/* Innovation dossier */}
             <section data-polarity="light" className="bg-(--surface) px-4 py-20 text-(--text) sm:px-8">
-                <div className="mx-auto max-w-6xl space-y-20">
+                <div className="page-container space-y-20">
                     <div>
                         <h2 className="mb-10 font-display text-display-2">Key takeaways</h2>
                         <ol className="grid gap-x-12 gap-y-8 md:grid-cols-2">
@@ -164,7 +166,7 @@ export default async function EpisodePage({ params }: Params) {
                             <ul className="hide-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
                                 {clips.map((c) => (
                                     <li key={c.videoUrl} className="shrink-0">
-                                        <a href={c.videoUrl} target="_blank" rel="noopener noreferrer" className="flex aspect-[9/16] w-40 flex-col justify-end rounded-lg bg-obsidian p-3 text-alabaster outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink sm:w-48">
+                                        <a href={c.videoUrl} target="_blank" rel="noopener noreferrer" className="flex aspect-[9/16] w-40 flex-col justify-end rounded-lg bg-obsidian p-3 text-alabaster focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink sm:w-48">
                                             <span className="font-display text-xl leading-tight">{c.title}</span>
                                             <span className="mt-2 font-mono text-xs text-mist">Watch clip</span>
                                         </a>

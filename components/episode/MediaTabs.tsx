@@ -190,10 +190,10 @@ export default function MediaTabs({ episode, links }: Props) {
                 )}
             </div>
 
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
+            <ul className="mt-8 flex flex-wrap gap-x-6 font-mono text-sm">
                 {links.map((l) => (
                     <li key={l.label}>
-                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-(--text-muted) underline decoration-(--hairline) underline-offset-4 hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-(--text-muted) underline decoration-(--hairline) underline-offset-4 hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
                             {l.label}
                         </a>
                     </li>

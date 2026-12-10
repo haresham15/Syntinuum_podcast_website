@@ -139,6 +139,13 @@ body {
   }
 }
 
+/* Shared page container: one left edge and gutter across pages */
+@utility page-container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
 /* Brushed-metal hairline: a 1px rule that fades at both ends */
 @utility hairline {
   height: 1px;
@@ -263,7 +270,7 @@ body {
 /* Deck surface: denser than plain glass so text stays legible over busy content */
 @media (prefers-reduced-transparency: no-preference) {
   .deck {
-    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
   }
 }
 

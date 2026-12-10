@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 
 // Asymmetric 12-column placement. Reach leads; the rest vary in span and type size.
 const LAYOUT: Record<string, { span: string; num: string }> = {
-    reach: { span: "lg:col-span-7 lg:row-span-2", num: "text-hero" },
-    shortform: { span: "lg:col-span-5", num: "text-display-1" },
-    youtube: { span: "lg:col-span-5", num: "text-display-1" },
-    rating: { span: "lg:col-span-4", num: "text-display-2" },
+    reach: { span: "lg:col-span-6", num: "text-hero" },
+    shortform: { span: "lg:col-span-3", num: "text-display-1" },
+    youtube: { span: "lg:col-span-3", num: "text-display-1" },
+    rating: { span: "lg:col-span-3", num: "text-display-2" },
     followers: { span: "lg:col-span-3", num: "text-display-2" },
     episodes: { span: "lg:col-span-3", num: "text-display-2" },
-    countries: { span: "lg:col-span-2", num: "text-display-2" },
+    countries: { span: "lg:col-span-3", num: "text-display-2" },
 };
 
 function MetricFigure({ m, n }: { m: Metric; n: number }) {
@@ -31,7 +31,7 @@ function MetricFigure({ m, n }: { m: Metric; n: number }) {
             <p className={`font-display tabular-nums text-(--text) ${l.num}`}>
                 {m.display}
                 <sup className="ml-1 align-super font-mono text-xs tracking-normal">
-                    <a href={`#src-${n}`} aria-label={`Source ${n}`} className="text-amber outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{n}</a>
+                    <a href={`#src-${n}`} aria-label={`Source ${n}`} className="inline-flex min-h-11 min-w-11 items-center justify-center -mx-[15px] -my-[15px] text-amber outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{n}</a>
                 </sup>
             </p>
             <p className="mt-3 text-body-lg">{m.label}</p>
@@ -59,7 +59,7 @@ export default async function MetricsPage() {
     return (
         <main className="bg-(--surface) text-(--text)">
             <header data-polarity="dark" className="bg-(--surface) px-4 pb-16 pt-32 sm:px-8">
-                <div className="mx-auto max-w-6xl">
+                <div className="page-container">
                     <p className="font-mono text-sm uppercase tracking-widest text-amber">Syntinuum</p>
                     <h1 className="mt-3 font-display text-display-1 text-balance">Impact</h1>
                     <p className="mt-6 max-w-2xl text-body-lg text-(--text-muted)">Where Syntinuum is heard, and by how many people.</p>
@@ -68,7 +68,7 @@ export default async function MetricsPage() {
             </header>
 
             <section data-polarity="dark" aria-label="Headline figures" className="bg-(--surface) px-4 pb-24 sm:px-8">
-                <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-12">
+                <div className="page-container grid items-start gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-12">
                     {metrics.map((m, i) => (
                         <MetricFigure key={m.id} m={m} n={i + 1} />
                     ))}
@@ -76,7 +76,7 @@ export default async function MetricsPage() {
             </section>
 
             <section data-polarity="dark" aria-labelledby="rankings" className="bg-(--surface) px-4 pb-24 sm:px-8">
-                <div className="mx-auto max-w-6xl">
+                <div className="page-container">
                     <h2 id="rankings" className="font-display text-display-2">Rankings</h2>
                     <ul className="mt-10 border-b border-(--hairline)">
                         {rankings.map((r, i) => (
@@ -84,7 +84,7 @@ export default async function MetricsPage() {
                                 <div>
                                     <p className="font-display text-3xl leading-tight">
                                         {r.label}
-                                        <sup className="ml-1 font-mono text-xs"><a href={`#src-${metrics.length + i + 1}`} aria-label={`Source ${metrics.length + i + 1}`} className="text-amber outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{metrics.length + i + 1}</a></sup>
+                                        <sup className="ml-1 font-mono text-xs"><a href={`#src-${metrics.length + i + 1}`} aria-label={`Source ${metrics.length + i + 1}`} className="inline-flex min-h-11 min-w-11 items-center justify-center -mx-[15px] -my-[15px] text-amber outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">{metrics.length + i + 1}</a></sup>
                                     </p>
                                     {r.detail && <p className="mt-1 text-body text-(--text-muted)">{r.detail}</p>}
                                 </div>
@@ -96,7 +96,7 @@ export default async function MetricsPage() {
             </section>
 
             <section data-polarity="dark" aria-labelledby="split" className="bg-(--surface) px-4 pb-24 sm:px-8">
-                <div className="mx-auto max-w-6xl">
+                <div className="page-container">
                     <h2 id="split" className="mb-10 font-display text-display-2">Platform split</h2>
                     <div className="max-w-3xl">
                         <PlatformBars data={platformSplit} />
@@ -105,17 +105,17 @@ export default async function MetricsPage() {
             </section>
 
             <section data-polarity="light" aria-labelledby="press" className="bg-(--surface) px-4 py-24 text-(--text) sm:px-8">
-                <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[1.1fr_1fr]">
+                <div className="page-container grid gap-16 lg:grid-cols-[1.1fr_1fr]">
                     <div>
                         <h2 id="press" className="font-display text-display-2">Press kit</h2>
                         <p className="mt-8 max-w-xl text-body-lg">{pressDescription(episodes)}</p>
                         <p className="mt-6 font-mono text-sm text-(--text-muted)">{hostLine}</p>
                         <div className="mt-10 flex flex-wrap gap-4">
-                            <Link href="/metrics/one-pager" className="inline-flex items-center gap-2 rounded-full bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) outline-none transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">
+                            <Link href="/metrics/one-pager" className="inline-flex items-center gap-2 rounded-full bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) outline-none transition-opacity hover:opacity-85 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">
                                 <Download size={16} aria-hidden />
                                 Download one-pager
                             </Link>
-                            <Link href={pitchPath} className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-sm text-(--text) outline-none ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">
+                            <Link href={pitchPath} className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-sm text-(--text) outline-none ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">
                                 Pitch a guest
                                 <ArrowUpRight size={16} aria-hidden />
                             </Link>
@@ -133,7 +133,7 @@ export default async function MetricsPage() {
             </section>
 
             <section data-polarity="dark" aria-labelledby="sources" className="bg-(--surface) px-4 py-20 sm:px-8">
-                <div className="mx-auto max-w-6xl">
+                <div className="page-container">
                     <h2 id="sources" className="font-mono text-sm uppercase tracking-widest text-(--text-muted)">Sources</h2>
                     <ol className="mt-8 space-y-3 font-mono text-sm text-(--text-muted)">
                         {notes.map((s) => (

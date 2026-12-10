@@ -8,7 +8,7 @@ export default function RelatedTransmissions({ items }: { items: RelatedCard[] }
     if (!items.length) return null;
     return (
         <section data-polarity="dark" className="bg-(--surface) px-4 py-20 text-(--text) sm:px-8">
-            <div className="mx-auto max-w-6xl">
+            <div className="page-container">
                 <h2 className="mb-10 font-display text-display-2">Related transmissions</h2>
                 <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((ep) => (

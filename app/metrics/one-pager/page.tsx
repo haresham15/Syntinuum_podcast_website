@@ -34,9 +34,9 @@ export default async function OnePagerPage() {
     return (
         <main data-polarity="light" className="min-h-screen bg-(--surface) px-4 pb-16 pt-28 text-(--text) sm:px-8">
             <style>{PRINT_CSS}</style>
-            <div className="sheet mx-auto max-w-[210mm]">
+            <div className="sheet page-container">
                 <div className="no-print mb-10 flex flex-wrap items-center justify-between gap-4">
-                    <Link href="/metrics" className="font-mono text-sm text-(--text-muted) outline-none hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">Back to impact</Link>
+                    <Link href="/metrics" className="inline-flex min-h-11 items-center font-mono text-sm text-(--text-muted) outline-none hover:text-(--text) focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">Back to impact</Link>
                     <PrintButton />
                 </div>
 
@@ -58,10 +58,10 @@ export default async function OnePagerPage() {
                         <div key={m.id} className="border-t border-(--hairline) pt-3">
                             <p className="font-display text-4xl leading-none tabular-nums">
                                 {m.display}
-                                <sup className="ml-0.5 font-mono text-[10px] text-amber-ink">{i + 1}</sup>
+                                <sup className="ml-0.5 font-mono text-xs print:text-[10px] text-amber-ink">{i + 1}</sup>
                             </p>
                             <p className="mt-1 text-sm leading-snug">{m.label}</p>
-                            {m.detail && <p className="mt-1 font-mono text-[10px] leading-snug text-(--text-muted)">{m.detail}</p>}
+                            {m.detail && <p className="mt-1 font-mono text-xs print:text-[10px] leading-snug text-(--text-muted)">{m.detail}</p>}
                         </div>
                     ))}
                 </section>
@@ -74,10 +74,10 @@ export default async function OnePagerPage() {
                                 <li key={r.label} className="border-t border-(--hairline) py-2">
                                     <p className="font-display text-xl leading-tight">
                                         {r.label}
-                                        <sup className="ml-0.5 font-mono text-[10px] text-amber-ink">{metrics.length + i + 1}</sup>
+                                        <sup className="ml-0.5 font-mono text-xs print:text-[10px] text-amber-ink">{metrics.length + i + 1}</sup>
                                     </p>
                                     {r.detail && <p className="text-sm text-(--text-muted)">{r.detail}</p>}
-                                    <p className="font-mono text-[10px] text-(--text-muted)">{r.source} · {formatAsOf(r.asOf)}</p>
+                                    <p className="font-mono text-xs print:text-[10px] text-(--text-muted)">{r.source} · {formatAsOf(r.asOf)}</p>
                                 </li>
                             ))}
                         </ul>
@@ -88,7 +88,7 @@ export default async function OnePagerPage() {
                         <ol className="mt-3">
                             {episodes.map((e) => (
                                 <li key={e.slug} className="border-t border-(--hairline) py-2">
-                                    <p className="font-mono text-[10px] text-(--text-muted)">{indexLabel(e.season, e.episodeNumber)} · {formatReleaseDate(e.releaseDate)}</p>
+                                    <p className="font-mono text-xs print:text-[10px] text-(--text-muted)">{indexLabel(e.season, e.episodeNumber)} · {formatReleaseDate(e.releaseDate)}</p>
                                     <p className="text-sm leading-snug">
                                         <span className="font-semibold">{e.title}</span>
                                         {e.guests.length > 0 && <span className="text-(--text-muted)">{` with ${e.guests.map((g) => g.name).join(" & ")}`}</span>}
@@ -100,8 +100,8 @@ export default async function OnePagerPage() {
                 </div>
 
                 <section aria-labelledby="op-sources" className="avoid-break mt-8 border-t border-(--hairline) pt-3">
-                    <h2 id="op-sources" className="font-mono text-[10px] uppercase tracking-widest text-(--text-muted)">Sources</h2>
-                    <ol className="mt-2 columns-1 gap-6 font-mono text-[10px] leading-snug text-(--text-muted) sm:columns-2">
+                    <h2 id="op-sources" className="font-mono text-xs print:text-[10px] uppercase tracking-widest text-(--text-muted)">Sources</h2>
+                    <ol className="mt-2 columns-1 gap-6 font-mono text-xs print:text-[10px] leading-snug text-(--text-muted) sm:columns-2">
                         {notes.map((s) => (
                             <li key={s.n} className="break-inside-avoid">{s.n}. {s.source}, {formatAsOf(s.asOf)}</li>
                         ))}

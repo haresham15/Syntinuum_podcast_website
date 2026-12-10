@@ -16,7 +16,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
 
     return (
         <main data-polarity="light" className="min-h-screen bg-(--surface) px-4 pb-24 pt-32 text-(--text) sm:px-8">
-            <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+            <div className="page-container grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
                 <header className="lg:sticky lg:top-32 lg:self-start">
                     <p className="font-mono text-sm uppercase tracking-widest text-amber-ink">Syntinuum</p>
                     <h1 className="mt-3 font-display text-display-1 text-balance">Nominate an innovator</h1>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { DOMAINS } from "@/lib/content/types";
 import type { Domain } from "@/lib/content/types";
-import { INSTAGRAM_HANDLE } from "@/lib/content/platforms";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/content/platforms";
 
 type Relationship = "innovator" | "representative" | "fan";
 type Errors = Record<string, string>;
@@ -21,7 +21,11 @@ const PITCH_MIN = 50;
 const PITCH_MAX = 1500;
 
 const FOCUS = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink";
-const INPUT = "block w-full border-0 border-b border-(--text)/40 bg-transparent px-0 py-3 text-body-lg text-(--text) outline-none transition-colors placeholder:text-(--text-muted)/70 focus:border-(--text) focus-visible:shadow-[0_1px_0_0_var(--color-amber-ink)] aria-[invalid=true]:border-amber-ink";
+const INPUT_BASE = "block w-full bg-transparent text-body-lg text-(--text) outline-none transition-colors placeholder:text-(--text-muted) aria-[invalid=true]:border-amber-ink";
+// 2px amber-ink underline on focus (1px border + 1px shadow)
+const INPUT = `${INPUT_BASE} border-0 border-b border-(--text)/40 px-0 py-3 focus:border-amber-ink focus:shadow-[0_1px_0_0_var(--color-amber-ink)]`;
+// Textarea gets a hairline box; focus thickens it to 2px amber-ink
+const TEXTAREA = `${INPUT_BASE} border border-(--text)/40 px-3 py-3 focus:border-amber-ink focus:shadow-[inset_0_0_0_1px_var(--color-amber-ink)]`;
 
 function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: string; children: React.ReactNode }) {
     return (
@@ -43,6 +47,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
     const [domains, setDomains] = useState<Domain[]>(initialDomain ? [initialDomain] : []);
     const [relationship, setRelationship] = useState<Relationship>("innovator");
     const [pitch, setPitch] = useState("");
+    const [copied, setCopied] = useState(false);
     // Every field is controlled so values survive the fallback panel and "Back to the form".
     const [f, setF] = useState({ name: "", email: "", organization: "", role: "", link: "" });
     const [snapshot, setSnapshot] = useState<Record<string, string>>({});
@@ -98,6 +103,15 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
             `Name: ${snapshot.name}`, `Email: ${snapshot.email}`, `Organization: ${snapshot.organization}`, `Role: ${snapshot.role}`,
             `Link: ${snapshot.link}`, `Relationship: ${snapshot.relationship}`, `Domains: ${snapshot.domains}`, "", snapshot.pitch,
         ].join("\n");
+        const copyMessage = async () => {
+            try {
+                await navigator.clipboard.writeText(body);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            } catch {
+                /* clipboard blocked: stay silent */
+            }
+        };
         const href = CONTACT ? `mailto:${CONTACT}?subject=${encodeURIComponent(`Guest pitch: ${snapshot.name}`)}&body=${encodeURIComponent(body)}` : null;
         return (
             <div role="alert" className="border-t border-(--text) pt-8">
@@ -108,9 +122,12 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                         <a href={href} className={`mt-8 inline-flex rounded-full bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) transition-opacity hover:opacity-85 ${FOCUS}`}>Open in your email app</a>
                     </>
                 ) : (
-                    <p className="mt-6 max-w-lg text-body-lg">Please reach out on Instagram, <span className="font-mono">{INSTAGRAM_HANDLE}</span>, and we will take it from there.</p>
+                    <p className="mt-6 max-w-lg text-body-lg">Please reach out on Instagram, <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center font-mono underline underline-offset-4 ${FOCUS}`}>{INSTAGRAM_HANDLE}</a>, and we will take it from there. Copy your message below and paste it in a DM.</p>
                 )}
-                <button type="button" onClick={() => setPhase("editing")} className={`mt-8 block font-mono text-sm underline underline-offset-4 ${FOCUS}`}>Back to the form</button>
+                <div className="mt-8 flex flex-wrap items-center gap-x-8">
+                    <button type="button" onClick={copyMessage} className={`inline-flex min-h-11 items-center rounded-full px-6 font-mono text-sm text-(--text) ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) ${FOCUS}`}>{copied ? "Message copied" : "Copy my message"}</button>
+                    <button type="button" onClick={() => setPhase("editing")} className={`inline-flex min-h-11 items-center font-mono text-sm underline underline-offset-4 ${FOCUS}`}>Back to the form</button>
+                </div>
             </div>
         );
     }
@@ -148,9 +165,9 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
 
             <fieldset aria-describedby={errors.relationship ? "relationship-error" : undefined}>
                 <legend className="font-mono text-sm uppercase tracking-widest text-(--text-muted)">Who is pitching</legend>
-                <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                <div className="mt-2 flex flex-wrap gap-x-8">
                     {RELATIONSHIPS.map((r) => (
-                        <label key={r.value} className="flex cursor-pointer items-center gap-3 text-body">
+                        <label key={r.value} className="flex min-h-11 cursor-pointer items-center gap-3 py-2 text-body">
                             <input type="radio" name="relationship" value={r.value} checked={relationship === r.value} onChange={() => setRelationship(r.value)} className="size-4 accent-amber-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink" />
                             {r.label}
                         </label>
@@ -167,7 +184,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                         const locked = !on && domains.length >= 3;
                         return (
                             <button key={d} type="button" aria-pressed={on} aria-disabled={locked} onClick={() => toggle(d)}
-                                className={`rounded-full px-4 py-2 font-mono text-sm ring-1 transition-colors ${FOCUS} ${on ? "bg-(--text) text-(--surface) ring-(--text)" : "text-(--text) ring-(--text)/40 hover:bg-(--surface-raised)"} ${locked ? "cursor-not-allowed opacity-40" : ""}`}>
+                                className={`inline-flex min-h-11 items-center px-4 font-mono text-sm ring-1 transition-colors ${FOCUS} ${on ? "bg-(--text) text-(--surface) ring-(--text)" : "text-(--text) ring-(--text)/40 hover:bg-(--surface-raised)"} ${locked ? "cursor-not-allowed opacity-40" : ""}`}>
                                 {d}
                             </button>
                         );
@@ -177,7 +194,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
             </fieldset>
 
             <Field id="pitch" label="The pitch" error={errors.pitch} hint="What is it, who built it, and what is new?">
-                <textarea id="pitch" name="pitch" required rows={7} value={pitch} onChange={(e) => setPitch(e.target.value)} aria-invalid={!!errors.pitch} aria-describedby={`${describe("pitch", true) ?? ""} pitch-count`.trim()} className={`${INPUT} resize-y`} />
+                <textarea id="pitch" name="pitch" required rows={7} value={pitch} onChange={(e) => setPitch(e.target.value)} aria-invalid={!!errors.pitch} aria-describedby={`${describe("pitch", true) ?? ""} pitch-count`.trim()} className={`${TEXTAREA} resize-y`} />
                 <p id="pitch-count" className={`mt-1 text-right font-mono text-xs tabular-nums ${over ? "text-amber-ink" : "text-(--text-muted)"}`}>
                     {pitch.length} / {PITCH_MAX}{pitch.length < PITCH_MIN ? ` · ${PITCH_MIN - pitch.length} more to go` : ""}
                 </p>

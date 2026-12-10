@@ -21,7 +21,7 @@ export default function ShowNotes({ paragraphs }: { paragraphs: string[] }) {
                     aria-expanded={open}
                     aria-controls="show-notes"
                     onClick={() => setOpen((o) => !o)}
-                    className="mt-4 font-mono text-sm uppercase tracking-widest text-amber-ink underline underline-offset-4 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink"
+                    className="mt-4 inline-flex min-h-11 items-center font-mono text-sm uppercase tracking-widest text-amber-ink underline underline-offset-4 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink"
                 >
                     {open ? "Show less" : "Read full show notes"}
                 </button>
