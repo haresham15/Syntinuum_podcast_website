@@ -58,7 +58,7 @@ export default async function Act1Hero() {
                                 className={`inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-amber px-6 font-semibold text-obsidian transition-[filter] hover:brightness-110 ${focusRing}`}
                             />
                             <Link
-                                href="/episodes"
+                                href="#act-discography"
                                 className={`inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-(--hairline) px-6 font-medium text-(--text) transition-colors hover:border-(--text-muted) ${focusRing}`}
                             >
                                 Explore the archive
