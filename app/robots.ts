@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: '*',
             allow: '/',
-            disallow: '/design',
+            disallow: ['/design', '/api/'],
         },
         sitemap: 'https://syntinuumpodcast.com/sitemap.xml',
     };

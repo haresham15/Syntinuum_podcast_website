@@ -1,4 +1,4 @@
-import { getAllEpisodes } from "@/lib/episodes";
+import { getAllEpisodes, toCard } from "@/lib/episodes";
 import Link from "next/link";
 import { Metadata } from "next";
 import EpisodeSearch from "@/components/features/EpisodeSearch";
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function EpisodesIndexPage() {
-    const episodes = await getAllEpisodes();
+    const episodes = (await getAllEpisodes()).map(toCard);
 
     return (
         <main className="min-h-screen bg-black pt-24 pb-20 relative">
