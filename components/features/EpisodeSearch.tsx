@@ -6,11 +6,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Search, User, Box, ArrowRight } from 'lucide-react';
 
+const guestNames = (ep: Episode) => ep.guests.map((g) => g.name).join(' & ');
+
 export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
     const [query, setQuery] = useState('');
 
     const filteredEpisodes = episodes.filter(ep => {
-        const searchContent = `${ep.title} ${ep.guest || ''} ${ep.product || ''} ${ep.content || ''}`.toLowerCase();
+        const searchContent = `${ep.title} ${guestNames(ep)} ${ep.product || ''} ${ep.summary || ''}`.toLowerCase();
         return searchContent.includes(query.toLowerCase());
     });
 
@@ -31,14 +33,14 @@ export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
                 {filteredEpisodes.length > 0 ? (
                     filteredEpisodes.map((ep) => (
                         <Link
-                            key={ep.id}
-                            href={`/episodes/${ep.id}`}
+                            key={ep.slug}
+                            href={`/episodes/${ep.slug}`}
                             className="group flex gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl hover:border-neon-purple/50 hover:bg-zinc-900/80 transition-all"
                         >
-                            {ep.image && (
+                            {ep.media.coverImage && (
                                 <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 relative">
                                     <Image
-                                        src={ep.image}
+                                        src={ep.media.coverImage}
                                         alt={`${ep.title} episode thumbnail`}
                                         fill
                                         className="object-cover"
@@ -49,10 +51,10 @@ export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
                                 <h2 className="text-lg font-bold text-white group-hover:text-neon-purple transition-colors truncate">
                                     {ep.title}
                                 </h2>
-                                {ep.guest && (
+                                {ep.guests.length > 0 && (
                                     <div className="flex items-center gap-1.5 text-sm text-zinc-400 mt-1">
                                         <User size={12} className="text-neon-purple shrink-0" />
-                                        <span className="truncate">{ep.guest}</span>
+                                        <span className="truncate">{guestNames(ep)}</span>
                                     </div>
                                 )}
                                 {ep.product && (

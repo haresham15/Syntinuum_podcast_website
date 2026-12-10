@@ -128,7 +128,7 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                 <div className="flex gap-6 w-max">
                     {episodes.map((ep, i) => (
                         <motion.div
-                            key={ep.id}
+                            key={ep.slug}
                             initial={{ opacity: 0, x: 50 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
@@ -137,9 +137,9 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                         >
                             {/* Image Placeholder */}
                             <div className="h-48 bg-zinc-800 relative overflow-hidden group-hover:scale-105 transition-transform duration-700 flex items-center justify-center">
-                                {ep.image ? (
+                                {ep.media.coverImage ? (
                                     <img
-                                        src={ep.image}
+                                        src={ep.media.coverImage}
                                         alt={ep.title}
                                         className="w-full h-full object-cover pointer-events-none"
                                         onError={(e) => {
@@ -163,12 +163,12 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                             </div>
 
                             <div className="p-6">
-                                <h3 className={`text-xl font-bold mb-3 line-clamp-1 transition-colors ${ep.title === 'Coming Soon' ? 'text-zinc-500' : `text-white group-hover:${theme.text.split(' ')[0]}`}`}>{ep.title}</h3>
+                                <h3 className={`text-xl font-bold mb-3 line-clamp-1 transition-colors text-white group-hover:${theme.text.split(' ')[0]}`}>{ep.title}</h3>
 
                                 <div className="space-y-2 mb-4">
                                     <div className="flex items-center gap-2 text-sm text-zinc-400">
                                         <User size={14} className={colorTheme === 'primary' ? 'text-neon-blue' : theme.text} />
-                                        <span className="font-mono">{ep.guest}</span>
+                                        <span className="font-mono">{ep.guests.map((g) => g.name).join(' & ')}</span>
                                     </div>
                                     {ep.product && (
                                         <div className="flex items-center gap-2 text-sm text-zinc-400">
@@ -179,27 +179,21 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                                 </div>
 
                                 <p className="text-zinc-500 text-sm leading-relaxed line-clamp-2 mb-6 pointer-events-none">
-                                    {ep.desc}
+                                    {ep.summary}
                                 </p>
 
-                                {ep.title === 'Coming Soon' ? (
-                                    <button disabled className="block w-full text-center py-2 rounded-lg border transition-all text-xs font-mono font-bold tracking-widest uppercase mt-auto border-zinc-800 text-zinc-600 cursor-not-allowed">
-                                        Soon
-                                    </button>
-                                ) : (
-                                    <Link 
-                                        href={`/episodes/${ep.id}`} 
-                                        onClick={(e) => {
-                                            // Prevent click if we were dragging
-                                            if (isDragging) {
-                                                e.preventDefault();
-                                            }
-                                        }}
-                                        className={`block w-full text-center py-2 rounded-lg border transition-all text-xs font-mono font-bold tracking-widest uppercase mt-auto border-zinc-700 ${theme.viewBtnHoverBg} ${theme.viewBtnHoverText} ${theme.viewBtnHoverBorder}`}
-                                    >
-                                        View Episode
-                                    </Link>
-                                )}
+                                <Link 
+                                    href={`/episodes/${ep.slug}`} 
+                                    onClick={(e) => {
+                                        // Prevent click if we were dragging
+                                        if (isDragging) {
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                    className={`block w-full text-center py-2 rounded-lg border transition-all text-xs font-mono font-bold tracking-widest uppercase mt-auto border-zinc-700 ${theme.viewBtnHoverBg} ${theme.viewBtnHoverText} ${theme.viewBtnHoverBorder}`}
+                                >
+                                    View Episode
+                                </Link>
                             </div>
                         </motion.div>
                     ))}

@@ -5,8 +5,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const episodes = await getAllEpisodes();
     
     const episodeRoutes: MetadataRoute.Sitemap = episodes.map((ep) => ({
-        url: `https://syntinuumpodcast.com/episodes/${ep.id}`,
-        lastModified: new Date(ep.date || new Date()),
+        url: `https://syntinuumpodcast.com/episodes/${ep.slug}`,
+        lastModified: new Date(ep.releaseDate),
         changeFrequency: 'monthly',
         priority: 0.9,
     }));
