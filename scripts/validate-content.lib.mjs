@@ -23,7 +23,7 @@ export function validateEpisodes(episodes, { fileExists, now = new Date() }) {
 
         const m = SLUG_RE.exec(e.slug);
         if (!m) {
-            err("slug must match /^s[1-3]-e\d+$/");
+            err(`slug must match ${SLUG_RE}`);
         } else {
             if (e.season !== Number(m[1])) err(`season ${e.season} does not match slug`);
             if (e.episodeNumber !== Number(m[2])) err(`episodeNumber ${e.episodeNumber} does not match slug`);

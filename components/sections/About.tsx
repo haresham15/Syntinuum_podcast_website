@@ -27,7 +27,7 @@ export default function About() {
                     />
                     {/* Decorative code lines */}
                     <div className="absolute bottom-4 left-4 text-[10px] font-mono text-neon-primary/80 z-20 bg-black/50 backdrop-blur-sm p-2 rounded border border-zinc-800/50">
-                        <div>&gt; ENTITY: HOST</div>
+                        <div>&gt; The Host</div>
                         <div>&gt; STATUS: OPERATIONAL</div>
                         <div>&gt; LOC: OHIO_STATE_UNIV</div>
                     </div>
@@ -43,7 +43,7 @@ export default function About() {
                     >
                         <div className="flex items-center gap-2 text-neon-primary font-mono text-sm mb-4">
                             <Terminal size={16} />
-                            <span>SOURCE_CODE.md</span>
+                            <span>About the Show</span>
                         </div>
                         <h2 className="text-4xl md:text-5xl font-bold mb-6">The Architect</h2>
                         <div className="space-y-4 text-zinc-400 leading-relaxed text-lg">
@@ -52,15 +52,12 @@ export default function About() {
                             </p>
                             <p>
                                 The world is a rapidly compiling codebase. New frameworks for living are introduced daily.
-                                Most impact people's lives in minute ways. Others are generational creations helping milions navigate the world.
-
+                                Most change people&apos;s lives in small ways. Others are generational creations helping millions navigate the world.
                             </p>
                             <p>
-                                <strong className="text-white">Syntinuum</strong> (formerly Adapt) is the documentation for this new reality.
-                                We analyze the different innovations and inventions that are in the birth form. These creations are begging to be puth through countless unit tests.
-                                Creators continously checking to see how their creation will change the world and help it adapt to the growing challenges and systemic errors.
-                                Seeing how implementing the newest innovations can spark change.
-                                Our goal here at Syntinuum is to document the progress of these creations and motivate the next generation to continue the creative and breakthrough process for meaningfull change.
+                                <strong className="text-white">Syntinuum</strong> (formerly Adapt) documents this new reality.
+                                We look at innovations and inventions in their earliest form, while they are still being put through countless stress tests and their creators are continuously testing how they will change the world.
+                                Our goal is to document the progress of these creations and motivate the next generation to keep building toward meaningful change.
                             </p>
                         </div>
                     </motion.div>

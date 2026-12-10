@@ -35,7 +35,7 @@ export default function Hero() {
                     transition={{ duration: 0.8, delay: 1.5 }}
                     className="mb-4 inline-block rounded-full border border-zinc-700 bg-zinc-900/50 px-3 py-1 text-xs font-mono text-neon-primary backdrop-blur-sm"
                 >
-                    v2.0 :: SYSTEM ONLINE
+                    Season 03 · Now streaming
                 </motion.div>
 
                 <motion.h1

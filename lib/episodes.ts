@@ -6,10 +6,21 @@ import {
     CASTBOX_URL,
     SPOTIFY_URL,
 } from "./content/platforms.ts";
-import type { Chapter, Episode } from "./content/types.ts";
+import type { Chapter, Episode, EpisodeCard } from "./content/types.ts";
 import { scoreRelated } from "./related.ts";
 
-export type { Episode } from "./content/types.ts";
+export type { Episode, EpisodeCard } from "./content/types.ts";
+
+export function toCard(ep: Episode): EpisodeCard {
+    return {
+        slug: ep.slug,
+        title: ep.title,
+        guestNames: ep.guests.map((g) => g.name).join(" & "),
+        product: ep.product,
+        summary: ep.summary,
+        coverImage: ep.media.coverImage,
+    };
+}
 
 interface SnapshotItem {
     slug: string;

@@ -36,7 +36,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
     "s1-e2": {
         title: "XVision Headset",
         product: "XVision",
-        guests: [{ name: "Augmedics Team", organization: "Augmedics" }],
+        guests: [{ name: "Kevin Hykes", role: "CEO", organization: "Augmedics" }],
         domains: ["MedTech & Neuro", "Hardware & Wearables"],
         tags: ["augmented-reality", "surgery"],
         summary: "Augmented reality for surgeons. Giving doctors x-ray vision to see through anatomy during complex procedures.",
@@ -89,7 +89,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
         guests: [{ name: "Dr. Shawn Shan", organization: "Glaze Project" }],
         domains: ["AI & Data"],
         tags: ["generative-ai", "creators", "security"],
-        summary: "Protecting art from theft. How AI is revolutionizing the art world and keeping priceless works safe.",
+        summary: "Protecting art from theft. How AI is changing the art world and keeping priceless works safe.",
         takeaways: [
             "Shawn Shan is a computer science Ph.D. candidate at the University of Chicago.",
             "His honors include a USENIX Internet Defense Prize and a Chicago Innovation Award.",
@@ -103,7 +103,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
     "s1-e6": {
         title: "GACW",
         product: "Air Suspension Wheels",
-        guests: [{ name: "Dr. Zoltan Kemeney", organization: "GACW" }],
+        guests: [{ name: "Dr. Zoltan Kemeny", organization: "GACW" }],
         domains: ["CleanTech", "Hardware & Wearables"],
         tags: ["mobility", "mechanical-engineering"],
         summary: "Reinventing the wheel. Air suspension technology for heavy machinery that improves efficiency and durability.",
@@ -185,7 +185,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
     "s2-e3": {
         title: "Honda Hydrogen",
         product: "CR-V e:FCEV",
-        guests: [{ name: "Honda R&D", organization: "Honda" }],
+        guests: [{ name: "Chris Martin", organization: "Honda" }],
         domains: ["CleanTech"],
         tags: ["hydrogen", "mobility"],
         summary: "Implementing innovations in hydrogen fuel cell technology. Exploring the future of sustainable mobility with Honda's latest advancements.",
@@ -204,7 +204,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
         guests: [{ name: "Callum Rhodes", organization: "Notpla" }],
         domains: ["CleanTech", "Bio & FoodTech"],
         tags: ["packaging", "sustainability", "materials"],
-        summary: "Revolutionary packaging that disappears. Made from seaweed and plants, Notpla offers a sustainable alternative to single-use plastics.",
+        summary: "Packaging that disappears. Made from seaweed and plants, Notpla offers a sustainable alternative to single-use plastics.",
         takeaways: [
             "Callum Rhodes is the highest-tier People Manager at Notpla, with skills including technical recruiting.",
             "Notpla specializes in disappearing packaging made from unique, innovative materials.",
@@ -220,7 +220,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
         guests: [{ name: "Thomas Serval", organization: "Baracoda" }],
         domains: ["MedTech & Neuro", "AI & Data"],
         tags: ["mental-health", "home"],
-        summary: "Pioneering the daily healthtech revolution with the world's first AI-powered smart mirror for mental wellness and stress management.",
+        summary: "A daily healthtech habit built around the world's first AI-powered smart mirror for mental wellness and stress management.",
         takeaways: [
             "Thomas Serval has over 20 years of entrepreneurial experience across three successful companies.",
             "He is the CEO of Baracoda, a health tech company.",
@@ -249,7 +249,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
     "s2-e7": {
         title: "BackAware Workout Belt",
         product: "BackAware",
-        guests: [{ name: "Dr. Peter O'Sullivan", organization: "BackAware" }],
+        guests: [{ name: "Eoin Everard", organization: "BackAware" }],
         domains: ["Hardware & Wearables", "MedTech & Neuro"],
         tags: ["posture", "fitness"],
         summary: "A smart belt utilizing AI to provide real-time feedback on back posture during workouts, preventing injury and maximizing efficiency.",
@@ -269,7 +269,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
         guests: [{ name: "Steve Wang", organization: "Colorpik AI" }],
         domains: ["Hardware & Wearables", "AI & Data"],
         tags: ["smart-pen", "color", "creators"],
-        summary: "The world's first pen that can scan and reproduce any color in the universe. A revolutionary tool for artists and designers.",
+        summary: "The world's first pen that can scan and reproduce any color in the universe. A tool for artists and designers.",
         takeaways: [
             "Steve Wang is the Founder and CEO of Colorpik AI and a seasoned product manager.",
             "He previously worked at companies including Mersain and Alps Electric.",
@@ -286,7 +286,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
         guests: [{ name: "Dhaval Patel", organization: "Lotus" }],
         domains: ["Hardware & Wearables"],
         tags: ["smart-ring", "assistive", "miniaturization"],
-        summary: "The episode delves into the intricacies of designing and manufacturing smart rings, exploring the challenges of miniaturization, power management, and user experience. Patel shares his insights on the future of wearable technology and the potential of smart rings to revolutionize the way we interact with our digital world.",
+        summary: "The episode covers the details of designing and manufacturing smart rings, exploring the challenges of miniaturization, power management, and user experience. Patel shares his insights on the future of wearable technology and how smart rings could change the way we interact with our digital world.",
         takeaways: [
             "Dhaval Patel earned Bachelor's and Master's degrees in Electrical Engineering from Georgia Tech.",
             "He was a Senior Engineering Manager at Apple and later VP of Hardware at PillDrill.",
@@ -303,7 +303,7 @@ export const episodeMeta: Record<string, EpisodeMeta> = {
         guests: [{ name: "Paul Shapiro", organization: "The Better Meat Co." }],
         domains: ["Bio & FoodTech", "CleanTech"],
         tags: ["mycoprotein", "food", "sustainability"],
-        summary: "In this episode, we dive into sustainable food tech and mycoprotein synthesis with Paul Shapiro from The Better Meat Company. We explore how growing meat without animals could revolutionize dinner and the world.",
+        summary: "In this episode, we dive into sustainable food tech and mycoprotein synthesis with Paul Shapiro from The Better Meat Company. We explore how growing meat without animals could change dinner and the world.",
         takeaways: [
             "Paul Shapiro is the Founder and CEO of The Better Meat Company and author of the book Clean Meat.",
             "He previously served as Vice President of Farm Animal Protection at The Humane Society of the United States.",

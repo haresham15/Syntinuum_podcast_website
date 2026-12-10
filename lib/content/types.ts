@@ -15,6 +15,16 @@ export interface Guest {
     organization?: string;
 }
 
+/** Fields the home page carousels render. Keeps showNotes out of client props. */
+export interface EpisodeCard {
+    slug: string;
+    title: string;
+    guestNames: string;
+    product: string;
+    summary: string;
+    coverImage: string;
+}
+
 export interface Chapter {
     timeSeconds: number;
     label: string;

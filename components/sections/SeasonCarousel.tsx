@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Play, User, Box } from 'lucide-react';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Episode } from '@/lib/episodes';
+import type { EpisodeCard } from '@/lib/content/types';
 
 export type ColorTheme = 'primary' | 'purple' | 'blue';
 
@@ -12,7 +12,8 @@ interface SeasonCarouselProps {
     id: string;
     seasonTitle: string;
     badgeText: string;
-    episodes: Episode[];
+    episodes: EpisodeCard[];
+    trailingCard?: React.ReactNode;
     colorTheme: ColorTheme;
 }
 
@@ -61,7 +62,7 @@ const colorConfig = {
     }
 };
 
-export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, colorTheme }: SeasonCarouselProps) {
+export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, colorTheme, trailingCard }: SeasonCarouselProps) {
     const carouselRef = useRef<HTMLDivElement>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [startX, setStartX] = useState(0);
@@ -137,9 +138,9 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                         >
                             {/* Image Placeholder */}
                             <div className="h-48 bg-zinc-800 relative overflow-hidden group-hover:scale-105 transition-transform duration-700 flex items-center justify-center">
-                                {ep.media.coverImage ? (
+                                {ep.coverImage ? (
                                     <img
-                                        src={ep.media.coverImage}
+                                        src={ep.coverImage}
                                         alt={ep.title}
                                         className="w-full h-full object-cover pointer-events-none"
                                         onError={(e) => {
@@ -168,7 +169,7 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                                 <div className="space-y-2 mb-4">
                                     <div className="flex items-center gap-2 text-sm text-zinc-400">
                                         <User size={14} className={colorTheme === 'primary' ? 'text-neon-blue' : theme.text} />
-                                        <span className="font-mono">{ep.guests.map((g) => g.name).join(' & ')}</span>
+                                        <span className="font-mono">{ep.guestNames}</span>
                                     </div>
                                     {ep.product && (
                                         <div className="flex items-center gap-2 text-sm text-zinc-400">
@@ -197,6 +198,11 @@ export default function SeasonCarousel({ id, seasonTitle, badgeText, episodes, c
                             </div>
                         </motion.div>
                     ))}
+                    {trailingCard && (
+                        <div className={`group relative w-[300px] md:w-[350px] flex-shrink-0 ${theme.bg} border border-zinc-800 rounded-2xl overflow-hidden ${theme.hoverBorder} transition-all ${theme.shadow}`}>
+                            {trailingCard}
+                        </div>
+                    )}
                 </div>
             </div>
         </section>
