@@ -1,3 +1,5 @@
+export const SITE_URL = "https://syntinuumpodcast.com";
+
 // Show-level platform URLs shared by every episode.
 export const SPOTIFY_URL = "https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98";
 export const APPLE_URL = "https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958";
@@ -9,3 +11,6 @@ export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/channel/UCg2BeZarXY7
 export function youtubeUrlFor(youtubeId?: string): string {
     return youtubeId ? `https://youtu.be/${youtubeId}` : YOUTUBE_CHANNEL_URL;
 }
+
+export const INSTAGRAM_URL = "https://www.instagram.com/adapt_podcast";
+export const INSTAGRAM_HANDLE = "@adapt_podcast";

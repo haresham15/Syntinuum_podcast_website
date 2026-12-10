@@ -1,18 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Episode } from '@/lib/episodes';
+import { EpisodeCard } from '@/lib/episodes';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, User, Box, ArrowRight } from 'lucide-react';
 
-const guestNames = (ep: Episode) => ep.guests.map((g) => g.name).join(' & ');
-
-export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
+export default function EpisodeSearch({ episodes }: { episodes: EpisodeCard[] }) {
     const [query, setQuery] = useState('');
 
     const filteredEpisodes = episodes.filter(ep => {
-        const searchContent = `${ep.title} ${guestNames(ep)} ${ep.product || ''} ${ep.summary || ''}`.toLowerCase();
+        const searchContent = `${ep.title} ${ep.guestNames} ${ep.product || ''} ${ep.summary || ''}`.toLowerCase();
         return searchContent.includes(query.toLowerCase());
     });
 
@@ -37,10 +35,10 @@ export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
                             href={`/episodes/${ep.slug}`}
                             className="group flex gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl hover:border-neon-purple/50 hover:bg-zinc-900/80 transition-all"
                         >
-                            {ep.media.coverImage && (
+                            {ep.coverImage && (
                                 <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 relative">
                                     <Image
-                                        src={ep.media.coverImage}
+                                        src={ep.coverImage}
                                         alt={`${ep.title} episode thumbnail`}
                                         fill
                                         className="object-cover"
@@ -51,10 +49,10 @@ export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
                                 <h2 className="text-lg font-bold text-white group-hover:text-neon-purple transition-colors truncate">
                                     {ep.title}
                                 </h2>
-                                {ep.guests.length > 0 && (
+                                {ep.guestNames && (
                                     <div className="flex items-center gap-1.5 text-sm text-zinc-400 mt-1">
                                         <User size={12} className="text-neon-purple shrink-0" />
-                                        <span className="truncate">{guestNames(ep)}</span>
+                                        <span className="truncate">{ep.guestNames}</span>
                                     </div>
                                 )}
                                 {ep.product && (
@@ -71,7 +69,7 @@ export default function EpisodeSearch({ episodes }: { episodes: Episode[] }) {
                     ))
                 ) : (
                     <div className="col-span-1 md:col-span-2 text-center py-12 text-zinc-500 font-mono bg-zinc-900/30 rounded-xl border border-zinc-800/50">
-                        No transmissions found matching "{query}"
+                        No transmissions found matching &quot;{query}&quot;
                     </div>
                 )}
             </div>

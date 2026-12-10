@@ -1,0 +1,53 @@
+import type { Chapter } from "./content/types.ts";
+
+/** "S03 · E03" */
+export function indexLabel(season: number, episode: number): string {
+    return `S${String(season).padStart(2, "0")} · E${String(episode).padStart(2, "0")}`;
+}
+
+/** "Aug 13, 2026" (UTC, so the day never shifts with the server's zone) */
+export function formatReleaseDate(iso: string): string {
+    return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+/** "50 min" */
+export function formatMinutes(seconds: number): string {
+    return `${Math.floor(seconds / 60)} min`;
+}
+
+/** ISO 8601 duration, "PT50M55S". Zero parts are omitted ("PT1H", "PT45S"). */
+export function isoDuration(seconds: number): string {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const body = `${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s || (!h && !m) ? `${s}S` : ""}`;
+    return `PT${body}`;
+}
+
+const CHAPTER_LINE = /^\s*(?:\d{1,2}:)?\d{1,2}:\d{2}\s*[–—-]\s*\S/;
+
+const TITLE_LINE = /^(?:Syntinuum|Adapt)(?: Special Episode)?:/i;
+
+/**
+ * Show notes to paragraphs (split on blank lines). When chapters render
+ * separately, timestamped chapter lines are dropped from the text.
+ *
+ * Some feed items (e.g. s3-e3) are one <p> with no separators, so sentences run
+ * together ("(CAS)Hello", "Columbus.With"). Sentence punctuation directly followed by
+ * a capitalised word, or by a hashtag, is treated as a paragraph break. A leading
+ * "Syntinuum: <title>" line is dropped because the page already shows the title.
+ */
+export function showNotesParagraphs(showNotes: string, chapters: Chapter[]): string[] {
+    const lines = showNotes.replace(/\r\n/g, "\n").split("\n");
+    const kept = chapters.length ? lines.filter((l) => !CHAPTER_LINE.test(l)) : lines;
+    const paragraphs = kept
+        .join("\n")
+        .replace(/([.!?:)])(?=[A-Z][a-z])/g, "$1\n\n")
+        .replace(/([.!?])(?=#[A-Za-z])/g, "$1\n\n")
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+    if (paragraphs.length > 1 && paragraphs[0].length <= 220 && TITLE_LINE.test(paragraphs[0])) paragraphs.shift();
+    return paragraphs;
+}

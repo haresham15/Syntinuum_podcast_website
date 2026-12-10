@@ -19,9 +19,9 @@ test("parseDuration rejects garbage", () => {
 });
 
 test("htmlToText strips tags and decodes entities", () => {
-  assert.equal(htmlToText("<p>A &amp; B</p><p>&lt;x&gt; &quot;q&quot; it&#39;s&nbsp;ok</p>"), "A & B\n<x> \"q\" it's ok");
+  assert.equal(htmlToText("<p>A &amp; B</p><p>&lt;x&gt; &quot;q&quot; it&#39;s&nbsp;ok</p>"), "A & B\n\n<x> \"q\" it's ok");
   assert.equal(htmlToText("<p>caf&#233; &#x2014; dash</p>"), "café — dash");
-  assert.equal(htmlToText("a<br>b<p><br></p>c"), "a\nb\nc");
+  assert.equal(htmlToText("a<br>b<p><br></p>c"), "a\nb\n\nc");
 });
 
 test("parseChapters accepts en dash, hyphen and em dash, and H:MM:SS", () => {
@@ -89,4 +89,12 @@ test("descriptionText is decoded plain text", () => {
 test("missing season with ambiguous info throws naming the title", () => {
   const xml = `<rss><channel><item><title><![CDATA[Mystery: Thing]]></title><description>x</description><guid>g</guid><pubDate>Mon, 30 Nov 2026 21:00:00 GMT</pubDate><enclosure url="https://a/b.mp3" length="1" type="audio/mpeg"/><itunes:duration>00:01:00</itunes:duration><itunes:episode>2</itunes:episode></item></channel></rss>`;
   assert.throws(() => parseFeed(xml, { onWarn() {} }), /Mystery: Thing/);
+});
+
+test("htmlToText emits paragraph breaks for the feed's block markup", () => {
+  // Real pattern from the feed: <p>..</p><p><br></p><p>..</p> and <ul><li><p><br></p><p>..</p></li>
+  const html = "<p>Intro line. </p><p><br></p><p>Second para:</p><ul><li><p><br></p><p><strong>One:</strong> a</p></li><li><p>Two</p></li></ul><p>Outro</p>";
+  assert.equal(htmlToText(html), "Intro line.\n\nSecond para:\n\nOne: a\n\nTwo\n\nOutro");
+  assert.equal(htmlToText("a<br><br>b<br>c"), "a\n\nb\nc");
+  assert.ok(!/\n{3,}/.test(htmlToText("<div>x</div><div></div><div>y</div>")));
 });

@@ -66,3 +66,29 @@ export function validateEpisodes(episodes, { fileExists, now = new Date() }) {
 
     return errors;
 }
+
+/**
+ * Cross-checks the metrics file against the episode catalog and itself.
+ * @param {Array<{id: string, value: number, display: string}>} metrics
+ * @param {number} episodeCount
+ * @param {Array<{value: number}>} [platformSplit]
+ */
+export function validateMetrics(metrics, episodeCount, platformSplit = []) {
+    const errors = [];
+    const err = (msg) => errors.push(`metrics: ${msg}`);
+
+    const eps = metrics.find((m) => m.id === "episodes");
+    if (!eps) err("missing episodes metric");
+    else {
+        if (eps.value !== episodeCount) err(`episodes value ${eps.value} does not match catalog length ${episodeCount}`);
+        if (eps.display !== String(episodeCount)) err(`episodes display "${eps.display}" does not match catalog length ${episodeCount}`);
+    }
+
+    const reach = metrics.find((m) => m.id === "reach");
+    if (!platformSplit.length) err("platformSplit is empty or missing");
+    else if (reach) {
+        const total = platformSplit.reduce((s, p) => s + p.value, 0);
+        if (total !== reach.value) err(`platform split totals ${total}, reach is ${reach.value}`);
+    }
+    return errors;
+}

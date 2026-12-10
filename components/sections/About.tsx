@@ -48,7 +48,7 @@ export default function About() {
                         <h2 className="text-4xl md:text-5xl font-bold mb-6">The Architect</h2>
                         <div className="space-y-4 text-zinc-400 leading-relaxed text-lg">
                             <p>
-                                <span className="text-white font-semibold">Haresh Murugesan</span> // Computer Science Engineering Student @ OSU.
+                                <span className="text-white font-semibold">Haresh Murugesan</span>{" // Computer Science Engineering Student @ OSU."}
                             </p>
                             <p>
                                 The world is a rapidly compiling codebase. New frameworks for living are introduced daily.

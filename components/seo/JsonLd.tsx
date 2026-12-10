@@ -1,4 +1,6 @@
-'use client';
+import { SITE_URL } from "@/lib/content/platforms";
+import { jsonLdString } from '@/lib/jsonld';
+import { INSTAGRAM_URL } from '@/lib/content/platforms';
 
 export default function JsonLd() {
     const podcastSchema = {
@@ -8,8 +10,8 @@ export default function JsonLd() {
         alternateName: ['Syntinuum Podcast', 'Syntinuum', 'Adapt: Implementing Innovations', 'Adapt Podcast'],
         description:
             'Syntinuum is a technology and innovation podcast exploring emerging tech, AI, wearable technology, sustainable innovation, hydrogen fuel cells, smart devices, neural interfaces, and the visionary founders building the future. Hosted by Haresh Murugesan, a Computer Science student at The Ohio State University. Listen free on Spotify, Apple Podcasts, YouTube, Amazon Music, and Castbox.',
-        url: 'https://syntinuumpodcast.com',
-        image: 'https://syntinuumpodcast.com/icon.png',
+        url: SITE_URL,
+        image: `${SITE_URL}/icon.png`,
         author: {
             '@type': 'Person',
             name: 'Haresh Murugesan',
@@ -18,37 +20,18 @@ export default function JsonLd() {
                 '@type': 'CollegeOrUniversity',
                 name: 'The Ohio State University',
             },
-            url: 'https://syntinuumpodcast.com',
+            url: SITE_URL,
         },
         genre: ['Technology', 'Innovation', 'Science', 'Artificial Intelligence', 'Sustainability', 'Engineering'],
         inLanguage: 'en',
         keywords: 'technology podcast, innovation podcast, AI podcast, wearable technology, sustainability, emerging tech, smart devices, neural interfaces, hydrogen fuel, startup founders, Haresh Murugesan, Ohio State, Syntinuum',
-        webFeed: [
-            {
-                '@type': 'URL',
-                name: 'Spotify',
-                url: 'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
-            },
-            {
-                '@type': 'URL',
-                name: 'Apple Podcasts',
-                url: 'https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958',
-            },
-            {
-                '@type': 'URL',
-                name: 'YouTube',
-                url: 'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
-            },
-            {
-                '@type': 'URL',
-                name: 'Amazon Music',
-                url: 'https://music.amazon.com/podcasts/a9b7e115-185a-4324-ae2d-33488a4fd26c/syntinuum-endless-evolutions',
-            },
-            {
-                '@type': 'URL',
-                name: 'Castbox',
-                url: 'https://castbox.fm/channel/Syntinuum%3A-Endless-Evolutions-id6033032?country=us',
-            },
+        webFeed: 'https://anchor.fm/s/e7741084/podcast/rss',
+        sameAs: [
+            'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
+            'https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958',
+            'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
+            'https://music.amazon.com/podcasts/a9b7e115-185a-4324-ae2d-33488a4fd26c/syntinuum-endless-evolutions',
+            'https://castbox.fm/channel/Syntinuum%3A-Endless-Evolutions-id6033032?country=us',
         ],
     };
 
@@ -57,7 +40,7 @@ export default function JsonLd() {
         '@type': 'WebSite',
         name: 'Syntinuum Podcast',
         alternateName: ['Syntinuum: Endless Evolutions', 'Syntinuum', 'syntinuumpodcast.com'],
-        url: 'https://syntinuumpodcast.com',
+        url: SITE_URL,
         description:
             'Official website for Syntinuum, a technology and innovation podcast exploring emerging tech, AI, wearable technology, sustainability, and the leaders building the future. Browse episodes, listen on your favorite platform, and discover the latest innovations.',
         publisher: {
@@ -68,7 +51,7 @@ export default function JsonLd() {
             '@type': 'SearchAction',
             target: {
                 '@type': 'EntryPoint',
-                urlTemplate: 'https://syntinuumpodcast.com/?q={search_term_string}',
+                urlTemplate: `${SITE_URL}/?q={search_term_string}`,
             },
             'query-input': 'required name=search_term_string',
         },
@@ -84,9 +67,9 @@ export default function JsonLd() {
             '@type': 'CollegeOrUniversity',
             name: 'The Ohio State University',
         },
-        url: 'https://syntinuumpodcast.com',
+        url: SITE_URL,
         sameAs: [
-            'https://www.instagram.com/adapt_podcast',
+            INSTAGRAM_URL,
             'https://x.com/AdaptPodcastCo',
             'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
             'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
@@ -103,19 +86,19 @@ export default function JsonLd() {
                 '@type': 'ListItem',
                 position: 1,
                 name: 'Home',
-                item: 'https://syntinuumpodcast.com',
+                item: SITE_URL,
             },
             {
                 '@type': 'ListItem',
                 position: 2,
                 name: 'Episodes',
-                item: 'https://syntinuumpodcast.com/#episodes',
+                item: `${SITE_URL}/#episodes`,
             },
             {
                 '@type': 'ListItem',
                 position: 3,
                 name: 'Season 3',
-                item: 'https://syntinuumpodcast.com/#season3',
+                item: `${SITE_URL}/#season3`,
             },
         ],
     };
@@ -171,23 +154,23 @@ export default function JsonLd() {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(podcastSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(podcastSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(websiteSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(personSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLdString(faqSchema) }}
             />
         </>
     );

@@ -2,11 +2,12 @@
 
 import { motion } from 'framer-motion';
 import { Youtube, Instagram, Twitter, Mail, Music } from 'lucide-react';
+import { INSTAGRAM_URL } from '@/lib/content/platforms';
 
 const socialLinks = [
     { name: 'Spotify', icon: Music, url: 'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98', color: 'hover:text-green-500' },
     { name: 'YouTube', icon: Youtube, url: 'https://youtube.com/@AdaptPodcast', color: 'hover:text-red-500' },
-    { name: 'Instagram', icon: Instagram, url: 'https://www.instagram.com/adapt_podcast', color: 'hover:text-pink-500' },
+    { name: 'Instagram', icon: Instagram, url: INSTAGRAM_URL, color: 'hover:text-pink-500' },
     { name: 'X / Twitter', icon: Twitter, url: 'https://x.com/AdaptPodcastCo', color: 'hover:text-blue-400' },
     { name: 'Email', icon: Mail, url: 'mailto:adaptpodcast@gmail.com', color: 'hover:text-yellow-400' }, // Placeholder email
 ];

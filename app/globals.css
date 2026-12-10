@@ -139,6 +139,13 @@ body {
   }
 }
 
+/* Shared page container: one left edge and gutter across pages */
+@utility page-container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
 /* Brushed-metal hairline: a 1px rule that fades at both ends */
 @utility hairline {
   height: 1px;
@@ -232,4 +239,41 @@ body {
   animation: glitch 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
   color: var(--color-cyan);
   text-shadow: 2px 2px var(--color-amber);
+}
+
+/* Player deck */
+body {
+  padding-bottom: var(--deck-h, 0px);
+}
+
+.deck-spin {
+  animation: deck-spin 18s linear infinite;
+  animation-play-state: paused;
+}
+
+.deck-spin[data-playing="true"] {
+  animation-play-state: running;
+}
+
+@keyframes deck-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-spin {
+    animation: none;
+  }
+}
+
+/* Deck surface: denser than plain glass so text stays legible over busy content */
+@media (prefers-reduced-transparency: no-preference) {
+  .deck {
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+  }
+}
+
+html {
+  scroll-padding-bottom: var(--deck-h, 0px);
 }

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/content/platforms";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
+import Providers from "@/components/providers/Providers";
 
 const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
@@ -18,7 +20,7 @@ if (process.env.YANDEX_VERIFICATION) verification.yandex = process.env.YANDEX_VE
 if (process.env.BING_SITE_VERIFICATION) verification.other = { 'msvalidate.01': process.env.BING_SITE_VERIFICATION };
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://syntinuumpodcast.com'),
+    metadataBase: new URL(SITE_URL),
     title: {
         default: "Syntinuum Podcast | Technology & Innovation Podcast | Emerging Tech, AI, Sustainability",
         template: "%s | Syntinuum Podcast"
@@ -135,8 +137,8 @@ export default function RootLayout({
                 )}
             >
                 <Navbar />
-                {children}
-                <Analytics />
+                <Providers>{children}</Providers>
+                {process.env.VERCEL && <Analytics />}
                 {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
             </body>
         </html>

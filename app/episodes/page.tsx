@@ -1,10 +1,11 @@
-import { getAllEpisodes } from "@/lib/episodes";
+import { SITE_URL } from "@/lib/content/platforms";
+import { getAllEpisodes, toCard } from "@/lib/episodes";
 import Link from "next/link";
 import { Metadata } from "next";
 import EpisodeSearch from "@/components/features/EpisodeSearch";
 
 export const metadata: Metadata = {
-    title: "All Episodes – Syntinuum Podcast",
+    title: "All Episodes",
     description: "Browse every episode of the Syntinuum Podcast. Explore interviews with tech founders, innovators, and visionaries covering AI, wearable technology, sustainable innovation, smart devices, neural interfaces, and more. Listen on Spotify, Apple Podcasts, YouTube, and Amazon Music.",
     keywords: [
         "Syntinuum episodes", "Syntinuum Podcast episodes", "all Syntinuum episodes",
@@ -17,14 +18,14 @@ export const metadata: Metadata = {
     openGraph: {
         title: "All Episodes – Syntinuum Podcast",
         description: "Browse every episode of the Syntinuum Podcast featuring tech founders and innovators.",
-        url: "https://syntinuumpodcast.com/episodes",
+        url: `${SITE_URL}/episodes`,
         siteName: "Syntinuum Podcast",
         type: "website",
     },
 };
 
 export default async function EpisodesIndexPage() {
-    const episodes = await getAllEpisodes();
+    const episodes = (await getAllEpisodes()).map(toCard);
 
     return (
         <main className="min-h-screen bg-black pt-24 pb-20 relative">
