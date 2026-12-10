@@ -64,7 +64,7 @@ export default function Navbar() {
             <ul className="flex items-center gap-1 md:gap-4">
                 {navItems.map((item) => {
                     const Icon = item.icon;
-                    // Logic: item.path is like '#episodes'. activeSection is '#episodes'.
+                    // Logic: item.path is like '#act-eras'. activeSection is '#act-eras'.
                     // For home ('/'), we check if activeSection is '/'.
                     const isActive = activeSection === item.path || (item.path === '/' && activeSection === '') || (item.path === '/' && activeSection === '/');
 

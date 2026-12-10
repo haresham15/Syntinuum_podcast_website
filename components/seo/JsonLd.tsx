@@ -92,7 +92,7 @@ export default function JsonLd() {
                 '@type': 'ListItem',
                 position: 2,
                 name: 'Episodes',
-                item: `${SITE_URL}/#episodes`,
+                item: `${SITE_URL}/episodes`,
             },
             {
                 '@type': 'ListItem',

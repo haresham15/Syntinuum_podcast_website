@@ -63,7 +63,7 @@ export default function EpisodeJsonLd({ episode }: { episode: Episode }) {
         "@type": "BreadcrumbList",
         itemListElement: [
             { "@type": "ListItem", position: 1, name: "Syntinuum Podcast", item: SITE },
-            { "@type": "ListItem", position: 2, name: "Episodes", item: `${SITE}/#episodes` },
+            { "@type": "ListItem", position: 2, name: "Episodes", item: `${SITE}/episodes` },
             { "@type": "ListItem", position: 3, name: episode.title, item: url },
         ],
     };

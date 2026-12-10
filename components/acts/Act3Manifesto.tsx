@@ -14,8 +14,8 @@ import { seasonSpan } from "@/lib/episode-format";
 // DRAFT FOR USER REVIEW (built from About.tsx).
 const MANIFESTO =
     "Syntinuum, formerly Adapt, is a podcast about inventions in their earliest form, while their makers are still stress-testing them. " +
-    "Haresh Murugesan, a computer science engineering student at Ohio State, talks with the people building them about what they hope to change. " +
-    "Each episode records that progress so the next generation has a reason to keep building.";
+    "Haresh Murugesan, a computer science engineering student at Ohio State, talks with the people building them as they test how those inventions might change the world. " +
+    "Each episode documents that progress, to encourage the next generation of builders to keep going.";
 
 // DRAFT FOR USER REVIEW (built from Episodes.tsx and HistorySwitch.tsx).
 const ERAS: { season: 1 | 2 | 3; version: string; name: string; description: string }[] = [
@@ -23,19 +23,19 @@ const ERAS: { season: 1 | 2 | 3; version: string; name: string; description: str
         season: 1,
         version: "v1.0",
         name: "Adapt: Implementing Innovations",
-        description: "The first season, under the name Adapt, set the show's base standards: lessons from the leaders putting new technology into practice.",
+        description: "The first season, under the name Adapt, set the show's base standards: lessons from leaders in implementation.",
     },
     {
         season: 2,
         version: "v2.0",
         name: "The Next Iteration",
-        description: "Still called Adapt. New guests, higher-fidelity production and closer analysis of the products shaping today's world.",
+        description: "Still called Adapt. New guests, higher-fidelity production and deeper analysis of the product innovations shaping today's world.",
     },
     {
         season: 3,
         version: "v3.0",
         name: "Syntinuum: Endless Evolutions",
-        description: "Renamed Syntinuum, the continuum of synthesis. The old name was a command; the new one is a state of thinking and learning.",
+        description: "Renamed Syntinuum, the continuum of synthesis. Adapt was one lesson among many from the leaders on the show.",
     },
 ];
 
