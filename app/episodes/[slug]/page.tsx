@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const withGuests = guestNames ? ` with ${guestNames}` : "";
 
     return {
-        title: `${episode.title}${withGuests} - Syntinuum Podcast`,
+        title: `${episode.title}${withGuests}`,
         description: episode.summary,
         keywords: [
             episode.title, guestNames, episode.product,

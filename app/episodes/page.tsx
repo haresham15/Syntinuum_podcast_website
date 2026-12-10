@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import EpisodeSearch from "@/components/features/EpisodeSearch";
 
 export const metadata: Metadata = {
-    title: "All Episodes – Syntinuum Podcast",
+    title: "All Episodes",
     description: "Browse every episode of the Syntinuum Podcast. Explore interviews with tech founders, innovators, and visionaries covering AI, wearable technology, sustainable innovation, smart devices, neural interfaces, and more. Listen on Spotify, Apple Podcasts, YouTube, and Amazon Music.",
     keywords: [
         "Syntinuum episodes", "Syntinuum Podcast episodes", "all Syntinuum episodes",
