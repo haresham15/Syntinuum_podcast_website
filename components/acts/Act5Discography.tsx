@@ -60,13 +60,15 @@ export default async function Act5Discography() {
     const domains = catalogDomains(episodes);
     const items = episodes.map((e) => ({ slug: e.slug, domains: e.domains as string[] }));
 
+    // Reserved height for the chips + count row (filled client-side), so hydration doesn't shift the list.
+    const slotClass = "min-h-[220px] sm:min-h-[168px] lg:min-h-[116px]";
     const list = (
         <div data-index-list>
             {seasons.map((s) => {
                 const rows = episodes.filter((e) => e.season === s);
                 return (
-                    <section key={s} data-season-group={s} aria-label={`Season ${s}`} className="mt-12 first:mt-0 data-off:hidden">
-                        <h3 className="pb-3 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)">
+                    <div key={s} data-season-group={s} role="group" aria-labelledby={`discography-season-${s}`} className="mt-12 first:mt-0 data-off:hidden">
+                        <h3 id={`discography-season-${s}`} className="pb-3 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)">
                             Season {s} · {yearSpan(rows.map((e) => e.releaseDate))}
                         </h3>
                         <ol>
@@ -74,7 +76,7 @@ export default async function Act5Discography() {
                                 <Row key={ep.slug} ep={ep} />
                             ))}
                         </ol>
-                    </section>
+                    </div>
                 );
             })}
         </div>
@@ -89,8 +91,15 @@ export default async function Act5Discography() {
                     {episodes.length} conversations across {seasons.length} seasons, newest first.
                 </p>
                 <div className="mt-12">
-                    <Suspense fallback={list}>
-                        <DiscographyIndex domains={domains} items={items} total={episodes.length}>
+                    <Suspense
+                        fallback={
+                            <>
+                                <div className={slotClass} />
+                                {list}
+                            </>
+                        }
+                    >
+                        <DiscographyIndex domains={domains} items={items} total={episodes.length} slotClass={slotClass}>
                             {list}
                         </DiscographyIndex>
                     </Suspense>
