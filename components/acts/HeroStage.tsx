@@ -2,6 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { gsap, MOTION_OK, SplitText, useGSAP } from "@/components/scroll/gsap";
+import { heroSignal } from "@/lib/hero/signal";
 
 const noSubscribe = () => () => {};
 
@@ -64,6 +65,7 @@ export default function HeroStage({ className, children }: { className?: string;
                 // At the top ScrollTrigger can report a sub-pixel progress (1e-6); treat that as rest.
                 const follow = (progress: number) => {
                     dolly.s = progress < 0.001 ? 0 : progress;
+                    heroSignal.dolly = dolly.s;
                     spread();
                 };
 
@@ -94,7 +96,10 @@ export default function HeroStage({ className, children }: { className?: string;
                     // own wrapper can be transformed by the CSS cold open, so it is not measured directly).
                     .to(rise, { y: () => dissolve.offsetTop - rise.offsetTop, ease: "none", duration: 0.65 }, 0.35);
 
-                return () => split?.revert();
+                return () => {
+                    heroSignal.dolly = 0;
+                    split?.revert();
+                };
             });
         },
         { scope: ref },

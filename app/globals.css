@@ -250,3 +250,27 @@ html {
   from { height: 20%; }
   to { height: 100%; }
 }
+
+/* Hero wordmark: as large as the type scale allows, but never wider than the page gutter. */
+/* Uppercase SYNTINUUM in Syne 800 is ~10.05em wide: 9.4cqi of its container keeps ~6% slack. */
+.hero-wordmark {
+  font-size: min(var(--text-hero), 9.4cqi);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+}
+
+/* Footer status pulse: green, slow, still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-dot {
+    animation: pulse-dot 2.4s ease-in-out infinite;
+  }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 oklch(83.90% 0.2070 155.11 / 0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px oklch(83.90% 0.2070 155.11 / 0); }
+}
+
+/* Section titles: never let one long word (AUTHORITY, ARCHITECT) outgrow the title column. */
+.display-fit {
+  font-size: min(var(--text-display-1), 9.5cqi);
+}
