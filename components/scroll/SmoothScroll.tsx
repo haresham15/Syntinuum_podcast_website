@@ -56,6 +56,20 @@ function startNative(): () => void {
     return () => st.kill();
 }
 
+/**
+ * End Lenis's wheel inertia, so its next frames don't overwrite where a route lands.
+ * Needed because scrollTo(y, { immediate }) returns early, animation still running,
+ * when y already equals Lenis's target (Next has scrolled the new page to 0 and resize()
+ * synced the target to it). Called after the route's key is set: stop() emits a scroll
+ * event, and that save must not go to the page being left.
+ */
+function settle() {
+    const { lenis, locks } = scrollStore.getState();
+    if (!lenis || locks > 0) return; // a held lock already stopped Lenis, inertia included
+    lenis.stop();
+    lenis.start();
+}
+
 function jump(y: number) {
     const lenis = scrollStore.getState().lenis;
     if (lenis) {
@@ -87,6 +101,7 @@ function scrollToHashTarget(hash: string, immediate: boolean): boolean {
  * Runs before paint (layout effect), so no frame shows the old offset or stale triggers.
  */
 function land(a: Arrival) {
+    settle();
     if (a.kind === "top") {
         jump(0);
         ScrollTrigger.refresh();
