@@ -9,6 +9,8 @@ const PARALLAX_QUERY = `${MOTION_OK} and (min-width: 768px)`;
 /** The portrait drifts at 0.85x scroll speed and the text column at 1.15x. */
 const SPEED_IMG = 0.85;
 const SPEED_TEXT = 1.15;
+/** Cap on the drift in px, so a tall viewport never pushes a column into the neighbouring act (section padding is 160px). */
+const MAX_OFFSET = 120;
 
 /**
  * Act 6 parallax. Transform-only, scrubbed by one ScrollTrigger per column over the time the section
@@ -30,16 +32,17 @@ export default function HostParallax({ className, children }: { className?: stri
                 if (!img || !text) return;
                 // Scroll distance while the section crosses the viewport: viewport height + section height.
                 const travel = () => window.innerHeight + root.offsetHeight;
+                const offset = (speed: number) => Math.min((Math.abs(1 - speed) * travel()) / 2, MAX_OFFSET);
                 const scrollTrigger = { trigger: root, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true };
                 gsap.fromTo(
                     img,
-                    { y: () => -((1 - SPEED_IMG) * travel()) / 2 },
-                    { y: () => ((1 - SPEED_IMG) * travel()) / 2, ease: "none", scrollTrigger },
+                    { y: () => -offset(SPEED_IMG) },
+                    { y: () => offset(SPEED_IMG), ease: "none", scrollTrigger },
                 );
                 gsap.fromTo(
                     text,
-                    { y: () => ((SPEED_TEXT - 1) * travel()) / 2 },
-                    { y: () => -((SPEED_TEXT - 1) * travel()) / 2, ease: "none", scrollTrigger },
+                    { y: () => offset(SPEED_TEXT) },
+                    { y: () => -offset(SPEED_TEXT), ease: "none", scrollTrigger },
                 );
             });
         },
