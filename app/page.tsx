@@ -12,9 +12,9 @@ export default function Home() {
             <JsonLd />
             <Act1Hero />
             <Act2Credibility />
-            <Act3Manifesto />
             <Act4Spotlight />
             <Act5Discography />
+            <Act3Manifesto />
             <Act6Host />
         </main>
     );

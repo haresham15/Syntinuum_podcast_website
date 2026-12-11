@@ -41,7 +41,9 @@ export default function EraMorph({ className, children }: { className?: string; 
                     .to(track, { x: () => -distance(), duration: 1 }, 0)
                     .fromTo(q("[data-era='fill']"), { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
                     .fromTo(q("[data-era-word='adapt']"), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.6)
-                    .fromTo(q("[data-era-word='syntinuum']"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.68);
+                    .fromTo(q("[data-era-word='syntinuum']"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.68)
+                    // The bulb wireframe fills into glass as the Syntinuum era arrives.
+                    .fromTo(q("[data-era-glass]"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.62);
 
                 return () => {
                     delete root.dataset.mode;

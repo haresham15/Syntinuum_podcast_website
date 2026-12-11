@@ -21,7 +21,7 @@ export default function ManifestoScrub({ className, children }: { className?: st
                 const split = SplitText.create(text, { type: "words", wordsClass: "manifesto-word" });
                 gsap.fromTo(
                     split.words,
-                    { opacity: 0.15 },
+                    { opacity: 0.18 },
                     {
                         opacity: 1,
                         ease: "none",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import FooterYear from "@/components/layout/FooterYear";
 import FooterReveal from "@/components/layout/FooterReveal";
 import FeedCopyButton from "@/components/layout/FeedCopyButton";
+import PointerSpotlight from "@/components/v5/PointerSpotlight";
 import {
     AMAZON_URL, APPLE_URL, CASTBOX_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, RSS_URL, SPOTIFY_URL,
     X_HANDLE, X_URL, YOUTUBE_CHANNEL_URL,
@@ -10,7 +11,8 @@ import {
 /*
  * Act 7: the curtain footer, rendered by the root layout on every page. It is sticky to the bottom of the
  * viewport underneath the page (the wrapper in layout.tsx is opaque with a higher z-index), so the page
- * lifts away to reveal it. Pinned to dark polarity. Bottom padding clears the fixed PlayerDeck (--deck-h).
+ * lifts away to reveal it. Bottom padding clears the fixed PlayerDeck (--deck-h). The SYNTINUUM wordmark
+ * carries a pointer-tracked green/blue refraction spotlight clipped to its letters.
  */
 const LISTEN = [
     { name: "Spotify", href: SPOTIFY_URL },
@@ -25,13 +27,13 @@ const SOCIAL = [
 ];
 const SITE = [
     { name: "Episodes", href: "/episodes" },
-    { name: "Impact", href: "/metrics" },
-    { name: "Nominate an innovator", href: "/pitch" },
+    { name: "Metrics", href: "/metrics" },
+    { name: "Pitch a guest", href: "/pitch" },
 ];
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text)";
-const rowLink = `group flex items-baseline justify-between gap-4 border-b border-(--hairline) py-2 text-(--text) md:py-2.5 transition-colors hover:text-(--catalyst) ${focusRing}`;
-const heading = "mb-3 font-mono text-xs uppercase tracking-[0.18em] text-(--text-muted)";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
+const rowLink = `group flex items-baseline justify-between gap-4 border-b border-(--hairline) py-2 text-(--text) md:py-2.5 transition-colors hover:text-(--life) ${focusRing}`;
+const heading = "telemetry mb-3 text-xs uppercase tracking-[0.18em] text-(--text-muted)";
 
 export default function Act7Curtain() {
     const year = new Date().getFullYear();
@@ -45,6 +47,13 @@ export default function Act7Curtain() {
             <FooterReveal />
             <noscript><style>{".curtain-mark{visibility:visible}"}</style></noscript>
             <div className="page-container px-6 pt-20 sm:px-10">
+                <div className="mb-12 flex flex-col gap-4 border-b border-(--hairline) pb-6 md:flex-row md:items-end md:justify-between">
+                    <p className="font-display text-display-2 uppercase text-(--text)">Join the network</p>
+                    <p className="telemetry flex items-center gap-2 text-caption text-(--text-muted)">
+                        <span aria-hidden className="pulse-dot size-2 rounded-full bg-(--life)" />
+                        SIGNAL: <span className="text-(--life)">OPERATIONAL</span>
+                    </p>
+                </div>
                 <div className="grid gap-7 md:grid-cols-3 md:gap-12">
                     <section aria-labelledby="footer-listen">
                         <h2 id="footer-listen" className={heading}>Listen</h2>
@@ -60,7 +69,7 @@ export default function Act7Curtain() {
                         <div className="mt-4 flex flex-wrap items-center">
                             <FeedCopyButton
                                 url={RSS_URL}
-                                className={`border border-(--hairline) px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-(--text) transition-colors hover:border-(--catalyst) hover:text-(--catalyst) ${focusRing}`}
+                                className={`telemetry min-h-11 rounded-[2px] border border-(--hairline) px-3 py-2 text-xs uppercase tracking-[0.14em] text-(--text) transition-colors hover:border-(--life) hover:text-(--life) ${focusRing}`}
                             />
                         </div>
                     </section>
@@ -91,16 +100,18 @@ export default function Act7Curtain() {
                 </div>
             </div>
 
-            <p
-                aria-hidden
-                className="curtain-mark mt-6 select-none overflow-hidden whitespace-nowrap px-[1vw] pb-[0.1em] text-center font-display leading-[0.85] tracking-[-0.04em] text-(--text) md:mt-10"
-                style={{ fontSize: "26.5vw" }}
-            >
-                Syntinuum
-            </p>
+            <PointerSpotlight className="mt-6 [container-type:inline-size] md:mt-10">
+                <p
+                    aria-hidden
+                    className="curtain-mark select-none overflow-hidden bg-clip-text px-[1vw] pb-[0.1em] text-center font-display leading-[0.85] tracking-[-0.04em] whitespace-nowrap uppercase text-transparent [background-image:radial-gradient(28vw_circle_at_var(--mx,50%)_var(--my,40%),var(--color-syn-green),var(--color-syn-blue)_45%,transparent_72%),linear-gradient(var(--color-ink),var(--color-ink))]"
+                    style={{ fontSize: "9.3cqi" }}
+                >
+                    Syntinuum
+                </p>
+            </PointerSpotlight>
 
             <div className="page-container px-6 sm:px-10">
-                <div className="flex flex-col gap-1 border-t border-(--hairline) py-6 font-mono text-xs text-(--text-muted) sm:flex-row sm:justify-between">
+                <div className="telemetry flex flex-col gap-1 border-t border-(--hairline) py-6 text-xs text-(--text-muted) sm:flex-row sm:justify-between">
                     <span>&copy; <FooterYear fallback={year} /> Syntinuum</span>
                     <span>Hosted by Haresh Murugesan</span>
                 </div>

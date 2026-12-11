@@ -6,9 +6,9 @@ import { gsap, MOTION_OK, useGSAP } from "@/components/scroll/gsap";
 /** Two columns only exist from md up; below that the act stacks and stays still. */
 const PARALLAX_QUERY = `${MOTION_OK} and (min-width: 768px)`;
 
-/** The portrait drifts at 0.85x scroll speed and the text column at 1.15x. */
-const SPEED_IMG = 0.85;
-const SPEED_TEXT = 1.15;
+/** The portrait drifts at 0.88x scroll speed and the text column at 1.10x. */
+const SPEED_IMG = 0.88;
+const SPEED_TEXT = 1.1;
 /** Cap on the drift in px, so a tall viewport never pushes a column into the neighbouring act (section padding is 160px). */
 const MAX_OFFSET = 120;
 
