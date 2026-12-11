@@ -124,7 +124,11 @@ export default function DiscographyIndex({ domains, items, total, slotClass, chi
     }
 
     return (
-        <div ref={root} onPointerMove={onMove} onPointerLeave={() => setCover(null)}>
+        <div ref={root} onPointerMove={onMove} onPointerLeave={() => {
+                setCover(null);
+                placed.current = false;
+                cancelAnimationFrame(raf.current);
+            }}>
             <div className={slotClass}>
                 {mounted && (
                     <>
