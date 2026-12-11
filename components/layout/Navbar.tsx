@@ -13,7 +13,7 @@ const navItems = [
     { name: 'History', path: '#act-eras', icon: History },
     { name: 'Achievements', path: '#act-credibility', icon: Trophy },
     { name: 'Seasons', path: '#act-spotlight', icon: Disc },
-    { name: 'Subscribe', path: '#subscribe', icon: Mail },
+    { name: 'Listen', path: '#site-footer', icon: Mail },
 ];
 
 export default function Navbar() {
@@ -32,7 +32,7 @@ export default function Navbar() {
         });
 
         navItems.forEach(item => {
-            if (item.path !== '/') {
+            if (item.path !== '/' && item.path !== '#site-footer') {
                 const el = document.querySelector(item.path);
                 if (el) observer.observe(el);
             }

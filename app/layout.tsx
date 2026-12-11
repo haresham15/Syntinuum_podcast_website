@@ -6,6 +6,7 @@ import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
+import Act7Curtain from "@/components/acts/Act7Curtain";
 import Providers from "@/components/providers/Providers";
 
 const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
@@ -137,7 +138,11 @@ export default function RootLayout({
                 )}
             >
                 <Navbar />
-                <Providers>{children}</Providers>
+                <Providers>
+                    {/* Opaque and above the footer: the page lifts away to reveal the curtain footer. */}
+                    <div className="relative z-10 bg-(--surface)">{children}<div aria-hidden data-curtain-sentinel /></div>
+                    <Act7Curtain />
+                </Providers>
                 {process.env.VERCEL && <Analytics />}
                 {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
             </body>

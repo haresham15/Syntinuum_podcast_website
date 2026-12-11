@@ -270,9 +270,7 @@ body {
 }
 
 /* Player deck */
-body {
-  padding-bottom: var(--deck-h, 0px);
-}
+/* The curtain footer (Act7Curtain) carries the deck clearance itself. */
 
 .deck-spin {
   animation: deck-spin 18s linear infinite;
@@ -361,4 +359,13 @@ html {
 [data-offscreen] .band-track { animation-play-state: paused; will-change: auto; }
 @media (prefers-reduced-motion: reduce) {
   .band-track, .band-track[data-dir="right"] { animation: none; will-change: auto; }
+}
+
+/* Act 7 curtain footer: wordmark stays out of LCP until the page end is near (FooterReveal) */
+.curtain-mark {
+  visibility: hidden;
+}
+
+[data-revealed] .curtain-mark {
+  visibility: visible;
 }

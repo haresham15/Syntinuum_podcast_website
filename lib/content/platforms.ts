@@ -14,3 +14,9 @@ export function youtubeUrlFor(youtubeId?: string): string {
 
 export const INSTAGRAM_URL = "https://www.instagram.com/syntinuum_podcast/";
 export const INSTAGRAM_HANDLE = "@syntinuum_podcast";
+
+export const X_URL = "https://x.com/AdaptPodcastCo";
+export const X_HANDLE = "@AdaptPodcastCo";
+
+/** Public RSS feed (Spotify for Creators / Anchor). */
+export const RSS_URL = "https://anchor.fm/s/e7741084/podcast/rss";
