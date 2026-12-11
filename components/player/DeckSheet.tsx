@@ -124,9 +124,9 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
                 className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-(--surface-raised) px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-(--text) ring-1 ring-ink/15"
             >
                 <div className="flex items-start gap-4">
-                    <Image src={episode.coverImage} alt="" width={160} height={160} className="size-20 shrink-0 rounded-lg object-cover ring-1 ring-ink/20" />
+                    <Image src={episode.coverImage} alt="" width={160} height={160} className="size-20 shrink-0 rounded-[2px] object-cover ring-1 ring-(--hairline)" />
                     <div className="min-w-0 flex-1 pt-1">
-                        <p className="font-display text-2xl leading-tight text-balance">{episode.title}</p>
+                        <p className="font-sans text-2xl leading-tight font-semibold text-balance">{episode.title}</p>
                         {(failed || episode.guestNames) && <p className="mt-1 font-mono text-xs text-(--text-muted)">{failed ? "Can't play this episode here" : episode.guestNames}</p>}
                     </div>
                     <button ref={closeRef} type="button" onClick={() => onClose("dismiss")} aria-label="Close player" className={`grid size-11 shrink-0 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-ink/10 hover:text-(--text) ${ring}`}>

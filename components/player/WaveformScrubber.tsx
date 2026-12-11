@@ -162,12 +162,12 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onPointerLeave={() => setHover(null)}
-            className={`relative min-w-0 flex-1 cursor-pointer touch-none rounded-md outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${variant === "lg" ? "h-24 sm:h-28" : "h-9"}`}
+            className={`relative min-w-0 flex-1 cursor-pointer touch-none rounded-[2px] outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${variant === "lg" ? "h-24 sm:h-28" : "h-9"}`}
         >
             <canvas ref={canvasRef} className="block h-full w-full" style={{ width: "100%", height: "100%" }} aria-hidden />
             {hover !== null && (
                 <span
-                    className="pointer-events-none absolute -top-8 -translate-x-1/2 rounded-md bg-(--surface-raised) px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-(--text) shadow-lg"
+                    className="pointer-events-none absolute -top-8 -translate-x-1/2 rounded-[2px] bg-(--surface-raised) px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-(--text) shadow-lg"
                     style={{ left: hover }}
                 >
                     {formatTime(hoverTime)}

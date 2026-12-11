@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import { getEpisodeById, getAllEpisodes, getRelatedEpisodes, toPlayerEpisode, toCard } from "@/lib/episodes";
+import { getEpisodeById, getAllEpisodes, getRelatedEpisodes, toPlayerEpisode } from "@/lib/episodes";
 import { youtubeUrlFor } from "@/lib/content/platforms";
-import { formatMinutes, formatReleaseDate, indexLabel, showNotesParagraphs } from "@/lib/episode-format";
+import { episodeCode, formatReleaseDate, showNotesParagraphs, timecode } from "@/lib/episode-format";
+import KineticCarousel from "@/components/v5/KineticCarousel";
 import EpisodeJsonLd from "@/components/seo/EpisodeJsonLd";
 import PlayEpisodeButton from "@/components/player/PlayEpisodeButton";
 import CoverTilt from "@/components/episode/CoverTilt";
@@ -61,7 +62,7 @@ export default async function EpisodePage({ params }: Params) {
     const episode = await getEpisodeById(slug);
     if (!episode) notFound();
 
-    const related = (await getRelatedEpisodes(slug, 3)).map((ep) => ({ ...toCard(ep), index: indexLabel(ep.season, ep.episodeNumber) }));
+    const related = await getRelatedEpisodes(slug, 6);
     const player = toPlayerEpisode(episode);
     const paragraphs = showNotesParagraphs(episode.showNotes, episode.chapters);
     const clips = episode.media.shortClips ?? [];
@@ -77,27 +78,30 @@ export default async function EpisodePage({ params }: Params) {
         <main className="bg-(--surface) text-(--text)">
             <EpisodeJsonLd episode={episode} />
 
-            {/* Cinema header */}
-            <header className="relative isolate overflow-hidden bg-(--surface) px-4 pb-16 pt-28 text-(--text) sm:px-8" style={{ "--accent": episode.media.accentHex } as React.CSSProperties}>
-                <Image src={episode.media.coverImage} alt="" fill priority sizes="100vw" quality={40} aria-hidden className="-z-20 scale-125 object-cover opacity-30 blur-3xl" />
-                <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(70% 80% at 25% 35%, color-mix(in oklab, var(--accent) 75%, var(--color-vermilion) 25%) 0%, transparent 70%), linear-gradient(to bottom, transparent 55%, var(--color-abyss))", opacity: 0.34 }} />
-                {/* Scrim: keeps text over the glow and blurred cover at AA contrast */}
-                <div aria-hidden className="absolute inset-0 -z-10 bg-abyss/55" />
+            {/* Broadcast studio header: cover in a chassis viewfinder, protocol telemetry, title, actions. */}
+            <header className="relative isolate overflow-hidden px-6 pt-28 pb-16 sm:px-10">
+                <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_20%_30%,color-mix(in_oklch,var(--color-syn-blue)_26%,transparent),transparent_70%),radial-gradient(40%_50%_at_85%_20%,color-mix(in_oklch,var(--color-syn-green)_10%,transparent),transparent_70%)]" />
 
                 <div className="page-container">
-                    <Link href="/episodes" className="inline-flex min-h-11 items-center gap-2 font-mono text-sm text-ink/80 transition-colors hover:text-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+                    <Link href="/episodes" className="telemetry inline-flex min-h-11 items-center gap-2 text-caption text-(--text-muted) transition-colors hover:text-(--life) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus-ring)">
                         <ArrowLeft size={16} aria-hidden />
-                        All episodes
+                        ALL EPISODES
                     </Link>
 
-                    <div className="mt-10 grid items-center gap-10 md:grid-cols-[minmax(0,460px)_1fr] md:gap-14">
-                        <CoverTilt className="mx-auto w-full max-w-[460px] md:mx-0">
-                            <Image src={episode.media.coverImage} alt={`Cover art for ${episode.title}`} width={1280} height={720} priority sizes="(min-width: 768px) 460px, 90vw" className="aspect-video w-full rounded-lg object-cover shadow-2xl shadow-abyss/60 ring-1 ring-ink/10" />
+                    <div className="mt-10 grid items-center gap-10 md:grid-cols-12 md:gap-12">
+                        <CoverTilt className="mx-auto w-full max-w-[520px] md:col-span-5 md:mx-0">
+                            <div className="surface-chassis p-2.5">
+                                <Image src={episode.media.coverImage} alt={`Cover art for ${episode.title}`} width={1280} height={720} priority sizes="(min-width: 768px) 40vw, 90vw" className="aspect-video w-full object-cover" />
+                            </div>
                         </CoverTilt>
 
-                        <div>
-                            <p className="font-mono text-sm uppercase tracking-widest text-[color-mix(in_oklab,var(--color-vermilion)_75%,var(--color-ink))]">{indexLabel(episode.season, episode.episodeNumber)}</p>
-                            <h1 className="mt-3 font-display text-display-1 text-balance">{episode.title}</h1>
+                        <div className="md:col-span-7">
+                            <p className="telemetry flex flex-wrap items-baseline gap-x-3 text-caption text-(--text-muted)">
+                                <span className="text-(--catalyst)">{episodeCode(episode.season, episode.episodeNumber).replace(" · ", " // ")}</span>
+                                <span>{timecode(episode.durationSeconds)}</span>
+                                <span>{formatReleaseDate(episode.releaseDate).toUpperCase()}</span>
+                            </p>
+                            <h1 className="mt-4 font-sans text-[clamp(2.25rem,1.4rem+3.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">{episode.title}</h1>
 
                             {episode.guests.length > 0 && (
                                 <div className="mt-6 space-y-1">
@@ -110,12 +114,16 @@ export default async function EpisodePage({ params }: Params) {
                                 </div>
                             )}
 
-                            <p className="mt-6 font-mono text-sm text-(--text-muted)">
-                                {[formatReleaseDate(episode.releaseDate), formatMinutes(episode.durationSeconds), ...episode.domains].join(" · ")}
-                            </p>
+                            {episode.domains[0] && (
+                                <p className="chamfer telemetry mt-6 inline-block bg-(--surface-raised) px-2 py-1 text-caption uppercase text-(--life)">{episode.domains.join(" · ")}</p>
+                            )}
 
                             <div className="mt-8 flex flex-wrap items-center gap-4">
-                                <PlayEpisodeButton episode={player} />
+                                <PlayEpisodeButton
+                                    episode={player}
+                                    label="PLAY EPISODE"
+                                    className="inline-flex min-h-12 items-center gap-2 rounded-[2px] bg-(--cta-bg) px-6 font-semibold tracking-wide text-(--cta-ink) transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+                                />
                                 {episode.media.youtubeId && <WatchButton />}
                                 <DeepLink episode={player} />
                             </div>
@@ -125,21 +133,21 @@ export default async function EpisodePage({ params }: Params) {
             </header>
 
             {/* Media */}
-            <section className="bg-(--surface) px-4 pb-20 text-(--text) sm:px-8">
+            <section className="px-6 pb-20 sm:px-10">
                 <div className="page-container">
                     <MediaTabs episode={player} links={links} />
                 </div>
             </section>
 
             {/* Innovation dossier */}
-            <section className="bg-(--surface) px-4 py-20 text-(--text) sm:px-8">
+            <section className="px-6 py-20 sm:px-10">
                 <div className="page-container space-y-20">
                     <div>
-                        <h2 className="mb-10 font-display text-display-2">Key takeaways</h2>
+                        <h2 className="mb-10 border-b border-(--hairline) pb-4 font-display text-display-2 uppercase">Key takeaways</h2>
                         <ol className="grid gap-x-12 gap-y-8 md:grid-cols-2">
                             {episode.takeaways.map((t, i) => (
                                 <li key={i} className="flex gap-5">
-                                    <span aria-hidden className="w-10 shrink-0 font-display text-5xl leading-none text-vermilion">{i + 1}</span>
+                                    <span aria-hidden className="telemetry w-10 shrink-0 pt-1.5 text-caption text-(--catalyst)">{String(i + 1).padStart(2, "0")}</span>
                                     <p className="pt-1 text-body-lg">{t}</p>
                                 </li>
                             ))}
@@ -148,42 +156,53 @@ export default async function EpisodePage({ params }: Params) {
 
                     {episode.chapters.length > 0 && (
                         <div>
-                            <h2 className="mb-8 font-display text-display-2">Chapters</h2>
+                            <h2 className="mb-8 border-b border-(--hairline) pb-4 font-display text-display-2 uppercase">Chapters</h2>
                             <ChapterList episode={player} chapters={episode.chapters} />
                         </div>
                     )}
 
                     {paragraphs.length > 0 && (
                         <div className="max-w-3xl">
-                            <h2 className="mb-8 font-display text-display-2">Show notes</h2>
+                            <h2 className="mb-8 border-b border-(--hairline) pb-4 font-display text-display-2 uppercase">Show notes</h2>
                             <ShowNotes paragraphs={paragraphs} />
                         </div>
                     )}
 
-                    {clips.length > 0 && (
-                        <div>
-                            <h2 className="mb-8 font-display text-display-2">Clips</h2>
-                            <ul className="hide-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-                                {clips.map((c) => (
-                                    <li key={c.videoUrl} className="shrink-0">
-                                        <a href={c.videoUrl} target="_blank" rel="noopener noreferrer" className="flex aspect-[9/16] w-40 flex-col justify-end rounded-lg bg-abyss p-3 text-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion sm:w-48">
-                                            <span className="font-display text-xl leading-tight">{c.title}</span>
-                                            <span className="mt-2 font-mono text-xs text-steel">Watch clip</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-
                     <div>
-                        <h2 className="mb-6 font-display text-display-2">Share</h2>
+                        <h2 className="mb-6 border-b border-(--hairline) pb-4 font-display text-display-2 uppercase">Share</h2>
                         <ShareBar slug={episode.slug} title={episode.title} />
                     </div>
                 </div>
             </section>
 
-            <RelatedTransmissions items={related} />
+            {clips.length > 0 && (
+                <section aria-labelledby="clips-title" className="pb-20">
+                    <KineticCarousel
+                        label="Short-form clips"
+                        variant="clip"
+                        heading={
+                            <h2 id="clips-title" className="font-display text-display-2 uppercase">
+                                Clips
+                            </h2>
+                        }
+                    >
+                        {clips.map((c) => (
+                            <a
+                                key={c.videoUrl}
+                                href={c.videoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="surface-chassis flex aspect-[9/16] w-full flex-col justify-end p-4 text-(--text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+                            >
+                                <span className="font-sans text-xl leading-tight font-semibold">{c.title}</span>
+                                <span className="telemetry mt-2 text-xs text-(--life)">WATCH CLIP ↗</span>
+                            </a>
+                        ))}
+                    </KineticCarousel>
+                </section>
+            )}
+
+            <RelatedTransmissions episodes={related} />
         </main>
     );
 }

@@ -1,30 +1,24 @@
-import Image from "next/image";
-import Link from "next/link";
-import type { EpisodeCard } from "@/lib/content/types";
+import KineticCarousel from "@/components/v5/KineticCarousel";
+import EpisodeCard from "@/components/v5/EpisodeCard";
+import type { Episode } from "@/lib/episodes";
 
-export type RelatedCard = EpisodeCard & { index: string };
-
-export default function RelatedTransmissions({ items }: { items: RelatedCard[] }) {
-    if (!items.length) return null;
+/** Tag-matched related episodes as a deck carousel (scores from lib/related.ts via getRelatedEpisodes). */
+export default function RelatedTransmissions({ episodes }: { episodes: Episode[] }) {
+    if (!episodes.length) return null;
     return (
-        <section className="bg-(--surface) px-4 py-20 text-(--text) sm:px-8">
-            <div className="page-container">
-                <h2 className="mb-10 font-display text-display-2">Related transmissions</h2>
-                <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {items.map((ep) => (
-                        <li key={ep.slug}>
-                            <Link href={`/episodes/${ep.slug}`} className="group block outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion">
-                                <div className="relative aspect-video overflow-hidden rounded-lg bg-carbon">
-                                    <Image src={ep.coverImage} alt={`Cover art for ${ep.title}`} fill sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw" className="object-cover opacity-90 transition-opacity group-hover:opacity-100" />
-                                </div>
-                                <p className="mt-4 font-mono text-xs uppercase tracking-widest text-(--text-muted)">{ep.index}</p>
-                                <h3 className="mt-1 font-display text-3xl leading-tight group-hover:underline group-hover:decoration-vermilion group-hover:underline-offset-4">{ep.title}</h3>
-                                <p className="mt-1 text-sm text-(--text-muted)">{ep.guestNames}</p>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+        <section aria-labelledby="related-title" className="py-20">
+            <KineticCarousel
+                label="Related transmissions"
+                heading={
+                    <h2 id="related-title" className="font-display text-display-2 uppercase text-(--text)">
+                        Related transmissions
+                    </h2>
+                }
+            >
+                {episodes.map((ep) => (
+                    <EpisodeCard key={ep.slug} episode={ep} sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 64vw" />
+                ))}
+            </KineticCarousel>
         </section>
     );
 }

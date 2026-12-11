@@ -69,7 +69,7 @@ function StaticPeaks({ slug, duration }: { slug: string; duration: number }) {
 function YouTubeFacade({ id, title }: { id: string; title: string }) {
     const [active, setActive] = useState(false);
     return (
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-abyss">
+        <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-abyss">
             {active ? (
                 <iframe
                     src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
@@ -185,7 +185,7 @@ export default function MediaTabs({ episode, links }: Props) {
                         title="Syntinuum on Spotify"
                         loading="lazy"
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                        className="h-[232px] w-full rounded-xl border-0"
+                        className="h-[232px] w-full rounded-[2px] border-0"
                     />
                 )}
             </div>

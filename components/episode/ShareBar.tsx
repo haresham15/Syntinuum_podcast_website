@@ -50,7 +50,7 @@ export default function ShareBar({ slug, title }: { slug: string; title: string 
             )}
             <span role="status" aria-live="polite" className="sr-only">{message}</span>
             <div className="pointer-events-none fixed left-1/2 z-50 -translate-x-1/2" style={{ bottom: "calc(var(--deck-h, 0px) + 1rem)" }} aria-hidden>
-                {notice && <span className="rounded-[2px] bg-abyss px-4 py-2 font-mono text-sm text-ink shadow-lg">{message}</span>}
+                {notice && <span className="rounded-[2px] border border-(--hairline) bg-abyss px-4 py-2 font-mono text-sm text-ink">{message}</span>}
             </div>
         </div>
     );
