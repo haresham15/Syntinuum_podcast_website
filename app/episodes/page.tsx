@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/lib/content/platforms";
 import { getAllEpisodes, toCard } from "@/lib/episodes";
-import Link from "next/link";
 import { Metadata } from "next";
 import EpisodeSearch from "@/components/features/EpisodeSearch";
+import DiscographyList from "@/components/acts/DiscographyList";
 
 export const metadata: Metadata = {
     title: "All Episodes",
@@ -25,26 +25,24 @@ export const metadata: Metadata = {
 };
 
 export default async function EpisodesIndexPage() {
-    const episodes = (await getAllEpisodes()).map(toCard);
+    const episodes = [...(await getAllEpisodes())].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
+    const items = episodes.map((ep) => {
+        const c = toCard(ep);
+        return { slug: ep.slug, text: `${c.title} ${c.guestNames} ${c.product || ""} ${c.summary || ""}`.toLowerCase() };
+    });
 
     return (
-        <main className="min-h-screen bg-black pt-24 pb-20 relative">
-            <div className="absolute top-0 inset-x-0 h-[400px] bg-gradient-to-b from-neon-purple/10 to-transparent pointer-events-none" />
-
-            <div className="max-w-5xl mx-auto px-4 relative z-10">
-                <header className="mb-16">
-                    <Link href="/" className="text-zinc-500 hover:text-white text-sm font-mono transition-colors mb-6 inline-block">
-                        ← Back to Home
-                    </Link>
-                    <h1 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400 mb-4">
-                        All Episodes
-                    </h1>
-                    <p className="text-zinc-400 text-lg max-w-2xl">
-                        Explore every Syntinuum episode. Deep dives into emerging technology, AI, wearable tech, sustainable innovation, and the visionary founders building the future.
+        <main className="min-h-screen bg-(--surface) px-6 pt-28 pb-24 text-(--text) sm:px-10">
+            <div className="page-container">
+                <header className="mb-14">
+                    <h1 className="font-display text-display-1">All episodes</h1>
+                    <p className="mt-4 max-w-[48ch] text-body-lg text-(--text-muted)">
+                        Every Syntinuum conversation, newest first, grouped by season.
                     </p>
                 </header>
-
-                <EpisodeSearch episodes={episodes} />
+                <EpisodeSearch items={items}>
+                    <DiscographyList episodes={episodes} />
+                </EpisodeSearch>
             </div>
         </main>
     );

@@ -25,13 +25,6 @@
   --color-amber-ink: #b8431a;
   --color-cyan-ink: #0369a1;
 
-  /* legacy: remove in Sprint 3 */
-  --color-neon-primary: var(--color-cyan);
-  --color-neon-purple: var(--color-amber);
-  --color-neon-blue: var(--color-cyan);
-  --color-background: var(--color-obsidian);
-  --color-foreground: var(--color-alabaster);
-
   /* Type scale: display (serif), then body (sans) */
   --text-hero: clamp(3.5rem, 2rem + 7.5vw, 9rem);
   --text-hero--line-height: 0.92;
@@ -193,17 +186,6 @@ body {
   opacity: 0.5;
 }
 
-/* Fallback utilities for cross-browser support */
-.backdrop-blur-md {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-.bg-clip-text {
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
 /* Scrollbar utilities */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
@@ -234,39 +216,6 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-mist);
-}
-
-/* Glitch Animation Keyframes */
-@keyframes glitch {
-  0% {
-    transform: translate(0);
-  }
-
-  20% {
-    transform: translate(-2px, 2px);
-  }
-
-  40% {
-    transform: translate(-2px, -2px);
-  }
-
-  60% {
-    transform: translate(2px, 2px);
-  }
-
-  80% {
-    transform: translate(2px, -2px);
-  }
-
-  100% {
-    transform: translate(0);
-  }
-}
-
-.animate-glitch:hover {
-  animation: glitch 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
-  color: var(--color-cyan);
-  text-shadow: 2px 2px var(--color-amber);
 }
 
 /* Player deck */
