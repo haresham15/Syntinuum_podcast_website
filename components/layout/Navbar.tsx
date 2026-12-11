@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { scrollStore, useScroll } from '@/lib/scroll/store';
+import { audioStore, useAudio } from '@/lib/audio/store';
+import type { PlayerEpisode } from '@/lib/content/types';
 
 interface Item {
     name: string;
@@ -13,35 +15,49 @@ interface Item {
     /** Act that marks this link active on the home page. */
     act?: string;
     accent?: boolean;
-    footer?: boolean;
 }
 
 const ITEMS: Item[] = [
-    { name: 'Season 3', anchor: 'act-spotlight', act: 'act-spotlight' },
-    { name: 'Episodes', anchor: 'act-discography', path: '/episodes', act: 'act-discography' },
-    { name: 'Impact', path: '/metrics' },
+    { name: 'Episodes', anchor: 'act-season-3', path: '/episodes', act: 'act-season-3' },
+    { name: 'Origin', anchor: 'act-origin', act: 'act-origin' },
     { name: 'Host', anchor: 'act-host', act: 'act-host' },
-    { name: 'Listen', anchor: 'site-footer', footer: true },
-    { name: 'Nominate', path: '/pitch', accent: true },
+    { name: 'Metrics', path: '/metrics' },
+    { name: 'Pitch', path: '/pitch' },
 ];
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text)';
-const HIDE_AFTER = 120;
+const COMPACT_AFTER = 120;
 
-/** The footer is stuck to the viewport bottom, so a hash jump would fall short: go to the page end. */
-function jumpToEnd() {
-    const lenis = scrollStore.getState().lenis;
-    const end = document.documentElement.scrollHeight;
-    if (lenis) lenis.scrollTo(end);
-    else window.scrollTo({ top: end });
+/** Four equalizer bars; they move only while something is playing (and never under reduced motion). */
+function Equalizer({ playing }: { playing: boolean }) {
+    return (
+        <span aria-hidden data-playing={playing || undefined} className="eq flex h-3.5 items-end gap-[2px]">
+            {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="eq-bar w-[3px] bg-current" style={{ animationDelay: `${i * -0.23}s` }} />
+            ))}
+        </span>
+    );
 }
 
-export default function Navbar() {
+/** Small bulb-and-helix mark for the island. */
+function Mark() {
+    return (
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0">
+            <path d="M12 2.5a7 7 0 0 0-4.2 12.6c.7.5 1.2 1.3 1.2 2.2V19h6v-1.7c0-.9.5-1.7 1.2-2.2A7 7 0 0 0 12 2.5Z" fill="none" stroke="var(--structure)" strokeWidth="1.3" />
+            <path d="M10 6.5c2.5 1.5 2.5 3.5 0 5s-2.5 3.5 0 5M14 6.5c-2.5 1.5-2.5 3.5 0 5s2.5 3.5 0 5" fill="none" stroke="var(--life)" strokeWidth="1.2" />
+            <path d="M9 21h6" stroke="var(--catalyst)" strokeWidth="1.6" />
+        </svg>
+    );
+}
+
+export default function Navbar({ latest }: { latest: PlayerEpisode }) {
     const pathname = usePathname();
     const home = pathname === '/';
     const activeAct = useScroll((s) => s.activeAct);
+    const playing = useAudio((s) => s.status === 'playing');
     const [open, setOpen] = useState(false);
+    const progressRef = useRef<HTMLSpanElement>(null);
 
     const islandRef = useRef<HTMLDivElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
@@ -61,22 +77,23 @@ export default function Navbar() {
         setOpen(false);
     }
 
-    // Hide on scroll down, show on scroll up. Transform only; the store is read outside React, so no renders.
+    // Compact on scroll down, expand on scroll up; the progress hairline tracks page progress.
+    // The store is read outside React, so scrolling never re-renders the nav.
     useEffect(() => {
         const island = islandRef.current;
         if (!island) return;
-        let hidden = false;
+        let compact = false;
         const apply = () => {
             const s = scrollStore.getState();
+            if (progressRef.current) progressRef.current.style.transform = `scaleX(${s.progress})`;
             const y = window.scrollY;
-            const forceShow = s.reduced || kbFocus.current || openRef.current || y <= HIDE_AFTER;
-            let next = hidden;
-            if (forceShow || s.direction === -1) next = false;
+            const forceFull = kbFocus.current || openRef.current || y <= COMPACT_AFTER;
+            let next = compact;
+            if (forceFull || s.direction === -1) next = false;
             else if (s.direction === 1) next = true;
-            if (next === hidden) return;
-            hidden = next;
-            island.style.transform = hidden ? 'translate3d(0,-160%,0)' : '';
-            island.dataset.hidden = hidden ? 'true' : 'false';
+            if (next === compact) return;
+            compact = next;
+            island.dataset.compact = compact ? 'true' : 'false';
         };
         applyRef.current = apply;
         const unsub = scrollStore.subscribe(apply);
@@ -164,8 +181,7 @@ export default function Navbar() {
             releaseScroll();
             const jump = pendingJump.current;
             pendingJump.current = null;
-            if (jump === 'end') jumpToEnd();
-            else if (jump) {
+            if (jump) {
                 const el = document.getElementById(jump);
                 const lenis = scrollStore.getState().lenis;
                 if (el && lenis) lenis.scrollTo(el);
@@ -177,22 +193,18 @@ export default function Navbar() {
     }, [open]);
 
     const hrefFor = (item: Item) => {
-        if (item.anchor && (home || item.footer)) return `#${item.anchor}`;
+        if (item.anchor && home) return `#${item.anchor}`;
         if (item.path) return item.path;
         return `/#${item.anchor}`;
     };
     const currentFor = (item: Item): 'page' | 'location' | undefined => {
-        if (item.path && !item.footer && (pathname === item.path || pathname.startsWith(`${item.path}/`))) return 'page';
+        if (item.path && (pathname === item.path || pathname.startsWith(`${item.path}/`))) return 'page';
         if (home && item.act && item.act === activeAct) return 'location';
         return undefined;
     };
 
     const onItemClick = useCallback((item: Item, e: MouseEvent<HTMLAnchorElement>) => {
-        if (item.footer) {
-            e.preventDefault();
-            if (openRef.current) pendingJump.current = 'end';
-            else jumpToEnd();
-        } else if (openRef.current && item.anchor && e.currentTarget.getAttribute('href')?.startsWith('#')) {
+        if (openRef.current && item.anchor && e.currentTarget.getAttribute('href')?.startsWith('#')) {
             pendingJump.current = item.anchor;
         }
         else if (openRef.current && !e.currentTarget.getAttribute('href')?.startsWith('#')) skipRestore.current = true;
@@ -209,8 +221,8 @@ export default function Navbar() {
                 aria-current={current}
                 className={
                     sheet
-                        ? `block py-3 font-display text-5xl leading-none tracking-[-0.02em] ${color} ${current ? 'underline decoration-1 underline-offset-8' : ''} ${ring}`
-                        : `relative inline-flex min-h-9 items-center rounded-full px-3 text-sm font-medium transition-colors hover:bg-(--hairline) ${color} ${current ? 'after:absolute after:inset-x-3 after:bottom-1 after:h-px after:bg-current' : ''} ${ring}`
+                        ? `block py-3 font-display text-5xl uppercase leading-none tracking-[-0.04em] ${color} ${current ? 'underline decoration-(--life) decoration-1 underline-offset-8' : ''} ${ring}`
+                        : `relative inline-flex min-h-9 items-center rounded-[2px] px-3 text-sm font-medium transition-colors hover:text-(--life) ${color} ${current ? 'after:absolute after:inset-x-3 after:bottom-1 after:h-px after:bg-(--life)' : ''} ${ring}`
                 }
             >
                 {item.name}
@@ -220,26 +232,40 @@ export default function Navbar() {
 
     return (
         <>
-            <div ref={islandRef} className="fixed inset-x-0 top-3 z-40 flex justify-center px-3 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out pointer-events-none">
-                <nav aria-label="Primary" className="surface-glass-hud pointer-events-auto flex max-w-full items-center gap-1 rounded-[2px] py-1 pr-1.5 pl-4 text-(--text) md:pr-2 [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:rounded-2xl">
-                    <Link href="/" aria-label="Syntinuum, home" className={`mr-1 rounded-full py-1.5 font-display text-xl leading-none tracking-[-0.01em] md:mr-3 ${ring}`}>
-                        Syntinuum
+            <div ref={islandRef} data-compact="false" className="group/island pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3">
+                <nav aria-label="Primary" className="surface-glass-hud pointer-events-auto relative flex max-w-full items-center gap-1 rounded-[2px] py-1 pr-1 pl-3 text-(--text) motion-safe:transition-[padding] motion-safe:duration-300 group-data-[compact=true]/island:py-0.5 [@media(scripting:none)]:flex-wrap">
+                    <Link href="/" aria-label="Syntinuum, home" className={`mr-1 flex items-center gap-2 rounded-[2px] py-1.5 md:mr-3 ${ring}`}>
+                        <Mark />
+                        <span className="font-display text-lg uppercase leading-none tracking-[-0.04em] max-sm:hidden">Syntinuum</span>
                     </Link>
-                    <ul className="hidden items-center gap-0.5 md:flex [@media(scripting:none)]:flex [@media(scripting:none)]:flex-wrap">
+                    <ul className="hidden items-center gap-0.5 md:flex md:group-data-[compact=true]/island:hidden [@media(scripting:none)]:flex [@media(scripting:none)]:flex-wrap">
                         {ITEMS.map((item) => (
                             <li key={item.name}>{link(item, false)}</li>
                         ))}
                     </ul>
+                    <button
+                        type="button"
+                        onClick={() => audioStore.getState().load(latest, { autoplay: true })}
+                        aria-label={`Listen now: ${latest.title}`}
+                        className={`ml-1 inline-flex min-h-11 items-center gap-2.5 rounded-[2px] bg-(--cta-bg) px-4 text-sm font-semibold tracking-wide text-(--cta-ink) transition-[filter] hover:brightness-110 md:ml-2 [@media(scripting:none)]:hidden ${ring}`}
+                    >
+                        <Equalizer playing={playing} />
+                        LISTEN NOW
+                    </button>
                     <button
                         ref={buttonRef}
                         type="button"
                         aria-expanded={open}
                         aria-controls={open ? 'nav-sheet' : undefined}
                         onClick={() => setOpen((o) => !o)}
-                        className={`ml-2 inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm font-medium hover:bg-(--hairline) md:hidden [@media(scripting:none)]:hidden ${ring}`}
+                        className={`ml-1 inline-flex min-h-11 items-center rounded-[2px] px-3 text-sm font-medium hover:text-(--life) md:hidden [@media(scripting:none)]:hidden ${ring}`}
                     >
                         Menu
                     </button>
+                    {/* Page progress: green into blue along the bottom edge. */}
+                    <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-px overflow-hidden">
+                        <span ref={progressRef} className="block h-full origin-left bg-linear-to-r from-syn-green to-syn-blue" style={{ transform: 'scaleX(0)' }} />
+                    </span>
                 </nav>
             </div>
             {open && (
@@ -252,11 +278,12 @@ export default function Navbar() {
                                 onClick={() => {
                                     if (!home) skipRestore.current = true;
                                     setOpen(false);
-                                }} className={`rounded-full py-1.5 font-display text-xl leading-none ${ring}`}
+                                }} className={`flex items-center gap-2 rounded-[2px] py-1.5 font-display text-xl uppercase leading-none tracking-[-0.04em] ${ring}`}
                             >
+                                <Mark />
                                 Syntinuum
                             </Link>
-                            <button type="button" onClick={() => setOpen(false)} className={`inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm font-medium hover:bg-(--hairline) ${ring}`}>
+                            <button type="button" onClick={() => setOpen(false)} className={`inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm font-medium hover:text-(--life) ${ring}`}>
                                 Close
                             </button>
                         </div>

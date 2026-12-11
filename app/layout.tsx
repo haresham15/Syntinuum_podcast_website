@@ -8,6 +8,7 @@ import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
 import Act7Curtain from "@/components/acts/Act7Curtain";
 import Providers from "@/components/providers/Providers";
+import { getLatestEpisode, toPlayerEpisode } from "@/lib/episodes";
 
 // v5 type system: Syne 800 display, Space Grotesk structure and body, Instrument Serif italic accent, JetBrains Mono telemetry.
 const syne = Syne({ subsets: ["latin"], weight: "800", variable: "--font-syne", display: "swap" });
@@ -139,7 +140,7 @@ export default function RootLayout({
                     "antialiased bg-(--surface) text-(--text) grain min-h-screen"
                 )}
             >
-                <Navbar />
+                <Navbar latest={toPlayerEpisode(getLatestEpisode())} />
                 <Providers>
                     {/* Opaque and above the footer: the page lifts away to reveal the curtain footer. */}
                     <div className="relative z-10 bg-(--surface)">{children}<div aria-hidden data-curtain-sentinel /></div>
