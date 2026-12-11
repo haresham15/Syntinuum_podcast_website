@@ -3,6 +3,7 @@ import Link from "next/link";
 import PlayEpisodeButton from "@/components/player/PlayEpisodeButton";
 import HearPreviewButton from "@/components/acts/HearPreviewButton";
 import { toPlayerEpisode, type Episode } from "@/lib/episodes";
+import { domainTone } from "@/lib/episode-format";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
@@ -32,7 +33,7 @@ export default function EpisodeCard({
     const player = toPlayerEpisode(ep);
 
     return (
-        <article aria-labelledby={titleId} className="group surface-poster cover-duotone aspect-[4/5] w-full select-none">
+        <article aria-labelledby={titleId} data-tone={domainTone(ep.domains)} className="group surface-poster cover-duotone aspect-[4/5] w-full select-none">
             <Image src={ep.media.coverImage} alt="" fill sizes={sizes} priority={priority} draggable={false} className="object-cover" />
 
             <span

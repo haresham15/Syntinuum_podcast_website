@@ -71,3 +71,16 @@ export function stripHonorifics(text: string): string {
 export function episodeCode(season: number, episode: number): string {
     return `S${String(season).padStart(2, "0")} · EP_${String(episode).padStart(2, "0")}`;
 }
+
+const LIFE_DOMAINS = new Set(["Bio & FoodTech", "MedTech & Neuro", "CleanTech"]);
+
+/** Ambient tone for a card: green for the living sciences, blue for machines, data and buildings. */
+export function domainTone(domains: readonly string[]): "life" | "structure" {
+    return domains[0] && LIFE_DOMAINS.has(domains[0]) ? "life" : "structure";
+}
+
+/** Broadcast timecode: "00:50:56". */
+export function timecode(seconds: number): string {
+    const t = Math.max(0, Math.floor(seconds));
+    return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}

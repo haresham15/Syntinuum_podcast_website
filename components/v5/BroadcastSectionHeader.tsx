@@ -35,7 +35,7 @@ export default function BroadcastSectionHeader({
                 className,
             )}
         >
-            <div className="relative min-w-0">
+            <div className="relative min-w-0 flex-1 [container-type:inline-size]">
                 {index && (
                     <span
                         aria-hidden
@@ -44,7 +44,7 @@ export default function BroadcastSectionHeader({
                         {index}
                     </span>
                 )}
-                <Heading id={id} className="font-display text-display-1 uppercase text-(--text)">
+                <Heading id={id} className="display-fit font-display text-display-1 uppercase text-(--text)">
                     {title}
                     {accent && (
                         <>

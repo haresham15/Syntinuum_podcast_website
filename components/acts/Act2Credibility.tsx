@@ -4,10 +4,11 @@ import Act from "./Act";
 import BandSkew from "./BandSkew";
 import CountUp from "./CountUp";
 import { getAllEpisodes } from "@/lib/episodes";
+import BroadcastSectionHeader from "@/components/v5/BroadcastSectionHeader";
 import { rankings } from "@/lib/content/metrics";
-import { guestOrganizations, metricById } from "@/lib/metrics";
+import { catalogDomains, formatAsOf, guestOrganizations, latestAsOf, metricById } from "@/lib/metrics";
 
-const HEADLINE_IDS = ["reach", "rating", "episodes", "countries"];
+const HEADLINE_IDS = ["reach", "shortform", "youtube", "rating", "countries"];
 
 /**
  * One marquee band. The track holds `copies` identical lists (enough to out-run a 2560px viewport);
@@ -33,7 +34,7 @@ function Band({ items, dir, label, copies }: { items: string[]; dir: "left" | "r
                         {items.map((t) => (
                             <li
                                 key={t}
-                                className="whitespace-nowrap px-6 font-display text-display-2 text-(--text) after:ml-12 after:text-(--catalyst) after:content-['/'_/_''] motion-reduce:whitespace-normal motion-reduce:text-body-lg motion-reduce:after:content-none"
+                                className="whitespace-nowrap px-6 font-sans text-display-2 font-semibold uppercase tracking-[-0.03em] text-(--text) after:ml-12 after:font-mono after:text-(--structure) after:content-['·'] motion-reduce:whitespace-normal motion-reduce:text-body-lg motion-reduce:after:content-none"
                             >
                                 {t}
                             </li>
@@ -45,44 +46,69 @@ function Band({ items, dir, label, copies }: { items: string[]; dir: "left" | "r
     );
 }
 
-/** Act 2: credibility. Two counter-scrolling bands, then the four headline figures. */
+/**
+ * Act 2: the signal strip. Guest organizations band (velocity-skewed), an 8/4 telemetry rail of the
+ * verified figures with the rankings beside it, then the domains band. Every figure and ranking comes
+ * from lib/content/metrics.ts with its date; sources are on /metrics.
+ */
 export default async function Act2Credibility() {
     const episodes = await getAllEpisodes();
-    const orgs = guestOrganizations(episodes);
-    const recognition = rankings.map((r) => r.label);
+    const orgs = guestOrganizations(episodes).map((o) => o.toUpperCase());
+    const domains = catalogDomains(episodes).map((d) => d.toUpperCase());
     const figures = HEADLINE_IDS.map((id) => metricById(id));
 
     return (
-        <Act id="act-credibility" label="Credibility" className="py-24 md:py-32">
+        <Act id="act-credibility" label="Guest authority and impact" className="py-24 md:py-32">
             <div className="page-container px-6 sm:px-10">
-                <h2 className="max-w-[18ch] font-display text-display-1 text-(--text)">Who we&rsquo;ve talked to, and the numbers so far</h2>
+                <BroadcastSectionHeader
+                    index="02"
+                    title="Guest authority"
+                    telemetry={<>IMPACT_TELEMETRY <span className="text-(--structure)">{"//"}</span> AS OF {formatAsOf(latestAsOf()).toUpperCase()}</>}
+                />
             </div>
 
             <BandSkew className="mt-12 overflow-x-clip md:mt-16">
                 <Band items={orgs} dir="left" label="Guest organizations" copies={3} />
-                <Band items={recognition} dir="right" label="Rankings and recognition" copies={5} />
             </BandSkew>
 
-            <div className="page-container mt-16 px-6 sm:px-10 md:mt-24">
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
+            <div className="page-container mt-14 grid gap-10 px-6 sm:px-10 md:mt-20 lg:grid-cols-12 lg:gap-8">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-8">
                     {figures.map((m) => (
-                        <div key={m.id} className="flex flex-col border-t border-(--hairline) pt-4">
-                            <dt className="text-body text-(--text-muted)">{m.label}</dt>
-                            <dd className="mt-auto pt-3 font-display text-[clamp(3rem,1.5rem+5vw,6rem)] leading-none tabular-nums text-(--text)">
-                                <CountUp display={m.display} />
+                        <div key={m.id} className="flex flex-col border-t border-(--structure)/40 pt-3">
+                            <dt className="telemetry text-caption uppercase text-(--text-muted)">{m.label}</dt>
+                            <dd className="mt-auto pt-3">
+                                <span className="telemetry block text-[clamp(2.25rem,1.4rem+3vw,3.75rem)] leading-none font-bold tracking-[-0.04em] text-(--text)">
+                                    <CountUp display={m.display} />
+                                </span>
+                                {m.detail && <span className="mt-2 block text-caption text-(--text-muted)">{m.detail}</span>}
                             </dd>
                         </div>
                     ))}
                 </dl>
-                <p className="mt-10 text-caption text-(--text-muted)">
+                <div className="surface-chassis self-start p-6 lg:col-span-4">
+                    <p className="telemetry text-caption text-(--text-muted)">
+                        RANKINGS <span className="text-(--structure)">{"//"}</span> {rankings.length}
+                    </p>
+                    <ul className="mt-4 space-y-4">
+                        {rankings.map((r) => (
+                            <li key={r.label} className="border-t border-(--hairline) pt-3 first:border-t-0 first:pt-0">
+                                <p className="font-sans text-body-lg font-semibold text-(--text)">{r.label}</p>
+                                {r.detail && <p className="text-caption text-(--text-muted)">{r.detail}</p>}
+                            </li>
+                        ))}
+                    </ul>
                     <Link
                         href="/metrics"
-                        className="underline underline-offset-4 hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--text)"
+                        className="telemetry mt-6 inline-flex min-h-11 items-center gap-1.5 text-caption text-(--text) underline decoration-(--hairline) underline-offset-4 hover:decoration-(--life) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus-ring)"
                     >
-                        See sources &rarr;
+                        SOURCES <span aria-hidden>→</span>
                     </Link>
-                </p>
+                </div>
             </div>
+
+            <BandSkew className="mt-16 overflow-x-clip md:mt-24">
+                <Band items={domains} dir="right" label="Domains covered" copies={5} />
+            </BandSkew>
         </Act>
     );
 }
