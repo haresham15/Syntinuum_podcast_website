@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/content/platforms";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
+import { Syne, Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
 import Act7Curtain from "@/components/acts/Act7Curtain";
 import Providers from "@/components/providers/Providers";
 
-const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+// v5 type system: Syne 800 display, Space Grotesk structure and body, Instrument Serif italic accent, JetBrains Mono telemetry.
+const syne = Syne({ subsets: ["latin"], weight: "800", variable: "--font-syne", display: "swap" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-space-grotesk", display: "swap" });
+const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-instrument-serif", display: "swap" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-jetbrains-mono", display: "swap" });
 
 // Each verification tag is included only when its env var is set.
 const verification: NonNullable<Metadata["verification"]> = {};
@@ -113,7 +115,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-    themeColor: '#07080A',
+    themeColor: '#030712',
     width: 'device-width',
     initialScale: 1,
     maximumScale: 1,
@@ -128,7 +130,7 @@ export default function RootLayout({
         <html
             lang="en"
             data-polarity="dark"
-            className={clsx(instrumentSerif.variable, geist.variable, geistMono.variable, "dark")}
+            className={clsx(syne.variable, spaceGrotesk.variable, instrumentSerif.variable, jetbrainsMono.variable, "dark")}
             suppressHydrationWarning
         >
             <body

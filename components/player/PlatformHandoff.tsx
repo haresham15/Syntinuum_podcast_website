@@ -5,7 +5,7 @@ import { Headphones } from "lucide-react";
 import { youtubeUrlFor } from "@/lib/content/platforms";
 import type { PlayerEpisode } from "@/lib/content/types";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion";
 
 export function platformLinks(episode: PlayerEpisode) {
     return [

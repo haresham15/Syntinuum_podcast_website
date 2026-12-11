@@ -10,7 +10,7 @@
         "lint": "eslint .",
         "typecheck": "next typegen && tsc --noEmit",
         "sync": "node scripts/sync-rss.mjs",
-        "validate": "node --experimental-strip-types scripts/validate-content.mjs",
+        "validate": "node --experimental-strip-types scripts/validate-content.mjs && node scripts/unslop-check.mjs",
         "test": "node --experimental-strip-types --test \"scripts/**/*.test.mjs\" \"lib/**/*.test.mjs\""
     },
     "dependencies": {

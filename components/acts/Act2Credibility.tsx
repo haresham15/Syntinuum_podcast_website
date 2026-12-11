@@ -33,7 +33,7 @@ function Band({ items, dir, label, copies }: { items: string[]; dir: "left" | "r
                         {items.map((t) => (
                             <li
                                 key={t}
-                                className="whitespace-nowrap px-6 font-display text-display-2 text-(--text) after:ml-12 after:text-(--amber-text) after:content-['/'_/_''] motion-reduce:whitespace-normal motion-reduce:text-body-lg motion-reduce:after:content-none"
+                                className="whitespace-nowrap px-6 font-display text-display-2 text-(--text) after:ml-12 after:text-(--catalyst) after:content-['/'_/_''] motion-reduce:whitespace-normal motion-reduce:text-body-lg motion-reduce:after:content-none"
                             >
                                 {t}
                             </li>
@@ -53,7 +53,7 @@ export default async function Act2Credibility() {
     const figures = HEADLINE_IDS.map((id) => metricById(id));
 
     return (
-        <Act id="act-credibility" polarity="dark" label="Credibility" className="py-24 md:py-32">
+        <Act id="act-credibility" label="Credibility" className="py-24 md:py-32">
             <div className="page-container px-6 sm:px-10">
                 <h2 className="max-w-[18ch] font-display text-display-1 text-(--text)">Who we&rsquo;ve talked to, and the numbers so far</h2>
             </div>

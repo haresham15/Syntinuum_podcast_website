@@ -30,7 +30,7 @@ const SITE = [
 ];
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text)";
-const rowLink = `group flex items-baseline justify-between gap-4 border-b border-(--hairline) py-2 text-(--text) md:py-2.5 transition-colors hover:text-(--amber-text) ${focusRing}`;
+const rowLink = `group flex items-baseline justify-between gap-4 border-b border-(--hairline) py-2 text-(--text) md:py-2.5 transition-colors hover:text-(--catalyst) ${focusRing}`;
 const heading = "mb-3 font-mono text-xs uppercase tracking-[0.18em] text-(--text-muted)";
 
 export default function Act7Curtain() {
@@ -38,7 +38,6 @@ export default function Act7Curtain() {
     return (
         <footer
             id="site-footer"
-            data-polarity="dark"
             aria-label="Site footer"
             className="curtain relative z-0 bg-(--surface) text-(--text)"
             style={{ paddingBottom: "var(--deck-h, 0px)" }}
@@ -61,7 +60,7 @@ export default function Act7Curtain() {
                         <div className="mt-4 flex flex-wrap items-center">
                             <FeedCopyButton
                                 url={RSS_URL}
-                                className={`border border-(--hairline) px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-(--text) transition-colors hover:border-(--amber-text) hover:text-(--amber-text) ${focusRing}`}
+                                className={`border border-(--hairline) px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-(--text) transition-colors hover:border-(--catalyst) hover:text-(--catalyst) ${focusRing}`}
                             />
                         </div>
                     </section>

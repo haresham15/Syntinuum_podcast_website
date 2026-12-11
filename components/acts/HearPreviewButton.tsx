@@ -21,7 +21,7 @@ export default function HearPreviewButton({ episode, startAt = 0 }: { episode: P
             onClick={() => (active ? previewer.stop() : previewer.start(episode, startAt))}
             aria-label={`${label}: ${episode.title}`}
             data-previewing={active || undefined}
-            className="inline-flex min-h-11 w-fit items-center gap-2 whitespace-nowrap rounded-full border border-amber bg-amber px-5 py-2.5 font-semibold text-obsidian transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text) data-previewing:bg-transparent data-previewing:text-(--amber-text)"
+            className="inline-flex min-h-11 w-fit items-center gap-2 whitespace-nowrap rounded-[2px] border border-vermilion bg-vermilion px-5 py-2.5 font-semibold text-abyss transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text) data-previewing:bg-transparent data-previewing:text-(--catalyst)"
         >
             {active ? <Square size={14} fill="currentColor" aria-hidden /> : <Play size={16} fill="currentColor" aria-hidden />}
             {label}

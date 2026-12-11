@@ -24,7 +24,7 @@ export default async function Act5Discography() {
     const list = <DiscographyList episodes={episodes} />;
 
     return (
-        <Act id="act-discography" polarity="light" label="Discography" className="scroll-mt-20 py-24 md:py-32">
+        <Act id="act-discography" label="Discography" className="scroll-mt-20 py-24 md:py-32">
             <div className="page-container px-6 sm:px-10">
                 <h2 className="font-display text-display-1 text-(--text)">Every episode</h2>
                 {/* DRAFT FOR USER REVIEW */}

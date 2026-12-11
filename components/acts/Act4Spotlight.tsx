@@ -25,7 +25,7 @@ export default function Act4Spotlight() {
     const first = episodes[0].slug;
 
     return (
-        <Act id="act-spotlight" polarity="dark" label="Season 3" className="pt-24 pb-16 md:pt-32">
+        <Act id="act-spotlight" label="Season 3" className="pt-24 pb-16 md:pt-32">
             <div className="page-container px-6 sm:px-10">
                 <h2 className="font-display text-display-1 text-(--text)">Season 3</h2>
                 {/* DRAFT FOR USER REVIEW */}
@@ -72,7 +72,7 @@ export default function Act4Spotlight() {
                                     data-on={ep.slug === first ? "" : undefined}
                                     className="absolute inset-0 truncate opacity-0 transition-opacity duration-500 data-on:opacity-100"
                                 >
-                                    <span className="text-(--amber-text)">{indexLabel(ep.season, ep.episodeNumber)}</span> {ep.guests.map((g) => g.name).join(" & ")}
+                                    <span className="text-(--catalyst)">{indexLabel(ep.season, ep.episodeNumber)}</span> {ep.guests.map((g) => g.name).join(" & ")}
                                 </p>
                             ))}
                         </div>
@@ -82,7 +82,7 @@ export default function Act4Spotlight() {
                                     key={ep.slug}
                                     data-spot={ep.slug}
                                     data-on={ep.slug === first ? "" : undefined}
-                                    className="h-0.5 flex-1 bg-(--hairline) transition-colors duration-500 data-on:bg-(--amber-text)"
+                                    className="h-0.5 flex-1 bg-(--hairline) transition-colors duration-500 data-on:bg-(--catalyst)"
                                 />
                             ))}
                         </div>
@@ -110,7 +110,7 @@ export default function Act4Spotlight() {
                                     className="mb-6 aspect-video h-auto w-full rounded-sm border border-(--hairline) object-cover md:motion-safe:hidden md:motion-reduce:mb-0"
                                 />
                                 <article aria-labelledby={titleId}>
-                                    <p className="font-mono text-body text-(--amber-text)">{indexLabel(ep.season, ep.episodeNumber)}</p>
+                                    <p className="font-mono text-body text-(--catalyst)">{indexLabel(ep.season, ep.episodeNumber)}</p>
                                     <h3
                                         id={titleId}
                                         className="mt-3 max-w-[20ch] font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.02] tracking-[-0.02em] text-(--text)"
@@ -141,7 +141,7 @@ export default function Act4Spotlight() {
                                         <Link
                                             href={`/episodes/${ep.slug}`}
                                             aria-label={`Listening Room: ${ep.title}`}
-                                            className="inline-flex min-h-11 items-center gap-1.5 text-body text-(--text) underline decoration-(--hairline) underline-offset-4 transition-colors hover:decoration-(--amber-text) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--text)"
+                                            className="inline-flex min-h-11 items-center gap-1.5 text-body text-(--text) underline decoration-(--hairline) underline-offset-4 transition-colors hover:decoration-(--catalyst) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--text)"
                                         >
                                             Listening Room <span aria-hidden>→</span>
                                         </Link>
@@ -162,7 +162,7 @@ export default function Act4Spotlight() {
                         <p className="mt-3 max-w-[40ch] text-body-lg text-(--text-muted)">Know a founder or researcher building something new?</p>
                         <Link
                             href="/pitch"
-                            className="mt-6 inline-flex min-h-11 w-fit items-center rounded-full border border-(--text) px-5 py-2.5 font-semibold text-(--text) transition-colors hover:border-amber hover:bg-amber hover:text-obsidian focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text)"
+                            className="mt-6 inline-flex min-h-11 w-fit items-center rounded-[2px] border border-(--text) px-5 py-2.5 font-semibold text-(--text) transition-colors hover:border-vermilion hover:bg-vermilion hover:text-abyss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text)"
                         >
                             Nominate an innovator
                         </Link>

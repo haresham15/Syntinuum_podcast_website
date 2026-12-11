@@ -32,7 +32,7 @@ function Row({ ep }: { ep: Episode }) {
                 href={`/episodes/${ep.slug}`}
                 className={`grid items-baseline gap-x-6 gap-y-1 py-5 md:grid-cols-[5.5rem_minmax(0,1fr)_11rem_12rem_4.5rem] md:py-6 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover/row:translate-x-2 motion-safe:group-focus-within/row:translate-x-2 ${focusRing}`}
             >
-                <span className="font-mono text-sm text-(--amber-text) md:text-[0.8125rem]">{indexLabel(ep.season, ep.episodeNumber).replace(" · ", "·")}</span>
+                <span className="font-mono text-sm text-(--catalyst) md:text-[0.8125rem]">{indexLabel(ep.season, ep.episodeNumber).replace(" · ", "·")}</span>
                 <span className="font-display text-[clamp(1.5rem,1.1rem+1.4vw,2.5rem)] leading-[1.08] tracking-[-0.015em] text-(--text)">{card.title}</span>
                 <span className="text-sm text-(--text-muted)">{card.guestNames}</span>
                 <span className="font-mono text-xs text-(--text-muted)">{ep.domains.join(" · ")}</span>

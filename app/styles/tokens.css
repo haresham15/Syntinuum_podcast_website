@@ -1,0 +1,238 @@
+/*
+ * Syntinuum v5 "Bio-Electric Broadcast" tokens. Three tiers:
+ *   primitive (raw palette, never used directly in components)
+ *   semantic  (what a colour means: surface, text, structure, life, catalyst)
+ *   component (chassis, HUD, rail, CTA)
+ * Colours are OKLCH; the source hex sits in each comment. Governance lives in /CLAUDE.md.
+ *
+ * Role budget on any screen: canvas 60% · blue 20% · green 12% · vermilion 5% · ink/chrome 3%.
+ * Separation law: green and blue may blend with each other (light, shaders, DNA energy);
+ * vermilion is always solid and never part of a gradient.
+ */
+
+/* ---------- Tier 1: primitives ---------- */
+@theme {
+  /* The default Tailwind palette is removed: only these colours exist as utilities. */
+  --color-*: initial;
+
+  --color-abyss: oklch(12.96% 0.0274 261.69); /* #030712 canvas */
+  --color-carbon: oklch(17.48% 0.0357 262.83); /* #081020 raised canvas */
+  --color-chassis: oklch(16.09% 0.0341 262.80); /* #060D1C hardware surface */
+  --color-syn-blue: oklch(56.35% 0.2408 260.82); /* #0066FF structural light (fills, borders; 4.2:1 as text: not for text) */
+  --color-cobalt: oklch(63.90% 0.1958 256.35); /* #2989FF signal cobalt (text-safe blue, 5.9:1 on abyss) */
+  --color-syn-green: oklch(83.90% 0.2070 155.11); /* #00F08C living energy */
+  --color-bio: oklch(81.16% 0.1938 156.28); /* #10E58B bio-emerald */
+  --color-vermilion: oklch(65.29% 0.2342 31.56); /* #FF3B1D catalyst: abyss ink on it (5.6:1); white fails (3.6:1) */
+  --color-ink: oklch(97.54% 0.0115 264.51); /* #F3F7FF bright ink */
+  --color-steel: oklch(68.62% 0.0471 261.10); /* #8A9BB8 muted ink, 7.1:1 on abyss */
+  --color-hairline: oklch(80.5% 0.075 254 / 0.16); /* rgba(148,197,255,.16) optical glass edge */
+
+  /* Type scale */
+  --text-hero: clamp(4rem, 12vw, 11.5rem);
+  --text-hero--line-height: 0.88;
+  --text-hero--letter-spacing: -0.04em;
+  --text-display-1: clamp(2.75rem, 1.5rem + 5vw, 6.5rem);
+  --text-display-1--line-height: 0.9;
+  --text-display-1--letter-spacing: -0.04em;
+  --text-display-2: clamp(2rem, 1.3rem + 2.8vw, 4rem);
+  --text-display-2--line-height: 0.95;
+  --text-display-2--letter-spacing: -0.035em;
+  --text-card-title: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  --text-card-title--line-height: 1.08;
+  --text-card-title--letter-spacing: -0.02em;
+  --text-body-lg: 1.1875rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --tracking-display: -0.04em;
+
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Tier 2: semantic ---------- */
+:root {
+  --surface: var(--color-abyss);
+  --surface-raised: var(--color-carbon);
+  --text: var(--color-ink);
+  --text-muted: var(--color-steel);
+  --hairline: var(--color-hairline);
+  --structure: var(--color-cobalt); /* blue as text or 1px line */
+  --structure-fill: var(--color-syn-blue); /* blue as light, fills, beams */
+  --life: var(--color-syn-green);
+  --catalyst: var(--color-vermilion);
+  --focus-ring: var(--color-ink);
+
+  /* ---------- Tier 3: component ---------- */
+  --chassis-bg: var(--color-chassis);
+  --chassis-border: oklch(63.90% 0.1958 256.35 / 0.28);
+  --chassis-bracket: oklch(63.90% 0.1958 256.35 / 0.75);
+  --hud-bg: oklch(12.96% 0.0274 261.69 / 0.58);
+  --hud-rim: oklch(97.54% 0.0115 264.51 / 0.14);
+  --rail-track: var(--color-hairline);
+  --rail-fill: var(--color-vermilion);
+  --cta-bg: var(--color-vermilion);
+  --cta-ink: var(--color-abyss);
+
+  /* Back-compat names still read by v4 components; same meaning, v5 values. */
+  --glass: var(--hud-bg);
+  --glass-rim: var(--hud-rim);
+
+  color-scheme: dark;
+}
+
+/* ---------- Surfaces (the only three container classes) ---------- */
+
+/* Anodized audio hardware: sharp corners, cobalt hairline, registration brackets, carbon weave. */
+@utility surface-chassis {
+  position: relative;
+  border-radius: 2px;
+  background-color: var(--chassis-bg);
+  background-image:
+    repeating-linear-gradient(45deg, oklch(97.54% 0.0115 264.51 / 0.022) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, oklch(0% 0 0 / 0.18) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 0 0 1px var(--chassis-border);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    --b: var(--chassis-bracket);
+    --l: 10px;
+    background:
+      linear-gradient(var(--b), var(--b)) top left / var(--l) 1px,
+      linear-gradient(var(--b), var(--b)) top left / 1px var(--l),
+      linear-gradient(var(--b), var(--b)) bottom right / var(--l) 1px,
+      linear-gradient(var(--b), var(--b)) bottom right / 1px var(--l);
+    background-repeat: no-repeat;
+  }
+  &::after {
+    background:
+      linear-gradient(var(--b), var(--b)) top right / var(--l) 1px,
+      linear-gradient(var(--b), var(--b)) top right / 1px var(--l),
+      linear-gradient(var(--b), var(--b)) bottom left / var(--l) 1px,
+      linear-gradient(var(--b), var(--b)) bottom left / 1px var(--l);
+    background-repeat: no-repeat;
+  }
+}
+
+/* Liquid-glass HUD. Reserved for: floating nav, sticky audio deck, active carousel overlay. */
+@utility surface-glass-hud {
+  background: var(--hud-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 var(--hud-rim),
+    inset 0 0 0 1px var(--hairline),
+    inset 0 1px 12px -6px oklch(83.90% 0.2070 155.11 / 0.35),
+    inset 0 1px 18px -10px oklch(56.35% 0.2408 260.82 / 0.5);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--surface-raised);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Full-bleed artwork with a hard typographic scrim. No inner padding box. */
+@utility surface-poster {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surface-raised);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--color-abyss) 0%, oklch(12.96% 0.0274 261.69 / 0.92) 28%, transparent 62%);
+  }
+}
+
+/* ---------- Effects ---------- */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* 1px animated cobalt-to-green perimeter beam. Not a blur glow. */
+@utility perimeter-beam {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--beam-angle), var(--color-syn-blue), var(--color-syn-green) 25%, var(--color-syn-blue) 50%, transparent 62%, transparent 88%, var(--color-syn-blue));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: beam-spin 4s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Unified cover frame: cobalt duotone that lifts to full colour on hover, focus or active. */
+@utility cover-duotone {
+  position: relative;
+  & img {
+    filter: grayscale(1) contrast(1.15) brightness(0.85);
+    transition: filter 0.6s var(--ease-out-expo);
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--color-syn-blue);
+    mix-blend-mode: color;
+    opacity: 0.85;
+    transition: opacity 0.6s var(--ease-out-expo);
+  }
+  &:hover img,
+  &:focus-within img,
+  [data-active] & img {
+    filter: none;
+  }
+  &:hover::before,
+  &:focus-within::before,
+  [data-active] &::before {
+    opacity: 0;
+  }
+}
+
+/* Tabular figures for every counter, timecode and episode code. */
+@utility telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Chamfered corner for the one metadata tag per card. */
+@utility chamfer {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}

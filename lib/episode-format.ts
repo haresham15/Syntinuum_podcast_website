@@ -61,3 +61,8 @@ export function showNotesParagraphs(showNotes: string, chapters: Chapter[]): str
     if (paragraphs.length > 1 && paragraphs[0].length <= 220 && TITLE_LINE.test(paragraphs[0])) paragraphs.shift();
     return paragraphs;
 }
+
+/** Drops "Mr." / "Mrs." / "Ms." before a name, so guests are named the same way everywhere. */
+export function stripHonorifics(text: string): string {
+    return text.replace(/\b(?:Mr|Mrs|Ms)\.\s+(?=[A-Z])/g, "");
+}

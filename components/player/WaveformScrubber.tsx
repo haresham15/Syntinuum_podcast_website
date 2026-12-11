@@ -62,7 +62,7 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
         canvas.height = Math.round(size.h * size.dpr);
         const styles = getComputedStyle(canvas);
         colors.current = {
-            played: styles.getPropertyValue("--color-amber").trim() || "#e85d2a",
+            played: styles.getPropertyValue("--color-vermilion").trim() || "#e85d2a",
             muted: styles.getPropertyValue("--text-muted").trim() || "#9ca1ab",
         };
     }, [size]);
@@ -151,7 +151,7 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onPointerLeave={() => setHover(null)}
-            className={`relative min-w-0 flex-1 cursor-pointer touch-none rounded-md outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${variant === "lg" ? "h-24 sm:h-28" : "h-9"}`}
+            className={`relative min-w-0 flex-1 cursor-pointer touch-none rounded-md outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${variant === "lg" ? "h-24 sm:h-28" : "h-9"}`}
         >
             <canvas ref={canvasRef} className="block h-full w-full" style={{ width: "100%", height: "100%" }} aria-hidden />
             {hover !== null && (

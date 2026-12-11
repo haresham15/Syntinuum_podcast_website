@@ -14,7 +14,7 @@ import { platformLinks } from "./PlatformHandoff";
 import WaveformScrubber from "./WaveformScrubber";
 import { formatTime } from "./format-time";
 
-const ring = "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber";
+const ring = "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion";
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function Readout() {
@@ -35,7 +35,7 @@ function Rate() {
             type="button"
             onClick={() => audioStore.getState().cycleRate()}
             aria-label={`Playback speed ${rate}x, change`}
-            className={`inline-flex size-11 items-center justify-center rounded-full font-mono text-sm tabular-nums text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${ring}`}
+            className={`inline-flex size-11 items-center justify-center rounded-full font-mono text-sm tabular-nums text-(--text-muted) transition-colors hover:bg-ink/10 hover:text-(--text) ${ring}`}
         >
             {rate}x
         </button>
@@ -110,8 +110,8 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
     }, [onClose]);
 
     return createPortal(
-        <div className="fixed inset-0 z-[70] md:hidden" data-polarity="dark">
-            <div aria-hidden className="absolute inset-0 bg-obsidian/70" onClick={() => onClose("dismiss")} />
+        <div className="fixed inset-0 z-[70] md:hidden">
+            <div aria-hidden className="absolute inset-0 bg-abyss/70" onClick={() => onClose("dismiss")} />
             <motion.div
                 ref={panelRef}
                 role="dialog"
@@ -121,15 +121,15 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
                 initial={reduced ? false : { y: "100%" }}
                 animate={{ y: 0 }}
                 transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 32 }}
-                className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-(--surface-raised) px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-(--text) ring-1 ring-white/15"
+                className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-(--surface-raised) px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-(--text) ring-1 ring-ink/15"
             >
                 <div className="flex items-start gap-4">
-                    <Image src={episode.coverImage} alt="" width={160} height={160} className="size-20 shrink-0 rounded-lg object-cover ring-1 ring-white/20" />
+                    <Image src={episode.coverImage} alt="" width={160} height={160} className="size-20 shrink-0 rounded-lg object-cover ring-1 ring-ink/20" />
                     <div className="min-w-0 flex-1 pt-1">
                         <p className="font-display text-2xl leading-tight text-balance">{episode.title}</p>
                         {(failed || episode.guestNames) && <p className="mt-1 font-mono text-xs text-(--text-muted)">{failed ? "Can't play this episode here" : episode.guestNames}</p>}
                     </div>
-                    <button ref={closeRef} type="button" onClick={() => onClose("dismiss")} aria-label="Close player" className={`grid size-11 shrink-0 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${ring}`}>
+                    <button ref={closeRef} type="button" onClick={() => onClose("dismiss")} aria-label="Close player" className={`grid size-11 shrink-0 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-ink/10 hover:text-(--text) ${ring}`}>
                         <ChevronDown size={22} aria-hidden />
                     </button>
                 </div>
@@ -140,7 +140,7 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
                 </div>
 
                 <div className="mt-4 flex items-center justify-center gap-3">
-                    <button type="button" aria-label="Back 15 seconds" onClick={() => audioStore.getState().skip(SKIP_BACK_SECONDS)} className={`grid size-11 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${ring}`}>
+                    <button type="button" aria-label="Back 15 seconds" onClick={() => audioStore.getState().skip(SKIP_BACK_SECONDS)} className={`grid size-11 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-ink/10 hover:text-(--text) ${ring}`}>
                         <RotateCcw size={22} aria-hidden />
                     </button>
                     <button
@@ -151,7 +151,7 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
                     >
                         {failed ? <RotateCcw size={24} aria-hidden /> : busy ? <Loader2 size={24} className="animate-spin" aria-hidden /> : playing ? <Pause size={24} fill="currentColor" aria-hidden /> : <Play size={24} fill="currentColor" className="translate-x-px" aria-hidden />}
                     </button>
-                    <button type="button" aria-label="Forward 30 seconds" onClick={() => audioStore.getState().skip(SKIP_FORWARD_SECONDS)} className={`grid size-11 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-white/10 hover:text-(--text) ${ring}`}>
+                    <button type="button" aria-label="Forward 30 seconds" onClick={() => audioStore.getState().skip(SKIP_FORWARD_SECONDS)} className={`grid size-11 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-ink/10 hover:text-(--text) ${ring}`}>
                         <RotateCw size={22} aria-hidden />
                     </button>
                     <Rate />
@@ -171,7 +171,7 @@ export default function DeckSheet({ episode, status, onClose }: { episode: Playe
                     </ul>
                 </div>
 
-                <Link href={`/episodes/${episode.slug}`} onClick={() => onClose("nav")} className={`mt-2 inline-flex min-h-11 items-center font-mono text-sm text-amber underline underline-offset-4 ${ring}`}>
+                <Link href={`/episodes/${episode.slug}`} onClick={() => onClose("nav")} className={`mt-2 inline-flex min-h-11 items-center font-mono text-sm text-vermilion underline underline-offset-4 ${ring}`}>
                     Listening Room →
                 </Link>
             </motion.div>

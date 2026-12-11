@@ -20,12 +20,12 @@ const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 const PITCH_MIN = 50;
 const PITCH_MAX = 1500;
 
-const FOCUS = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink";
-const INPUT_BASE = "block w-full bg-transparent text-body-lg text-(--text) outline-none transition-colors placeholder:text-(--text-muted) aria-[invalid=true]:border-amber-ink";
+const FOCUS = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion";
+const INPUT_BASE = "block w-full bg-transparent text-body-lg text-(--text) outline-none transition-colors placeholder:text-(--text-muted) aria-[invalid=true]:border-vermilion";
 // 2px amber-ink underline on focus (1px border + 1px shadow)
-const INPUT = `${INPUT_BASE} border-0 border-b border-(--text)/40 px-0 py-3 focus:border-amber-ink focus:shadow-[0_1px_0_0_var(--color-amber-ink)]`;
+const INPUT = `${INPUT_BASE} border-0 border-b border-(--text)/40 px-0 py-3 focus:border-vermilion focus:shadow-[0_1px_0_0_var(--color-vermilion)]`;
 // Textarea gets a hairline box; focus thickens it to 2px amber-ink
-const TEXTAREA = `${INPUT_BASE} border border-(--text)/40 px-3 py-3 focus:border-amber-ink focus:shadow-[inset_0_0_0_1px_var(--color-amber-ink)]`;
+const TEXTAREA = `${INPUT_BASE} border border-(--text)/40 px-3 py-3 focus:border-vermilion focus:shadow-[inset_0_0_0_1px_var(--color-vermilion)]`;
 
 function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: string; children: React.ReactNode }) {
     return (
@@ -36,7 +36,7 @@ function Field({ id, label, optional, error, hint, children }: { id: string; lab
             </label>
             {children}
             {hint && !error && <p id={`${id}-hint`} className="mt-2 font-mono text-xs text-(--text-muted)">{hint}</p>}
-            {error && <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-amber-ink">{error}</p>}
+            {error && <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-vermilion">{error}</p>}
         </div>
     );
 }
@@ -122,16 +122,16 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                 {href ? (
                     <>
                         <p className="mt-6 max-w-lg text-body-lg">Nothing is lost. Send it from your own mail app instead; the message is already written.</p>
-                        <a href={href} className={`mt-8 inline-flex rounded-full bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) transition-opacity hover:opacity-85 ${FOCUS}`}>Open in your email app</a>
+                        <a href={href} className={`mt-8 inline-flex rounded-[2px] bg-(--text) px-6 py-3 font-mono text-sm text-(--surface) transition-opacity hover:opacity-85 ${FOCUS}`}>Open in your email app</a>
                     </>
                 ) : (
                     <p className="mt-6 max-w-lg text-body-lg">Please reach out on Instagram, <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center font-mono underline underline-offset-4 ${FOCUS}`}>{INSTAGRAM_HANDLE}</a>, and we will take it from there. Copy your message below and paste it in a DM.</p>
                 )}
                 <label htmlFor="fallback-message" className="mt-8 block font-mono text-sm uppercase tracking-widest text-(--text-muted)">Your message</label>
-                <textarea id="fallback-message" readOnly rows={8} value={body} onFocus={(e) => e.currentTarget.select()} className="mt-2 block w-full border border-(--text)/40 bg-transparent px-3 py-3 font-mono text-sm text-(--text) outline-none focus-visible:border-amber-ink focus-visible:shadow-[inset_0_0_0_1px_var(--color-amber-ink)]" />
+                <textarea id="fallback-message" readOnly rows={8} value={body} onFocus={(e) => e.currentTarget.select()} className="mt-2 block w-full border border-(--text)/40 bg-transparent px-3 py-3 font-mono text-sm text-(--text) outline-none focus-visible:border-vermilion focus-visible:shadow-[inset_0_0_0_1px_var(--color-vermilion)]" />
                 <div className="mt-6 flex flex-wrap items-center gap-x-8">
-                    <button type="button" onClick={copyMessage} className={`inline-flex min-h-11 items-center rounded-full px-6 font-mono text-sm text-(--text) ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) ${FOCUS}`}>{copied === "ok" ? "Message copied" : "Copy my message"}</button>
-                    <span role="status" className="font-mono text-sm text-amber-ink">{copied === "failed" ? "Copy failed — select the text" : ""}</span>
+                    <button type="button" onClick={copyMessage} className={`inline-flex min-h-11 items-center rounded-[2px] px-6 font-mono text-sm text-(--text) ring-1 ring-(--text)/40 transition-colors hover:bg-(--surface-raised) ${FOCUS}`}>{copied === "ok" ? "Message copied" : "Copy my message"}</button>
+                    <span role="status" className="font-mono text-sm text-vermilion">{copied === "failed" ? "Copy failed — select the text" : ""}</span>
                     <button type="button" onClick={() => setPhase("editing")} className={`inline-flex min-h-11 items-center font-mono text-sm underline underline-offset-4 ${FOCUS}`}>Back to the form</button>
                 </div>
             </div>
@@ -145,7 +145,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
     return (
         <form onSubmit={onSubmit} noValidate aria-busy={pending} className="space-y-10">
             {(errors._form || Object.keys(errors).length > 0) && (
-                <p id="form-errors" tabIndex={-1} role="alert" className={`border-l-2 border-amber-ink pl-4 text-body ${FOCUS}`}>
+                <p id="form-errors" tabIndex={-1} role="alert" className={`border-l-2 border-vermilion pl-4 text-body ${FOCUS}`}>
                     {errors._form ?? "Please fix the highlighted fields."}
                 </p>
             )}
@@ -174,12 +174,12 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                 <div className="mt-2 flex flex-wrap gap-x-8">
                     {RELATIONSHIPS.map((r) => (
                         <label key={r.value} className="flex min-h-11 cursor-pointer items-center gap-3 py-2 text-body">
-                            <input type="radio" name="relationship" value={r.value} checked={relationship === r.value} onChange={() => setRelationship(r.value)} className="size-4 accent-amber-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink" />
+                            <input type="radio" name="relationship" value={r.value} checked={relationship === r.value} onChange={() => setRelationship(r.value)} className="size-4 accent-vermilion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion" />
                             {r.label}
                         </label>
                     ))}
                 </div>
-                {errors.relationship && <p id="relationship-error" role="alert" className="mt-2 text-sm text-amber-ink">{errors.relationship}</p>}
+                {errors.relationship && <p id="relationship-error" role="alert" className="mt-2 text-sm text-vermilion">{errors.relationship}</p>}
             </fieldset>
 
             <fieldset aria-describedby={errors.domains ? "domains-error" : "domains-hint"}>
@@ -196,12 +196,12 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                         );
                     })}
                 </div>
-                {errors.domains ? <p id="domains-error" role="alert" className="mt-2 text-sm text-amber-ink">{errors.domains}</p> : <p id="domains-hint" className="mt-2 font-mono text-xs text-(--text-muted)">Choose one to three.</p>}
+                {errors.domains ? <p id="domains-error" role="alert" className="mt-2 text-sm text-vermilion">{errors.domains}</p> : <p id="domains-hint" className="mt-2 font-mono text-xs text-(--text-muted)">Choose one to three.</p>}
             </fieldset>
 
             <Field id="pitch" label="The pitch" error={errors.pitch} hint="What is it, who built it, and what is new?">
                 <textarea id="pitch" name="pitch" required rows={7} value={pitch} onChange={(e) => setPitch(e.target.value)} aria-invalid={!!errors.pitch} aria-describedby={`${describe("pitch", true) ?? ""} pitch-count`.trim()} className={`${TEXTAREA} resize-y`} />
-                <p id="pitch-count" className={`mt-1 text-right font-mono text-xs tabular-nums ${over ? "text-amber-ink" : "text-(--text-muted)"}`}>
+                <p id="pitch-count" className={`mt-1 text-right font-mono text-xs tabular-nums ${over ? "text-vermilion" : "text-(--text-muted)"}`}>
                     {pitch.length} / {PITCH_MAX}{pitch.length < PITCH_MIN ? ` · ${PITCH_MIN - pitch.length} more to go` : ""}
                 </p>
             </Field>
@@ -211,7 +211,7 @@ export default function PitchForm({ initialDomain }: { initialDomain?: Domain })
                 <label>Company website<input type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
             </div>
 
-            <button type="submit" disabled={pending} className={`inline-flex items-center rounded-full bg-(--text) px-8 py-4 font-mono text-sm text-(--surface) transition-opacity hover:opacity-85 disabled:opacity-60 ${FOCUS}`}>
+            <button type="submit" disabled={pending} className={`inline-flex items-center rounded-[2px] bg-(--text) px-8 py-4 font-mono text-sm text-(--surface) transition-opacity hover:opacity-85 disabled:opacity-60 ${FOCUS}`}>
                 {pending ? "Sending…" : "Send nomination"}
             </button>
         </form>

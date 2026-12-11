@@ -13,7 +13,7 @@ import PlatformHandoff from "./PlatformHandoff";
 import WaveformScrubber from "./WaveformScrubber";
 import { formatTime } from "./format-time";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion";
 const iconBtn = `grid size-9 place-items-center rounded-full text-(--text-muted) transition-colors hover:bg-(--hairline) hover:text-(--text) ${focusRing}`;
 
 function Clock() {
@@ -32,7 +32,7 @@ function MobileProgress() {
     const pct = d > 0 ? Math.min(100, (t / d) * 100) : 0;
     return (
         <div className="absolute inset-x-0 top-0 h-[3px] bg-(--hairline) md:hidden" aria-hidden>
-            <div className="h-full bg-amber" style={{ width: `${pct}%` }} />
+            <div className="h-full bg-vermilion" style={{ width: `${pct}%` }} />
         </div>
     );
 }
@@ -44,7 +44,7 @@ function RateButton() {
             type="button"
             onClick={() => audioStore.getState().cycleRate()}
             aria-label={`Playback speed ${rate}x, change`}
-            className={`hidden h-9 min-w-11 shrink-0 items-center justify-center rounded-full px-2 font-mono text-xs tabular-nums text-(--text-muted) transition-colors hover:bg-(--hairline) hover:text-(--text) md:inline-flex ${focusRing}`}
+            className={`hidden h-9 min-w-11 shrink-0 items-center justify-center rounded-[2px] px-2 font-mono text-xs tabular-nums text-(--text-muted) transition-colors hover:bg-(--hairline) hover:text-(--text) md:inline-flex ${focusRing}`}
         >
             {rate}x
         </button>
@@ -135,7 +135,7 @@ export default function PlayerDeck() {
                         initial={reduced ? false : { y: 140, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26, mass: 0.9 }}
-                        className="deck glass pointer-events-auto relative flex w-full items-center gap-3 px-3 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:h-[68px] md:max-w-[860px] md:gap-4 md:rounded-full md:p-0 md:pr-4 md:pl-3"
+                        className="deck surface-glass-hud pointer-events-auto relative flex w-full items-center gap-3 px-3 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:h-[68px] md:max-w-[860px] md:gap-4 md:rounded-[2px] md:p-0 md:pr-4 md:pl-3"
                     >
                         <MobileProgress />
                         <Body episode={episode} status={status} />
@@ -219,7 +219,7 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                     aria-label={failed ? "Retry" : playing || busy ? "Pause" : "Play"}
                     aria-busy={busy}
                     onClick={onPrimary}
-                    className={`grid size-11 place-items-center rounded-full bg-(--text) text-(--surface) ring-2 ring-amber ring-offset-2 ring-offset-transparent transition-transform hover:scale-105 active:scale-95 ${focusRing}`}
+                    className={`grid size-11 place-items-center rounded-full bg-(--text) text-(--surface) ring-2 ring-vermilion ring-offset-2 ring-offset-transparent transition-transform active:scale-95 ${focusRing}`}
                 >
                     {failed ? (
                         <RotateCcw size={20} aria-hidden />

@@ -201,7 +201,7 @@ export default function Navbar() {
 
     const link = (item: Item, sheet: boolean) => {
         const current = currentFor(item);
-        const color = item.accent ? 'text-(--amber-text)' : 'text-(--text)';
+        const color = item.accent ? 'text-(--catalyst)' : 'text-(--text)';
         return (
             <Link
                 href={hrefFor(item)}
@@ -221,7 +221,7 @@ export default function Navbar() {
     return (
         <>
             <div ref={islandRef} className="fixed inset-x-0 top-3 z-40 flex justify-center px-3 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out pointer-events-none">
-                <nav aria-label="Primary" className="glass pointer-events-auto flex max-w-full items-center gap-1 rounded-full py-1 pr-1.5 pl-4 text-(--text) md:pr-2 [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:rounded-2xl">
+                <nav aria-label="Primary" className="surface-glass-hud pointer-events-auto flex max-w-full items-center gap-1 rounded-[2px] py-1 pr-1.5 pl-4 text-(--text) md:pr-2 [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:rounded-2xl">
                     <Link href="/" aria-label="Syntinuum, home" className={`mr-1 rounded-full py-1.5 font-display text-xl leading-none tracking-[-0.01em] md:mr-3 ${ring}`}>
                         Syntinuum
                     </Link>
@@ -236,14 +236,14 @@ export default function Navbar() {
                         aria-expanded={open}
                         aria-controls={open ? 'nav-sheet' : undefined}
                         onClick={() => setOpen((o) => !o)}
-                        className={`ml-2 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-(--hairline) md:hidden [@media(scripting:none)]:hidden ${ring}`}
+                        className={`ml-2 inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm font-medium hover:bg-(--hairline) md:hidden [@media(scripting:none)]:hidden ${ring}`}
                     >
                         Menu
                     </button>
                 </nav>
             </div>
             {open && (
-                <div id="nav-sheet" ref={sheetRef} role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent="" className="glass fixed inset-0 z-[70] overflow-y-auto overscroll-contain text-(--text) md:hidden">
+                <div id="nav-sheet" ref={sheetRef} role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent="" className="surface-glass-hud fixed inset-0 z-[70] overflow-y-auto overscroll-contain text-(--text) md:hidden">
                     <div aria-hidden className="pointer-events-none absolute inset-0 bg-(--surface) opacity-70" />
                     <div className="relative flex min-h-full flex-col px-6 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
                         <div className="flex items-center justify-between">
@@ -256,7 +256,7 @@ export default function Navbar() {
                             >
                                 Syntinuum
                             </Link>
-                            <button type="button" onClick={() => setOpen(false)} className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-(--hairline) ${ring}`}>
+                            <button type="button" onClick={() => setOpen(false)} className={`inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm font-medium hover:bg-(--hairline) ${ring}`}>
                                 Close
                             </button>
                         </div>

@@ -10,7 +10,7 @@ export default function WatchButton() {
         <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent(SHOW_TAB_EVENT, { detail: "watch" }))}
-            className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full border border-(--hairline) px-6 py-3 font-bold text-alabaster transition-colors hover:bg-alabaster/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alabaster"
+            className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-[2px] border border-(--hairline) px-6 py-3 font-bold text-ink transition-colors hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <MonitorPlay size={18} aria-hidden />
             Watch

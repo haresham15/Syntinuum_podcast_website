@@ -24,7 +24,7 @@ function ListenPanel({ episode }: { episode: PlayerEpisode }) {
                 type="button"
                 onClick={() => (loaded ? void audioStore.getState().toggle() : audioStore.getState().load(episode, { autoplay: true }))}
                 aria-label={playing ? "Pause" : "Play"}
-                className="flex size-14 shrink-0 items-center justify-center rounded-full bg-amber text-obsidian transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alabaster"
+                className="flex size-14 shrink-0 items-center justify-center rounded-full bg-vermilion text-abyss transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
                 {playing ? <Pause size={22} fill="currentColor" aria-hidden /> : <Play size={22} fill="currentColor" aria-hidden />}
             </button>
@@ -55,7 +55,7 @@ function StaticPeaks({ slug, duration }: { slug: string; duration: number }) {
         <>
             <div className="flex h-24 items-center gap-[3px] sm:h-28" aria-hidden>
                 {peaks.map((p, i) => (
-                    <span key={i} className="min-w-0 flex-1 rounded-full bg-mist/50" style={{ height: `${Math.round(p * 100)}%` }} />
+                    <span key={i} className="min-w-0 flex-1 rounded-full bg-steel/50" style={{ height: `${Math.round(p * 100)}%` }} />
                 ))}
             </div>
             <div className="mt-2 flex justify-between font-mono text-xs tabular-nums text-(--text-muted)">
@@ -69,7 +69,7 @@ function StaticPeaks({ slug, duration }: { slug: string; duration: number }) {
 function YouTubeFacade({ id, title }: { id: string; title: string }) {
     const [active, setActive] = useState(false);
     return (
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-abyss">
             {active ? (
                 <iframe
                     src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
@@ -86,11 +86,11 @@ function YouTubeFacade({ id, title }: { id: string; title: string }) {
                         setActive(true);
                     }}
                     aria-label={`Play video: ${title}`}
-                    className="group absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-alabaster"
+                    className="group absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink"
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" className="size-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
-                    <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber text-obsidian">
+                    <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-vermilion text-abyss">
                         <Play size={26} fill="currentColor" aria-hidden />
                     </span>
                 </button>
@@ -161,8 +161,8 @@ export default function MediaTabs({ episode, links }: Props) {
                         aria-controls={`panel-${t.id}`}
                         tabIndex={tab === t.id ? 0 : -1}
                         onClick={() => select(t.id)}
-                        className={`-mb-px border-b-2 px-1 py-3 font-mono text-sm uppercase tracking-widest outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
-                            tab === t.id ? "border-amber text-(--text)" : "border-transparent text-(--text-muted) hover:text-(--text)"
+                        className={`-mb-px border-b-2 px-1 py-3 font-mono text-sm uppercase tracking-widest outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
+                            tab === t.id ? "border-vermilion text-(--text)" : "border-transparent text-(--text-muted) hover:text-(--text)"
                         }`}
                     >
                         {t.label}
@@ -193,7 +193,7 @@ export default function MediaTabs({ episode, links }: Props) {
             <ul className="mt-8 flex flex-wrap gap-x-6 font-mono text-sm">
                 {links.map((l) => (
                     <li key={l.label}>
-                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-(--text-muted) underline decoration-(--hairline) underline-offset-4 hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-(--text-muted) underline decoration-(--hairline) underline-offset-4 hover:text-(--text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion">
                             {l.label}
                         </a>
                     </li>

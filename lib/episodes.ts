@@ -8,6 +8,7 @@ import {
 } from "./content/platforms.ts";
 import type { Chapter, Episode, EpisodeCard, PlayerEpisode } from "./content/types.ts";
 import { scoreRelated } from "./related.ts";
+import { stripHonorifics } from "./episode-format.ts";
 
 export type { Episode, EpisodeCard, PlayerEpisode } from "./content/types.ts";
 
@@ -82,7 +83,7 @@ function buildEpisodes(): Episode[] {
             durationSeconds: item.durationSeconds,
             hookStartSeconds: meta.hookStartSeconds,
             summary: meta.summary,
-            showNotes: item.descriptionText,
+            showNotes: stripHonorifics(item.descriptionText),
             takeaways: meta.takeaways,
             chapters: item.chapters,
             media: {

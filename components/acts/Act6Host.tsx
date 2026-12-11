@@ -36,7 +36,7 @@ export default async function Act6Host() {
     const since = new Date(earliest).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
     return (
-        <Act id="act-host" polarity="dark" label="The host" className="py-24 md:py-40">
+        <Act id="act-host" label="The host" className="py-24 md:py-40">
             <HostParallax className="page-container px-6 sm:px-10">
                 <div className="grid items-start gap-12 md:grid-cols-[5fr_7fr] md:gap-16 lg:gap-24">
                     <figure data-par="img" className="mx-auto w-full max-w-sm md:will-change-transform md:mx-0 md:max-w-none">
@@ -50,7 +50,7 @@ export default async function Act6Host() {
                     </figure>
 
                     <div data-par="text" className="md:will-change-transform md:pt-12">
-                        <p className="font-mono text-xs uppercase tracking-[0.14em] text-(--amber-text)">The host</p>
+                        <p className="font-mono text-xs uppercase tracking-[0.14em] text-(--catalyst)">The host</p>
                         <h2 className="mt-4 font-display text-display-2 text-(--text)">Haresh Murugesan</h2>
                         {/* DRAFT FOR USER APPROVAL */}
                         <div className="mt-8 max-w-[52ch] space-y-5 text-body-lg text-(--text-muted)">
@@ -78,7 +78,7 @@ export default async function Act6Host() {
                         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
                             <Link
                                 href="/metrics"
-                                className={`inline-flex min-h-11 items-center rounded-sm bg-amber px-6 font-medium text-obsidian transition-opacity hover:opacity-90 ${focusRing}`}
+                                className={`inline-flex min-h-11 items-center rounded-sm bg-vermilion px-6 font-medium text-abyss transition-opacity hover:opacity-90 ${focusRing}`}
                             >
                                 Press kit &amp; impact →
                             </Link>

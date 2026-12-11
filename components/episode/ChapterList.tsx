@@ -23,8 +23,8 @@ export default function ChapterList({ episode, chapters }: { episode: PlayerEpis
                         type="button"
                         onClick={() => audioStore.getState().load(episode, { startAt: c.timeSeconds, autoplay: true })}
                         aria-current={active === i ? "true" : undefined}
-                        className={`flex w-full items-baseline gap-4 py-3 text-left outline-none focus-visible:outline-solid transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-ink ${
-                            active === i ? "text-amber-ink" : "text-(--text)"
+                        className={`flex w-full items-baseline gap-4 py-3 text-left outline-none focus-visible:outline-solid transition-colors hover:bg-abyss/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-vermilion ${
+                            active === i ? "text-vermilion" : "text-(--text)"
                         }`}
                     >
                         <span className="w-14 shrink-0 font-mono text-sm tabular-nums">{formatTime(c.timeSeconds)}</span>

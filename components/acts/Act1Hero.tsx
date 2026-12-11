@@ -16,7 +16,7 @@ export default async function Act1Hero() {
     const count = episodes.length;
 
     return (
-        <Act id="act-hero" polarity="dark" label="Syntinuum podcast">
+        <Act id="act-hero" label="Syntinuum podcast">
             <HeroStage className="relative isolate flex min-h-[100svh] flex-col overflow-x-clip px-6 pt-24 pb-10 sm:px-10 md:pt-32 md:pb-14">
                 <div aria-hidden className="hero-glow pointer-events-none absolute inset-0 -z-10" />
                 <div data-canvas-slot="helix" aria-hidden className="pointer-events-none absolute inset-0 -z-10" />
@@ -55,11 +55,11 @@ export default async function Act1Hero() {
                                 episode={toPlayerEpisode(latest)}
                                 label="Play latest"
                                 ariaLabel={`Play latest episode: ${latest.title}`}
-                                className={`inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-amber px-6 font-semibold text-obsidian transition-[filter] hover:brightness-110 ${focusRing}`}
+                                className={`inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[2px] bg-vermilion px-6 font-semibold text-abyss transition-[filter] hover:brightness-110 ${focusRing}`}
                             />
                             <Link
                                 href="#act-discography"
-                                className={`inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-(--hairline) px-6 font-medium text-(--text) transition-colors hover:border-(--text-muted) ${focusRing}`}
+                                className={`inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-[2px] border border-(--hairline) px-6 font-medium text-(--text) transition-colors hover:border-(--text-muted) ${focusRing}`}
                             >
                                 Explore the archive
                             </Link>

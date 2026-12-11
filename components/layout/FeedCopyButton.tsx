@@ -45,7 +45,7 @@ export default function FeedCopyButton({ url, className }: { url: string; classN
             <button type="button" onClick={onClick} className={className}>
                 Copy feed URL
             </button>
-            <span role="status" aria-live="polite" className="font-mono text-xs text-(--amber-text) sm:ml-3">{msg}</span>
+            <span role="status" aria-live="polite" className="font-mono text-xs text-(--catalyst) sm:ml-3">{msg}</span>
         </>
     );
 }

@@ -26,7 +26,7 @@ function DeepLinkInner({ episode }: { episode: PlayerEpisode }) {
         <button
             type="button"
             onClick={() => audioStore.getState().load(episode, { startAt: t, autoplay: true })}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-amber px-5 py-2.5 font-mono text-sm text-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alabaster"
+            className="inline-flex w-fit items-center gap-2 rounded-[2px] border border-vermilion px-5 py-2.5 font-mono text-sm text-vermilion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             <Play size={14} fill="currentColor" aria-hidden />
             Resume at {formatTime(t)}

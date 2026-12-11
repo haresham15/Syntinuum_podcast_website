@@ -32,17 +32,17 @@ export default async function OnePagerPage() {
     const notes = sourceNotes();
 
     return (
-        <main data-polarity="light" className="min-h-screen bg-(--surface) px-4 pb-16 pt-28 text-(--text) sm:px-8">
+        <main className="min-h-screen bg-(--surface) px-4 pb-16 pt-28 text-(--text) sm:px-8">
             <style>{PRINT_CSS}</style>
             <div className="sheet page-container">
                 <div className="no-print mb-10 flex flex-wrap items-center justify-between gap-4">
-                    <Link href="/metrics" className="inline-flex min-h-11 items-center font-mono text-sm text-(--text-muted) outline-none hover:text-(--text) focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-ink">Back to impact</Link>
+                    <Link href="/metrics" className="inline-flex min-h-11 items-center font-mono text-sm text-(--text-muted) outline-none hover:text-(--text) focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion">Back to impact</Link>
                     <PrintButton />
                 </div>
 
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-(--text) pb-4">
                     <div>
-                        <p className="font-mono text-xs uppercase tracking-widest text-amber-ink">Press one-pager</p>
+                        <p className="font-mono text-xs uppercase tracking-widest text-vermilion">Press one-pager</p>
                         <h1 className="mt-1 font-display text-5xl leading-none">Syntinuum</h1>
                     </div>
                     <p className="font-mono text-xs text-(--text-muted)">As of {formatAsOf(latestAsOf())}</p>
@@ -58,7 +58,7 @@ export default async function OnePagerPage() {
                         <div key={m.id} className="border-t border-(--hairline) pt-3">
                             <p className="font-display text-4xl leading-none tabular-nums">
                                 {m.display}
-                                <sup className="ml-0.5 font-mono text-xs print:text-[10px] text-amber-ink">{i + 1}</sup>
+                                <sup className="ml-0.5 font-mono text-xs print:text-[10px] text-vermilion">{i + 1}</sup>
                             </p>
                             <p className="mt-1 text-sm leading-snug">{m.label}</p>
                             {m.detail && <p className="mt-1 font-mono text-xs print:text-[10px] leading-snug text-(--text-muted)">{m.detail}</p>}
@@ -74,7 +74,7 @@ export default async function OnePagerPage() {
                                 <li key={r.label} className="border-t border-(--hairline) py-2">
                                     <p className="font-display text-xl leading-tight">
                                         {r.label}
-                                        <sup className="ml-0.5 font-mono text-xs print:text-[10px] text-amber-ink">{metrics.length + i + 1}</sup>
+                                        <sup className="ml-0.5 font-mono text-xs print:text-[10px] text-vermilion">{metrics.length + i + 1}</sup>
                                     </p>
                                     {r.detail && <p className="text-sm text-(--text-muted)">{r.detail}</p>}
                                     <p className="font-mono text-xs print:text-[10px] text-(--text-muted)">{r.source} · {formatAsOf(r.asOf)}</p>

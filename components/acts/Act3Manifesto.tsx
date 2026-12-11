@@ -56,7 +56,7 @@ export default async function Act3Manifesto() {
 
     return (
         <>
-            <Act id="act-manifesto" polarity="light" label="About the show" className="py-32 md:py-48">
+            <Act id="act-manifesto" label="About the show" className="py-32 md:py-48">
                 <div className="page-container px-6 sm:px-10">
                     <h2 className="sr-only">About the show</h2>
                     <ManifestoScrub>
@@ -70,7 +70,7 @@ export default async function Act3Manifesto() {
                 </div>
             </Act>
 
-            <Act id="act-eras" polarity="dark" label="From Adapt to Syntinuum">
+            <Act id="act-eras" label="From Adapt to Syntinuum">
                 <EraMorph>
                     <div
                         data-era="stage"
@@ -93,7 +93,7 @@ export default async function Act3Manifesto() {
                             <h2 className="font-display text-display-2 text-(--text)">From Adapt to Syntinuum</h2>
                             <div aria-hidden className={`mt-6 hidden max-w-md group-data-[mode=pin]/era:block`}>
                                 <div className="relative h-px bg-(--hairline)">
-                                    <div data-era="fill" className="absolute inset-0 origin-left bg-(--amber-text)" />
+                                    <div data-era="fill" className="absolute inset-0 origin-left bg-(--catalyst)" />
                                 </div>
                                 <div className="mt-2 flex justify-between font-mono text-caption text-(--text-muted)">
                                     {eras.map((e) => (
@@ -110,7 +110,7 @@ export default async function Act3Manifesto() {
                             {eras.map((era) => (
                                 <li key={era.version} className={`shrink-0 group-data-[mode=pin]/era:w-[min(84vw,44rem)]`}>
                                     <article aria-labelledby={`era-${era.season}`}>
-                                        <p className="font-mono text-body text-(--amber-text)">
+                                        <p className="font-mono text-body text-(--catalyst)">
                                             {era.version} <span className="text-(--text-muted)">/ Season {era.season}</span>
                                         </p>
                                         <h3 id={`era-${era.season}`} className="mt-3 max-w-[18ch] font-display text-[clamp(1.75rem,1.2rem+2.4vw,3.25rem)] leading-[1.02] tracking-[-0.02em] text-(--text)">

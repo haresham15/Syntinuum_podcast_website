@@ -3,7 +3,7 @@
 import { SITE_URL } from '@/lib/content/platforms';
 
 export const SHARE_LINK =
-    'inline-flex min-h-11 items-center font-mono text-sm text-(--text) underline decoration-(--hairline) underline-offset-4 transition-colors hover:text-amber-ink hover:decoration-amber-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-ink';
+    'inline-flex min-h-11 items-center font-mono text-sm text-(--text) underline decoration-(--hairline) underline-offset-4 transition-colors hover:text-vermilion hover:decoration-vermilion focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion';
 
 /** Mono text links that open the X and LinkedIn share dialogs for an episode. */
 export default function ShareButtons({ title, slug }: { title: string; slug: string }) {
