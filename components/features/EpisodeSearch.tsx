@@ -36,7 +36,7 @@ export default function EpisodeSearch({ items, children }: { items: Item[]; chil
                 placeholder="Title, guest or topic"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="mt-2 min-h-11 w-full max-w-xl border-0 border-b border-(--hairline) bg-transparent px-0 font-display text-2xl text-(--text) placeholder:text-(--text-muted) focus:border-(--text) focus:outline-hidden"
+                className="mt-2 min-h-11 w-full max-w-xl border-0 border-b border-(--hairline) bg-transparent px-0 font-display text-2xl text-(--text) placeholder:text-(--text-muted) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--text)"
             />
             <p aria-live="polite" className="mt-3 mb-10 font-mono text-xs text-(--text-muted)">
                 {q ? `${hits.size} of ${items.length} episodes` : `${items.length} episodes`}

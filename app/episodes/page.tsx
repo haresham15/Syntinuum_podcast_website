@@ -41,7 +41,7 @@ export default async function EpisodesIndexPage() {
                     </p>
                 </header>
                 <EpisodeSearch items={items}>
-                    <DiscographyList episodes={episodes} />
+                    <DiscographyList episodes={episodes} headingLevel={2} />
                 </EpisodeSearch>
             </div>
         </main>

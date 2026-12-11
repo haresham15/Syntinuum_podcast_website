@@ -20,7 +20,7 @@ export default async function Act5Discography() {
 
     // Reserved height for the chips + count row (filled client-side), so hydration doesn't shift the list.
     // Only when scripting is on: without JS the row never fills, so it must not leave a blank band.
-    const slotClass = "[@media(scripting:enabled)]:min-h-[220px] max-[389px]:[@media(scripting:enabled)]:min-h-[248px] sm:[@media(scripting:enabled)]:min-h-[168px] lg:[@media(scripting:enabled)]:min-h-[116px]";
+    const slotClass = "[@media(scripting:enabled)]:min-h-[220px] max-[389px]:[@media(scripting:enabled)]:min-h-[248px] max-[339px]:[@media(scripting:enabled)]:min-h-[300px] sm:[@media(scripting:enabled)]:min-h-[168px] lg:[@media(scripting:enabled)]:min-h-[116px]";
     const list = <DiscographyList episodes={episodes} />;
 
     return (

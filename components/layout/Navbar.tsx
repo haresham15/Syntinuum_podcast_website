@@ -51,6 +51,8 @@ export default function Navbar() {
     const applyRef = useRef<() => void>(() => {});
     // Scroll target of a sheet link: Lenis is stopped while the sheet is open, so the jump runs after release.
     const pendingJump = useRef<string | null>(null);
+    // A sheet link that changes the route: the new page owns focus, so the Menu button must not take it back.
+    const skipRestore = useRef(false);
 
     // Close on route change: previous-path state compared during render (StrictMode-safe, no effect).
     const [prevPath, setPrevPath] = useState(pathname);
@@ -119,6 +121,15 @@ export default function Navbar() {
         html.style.overflow = 'hidden';
         // Lenis drives the page scroll itself, so overflow alone does not hold it still.
         const releaseScroll = scrollStore.getState().lockScroll();
+        // Everything outside the sheet is inert while it is open (focus, clicks and the accessibility tree).
+        const inerted: HTMLElement[] = [];
+        for (const el of Array.from(document.body.children)) {
+            if (el instanceof HTMLElement && el !== sheet && !el.inert && el.tagName !== 'SCRIPT') {
+                el.inert = true;
+                inerted.push(el);
+            }
+        }
+        skipRestore.current = false;
         sheet?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
 
         const onKey = (e: KeyboardEvent) => {
@@ -128,7 +139,7 @@ export default function Navbar() {
                 return;
             }
             if (e.key !== 'Tab' || !sheet) return;
-            const items = Array.from(sheet.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+            const items = Array.from(sheet.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
             if (!items.length) return;
             const first = items[0];
             const last = items[items.length - 1];
@@ -149,6 +160,7 @@ export default function Navbar() {
             document.removeEventListener('keydown', onKey);
             mq.removeEventListener('change', onMq);
             html.style.overflow = prevOverflow;
+            for (const el of inerted) el.inert = false;
             releaseScroll();
             const jump = pendingJump.current;
             pendingJump.current = null;
@@ -159,7 +171,8 @@ export default function Navbar() {
                 if (el && lenis) lenis.scrollTo(el);
                 else if (el) el.scrollIntoView();
             }
-            button?.focus();
+            // After a route change the new page owns focus.
+            if (!skipRestore.current) button?.focus();
         };
     }, [open]);
 
@@ -182,6 +195,7 @@ export default function Navbar() {
         } else if (openRef.current && item.anchor && e.currentTarget.getAttribute('href')?.startsWith('#')) {
             pendingJump.current = item.anchor;
         }
+        else if (openRef.current && !e.currentTarget.getAttribute('href')?.startsWith('#')) skipRestore.current = true;
         setOpen(false);
     }, []);
 
@@ -207,11 +221,11 @@ export default function Navbar() {
     return (
         <>
             <div ref={islandRef} className="fixed inset-x-0 top-3 z-40 flex justify-center px-3 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out pointer-events-none">
-                <nav aria-label="Primary" className="glass pointer-events-auto flex max-w-full items-center gap-1 rounded-full py-1 pr-1.5 pl-4 text-(--text) md:pr-2">
+                <nav aria-label="Primary" className="glass pointer-events-auto flex max-w-full items-center gap-1 rounded-full py-1 pr-1.5 pl-4 text-(--text) md:pr-2 [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:rounded-2xl">
                     <Link href="/" aria-label="Syntinuum, home" className={`mr-1 rounded-full py-1.5 font-display text-xl leading-none tracking-[-0.01em] md:mr-3 ${ring}`}>
                         Syntinuum
                     </Link>
-                    <ul className="hidden items-center gap-0.5 md:flex">
+                    <ul className="hidden items-center gap-0.5 md:flex [@media(scripting:none)]:flex [@media(scripting:none)]:flex-wrap">
                         {ITEMS.map((item) => (
                             <li key={item.name}>{link(item, false)}</li>
                         ))}
@@ -220,9 +234,9 @@ export default function Navbar() {
                         ref={buttonRef}
                         type="button"
                         aria-expanded={open}
-                        aria-controls="nav-sheet"
+                        aria-controls={open ? 'nav-sheet' : undefined}
                         onClick={() => setOpen((o) => !o)}
-                        className={`ml-2 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-(--hairline) md:hidden ${ring}`}
+                        className={`ml-2 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-(--hairline) md:hidden [@media(scripting:none)]:hidden ${ring}`}
                     >
                         Menu
                     </button>
@@ -233,7 +247,13 @@ export default function Navbar() {
                     <div aria-hidden className="pointer-events-none absolute inset-0 bg-(--surface) opacity-70" />
                     <div className="relative flex min-h-full flex-col px-6 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
                         <div className="flex items-center justify-between">
-                            <Link href="/" onClick={() => setOpen(false)} className={`rounded-full py-1.5 font-display text-xl leading-none ${ring}`}>
+                            <Link
+                                href="/"
+                                onClick={() => {
+                                    if (!home) skipRestore.current = true;
+                                    setOpen(false);
+                                }} className={`rounded-full py-1.5 font-display text-xl leading-none ${ring}`}
+                            >
                                 Syntinuum
                             </Link>
                             <button type="button" onClick={() => setOpen(false)} className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-(--hairline) ${ring}`}>

@@ -48,7 +48,8 @@ function Row({ ep }: { ep: Episode }) {
     );
 }
 
-export default function DiscographyList({ episodes }: { episodes: Episode[] }) {
+export default function DiscographyList({ episodes, headingLevel = 3 }: { episodes: Episode[]; /** Season heading level: 3 under an h2 (home), 2 under the page h1. */ headingLevel?: 2 | 3 }) {
+    const Heading = `h${headingLevel}` as const;
     const seasons = [...new Set(episodes.map((e) => e.season))].sort((a, b) => b - a);
     return (
         <div data-index-list>
@@ -56,9 +57,9 @@ export default function DiscographyList({ episodes }: { episodes: Episode[] }) {
                 const rows = episodes.filter((e) => e.season === s);
                 return (
                     <div key={s} data-season-group={s} role="group" aria-labelledby={`discography-season-${s}`} className="mt-12 first:mt-0 data-off:hidden">
-                        <h3 id={`discography-season-${s}`} className="pb-3 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)">
+                        <Heading id={`discography-season-${s}`} className="pb-3 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)">
                             Season {s} · {yearSpan(rows.map((e) => e.releaseDate))}
-                        </h3>
+                        </Heading>
                         <ol>
                             {rows.map((ep) => (
                                 <Row key={ep.slug} ep={ep} />
