@@ -17,7 +17,7 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
     const [size, setSize] = useState({ w: 0, h: 0, dpr: 1 });
     const [hover, setHover] = useState<number | null>(null);
     const dragging = useRef(false);
-    const colors = useRef({ played: "#e85d2a", muted: "#9ca1ab" });
+    const colors = useRef({ life: "#00f08c", structure: "#0066ff", head: "#ff3b1d", muted: "#8a9bb8" });
     const pendingSeek = useRef<number | null>(null);
     const raf = useRef(0);
 
@@ -61,9 +61,12 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
         canvas.width = Math.round(size.w * size.dpr);
         canvas.height = Math.round(size.h * size.dpr);
         const styles = getComputedStyle(canvas);
+        const read = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
         colors.current = {
-            played: styles.getPropertyValue("--color-vermilion").trim() || "#e85d2a",
-            muted: styles.getPropertyValue("--text-muted").trim() || "#9ca1ab",
+            life: read("--color-syn-green", "#00f08c"),
+            structure: read("--color-syn-blue", "#0066ff"),
+            head: read("--color-vermilion", "#ff3b1d"),
+            muted: read("--text-muted", "#8a9bb8"),
         };
     }, [size]);
 
@@ -77,17 +80,25 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
         ctx.clearRect(0, 0, size.w, size.h);
         const frac = duration > 0 ? Math.min(1, currentTime / duration) : 0;
         const mid = size.h / 2;
+        // Played bars: green-to-blue energy; unplayed: muted steel; playhead: solid vermilion.
+        const energy = ctx.createLinearGradient(0, 0, size.w, 0);
+        energy.addColorStop(0, colors.current.life);
+        energy.addColorStop(1, colors.current.structure);
         peaks.forEach((p, i) => {
             const x = i * (BAR + GAP);
             const h = Math.max(3, p * size.h);
             const isPlayed = (x + BAR / 2) / size.w <= frac;
-            ctx.globalAlpha = isPlayed ? 1 : 0.5;
-            ctx.fillStyle = isPlayed ? colors.current.played : colors.current.muted;
+            ctx.globalAlpha = isPlayed ? 1 : 0.45;
+            ctx.fillStyle = isPlayed ? energy : colors.current.muted;
             ctx.beginPath();
             ctx.roundRect(x, mid - h / 2, BAR, h, 1.5);
             ctx.fill();
         });
         ctx.globalAlpha = 1;
+        if (frac > 0) {
+            ctx.fillStyle = colors.current.head;
+            ctx.fillRect(Math.min(size.w - 2, frac * size.w), 0, 2, size.h);
+        }
     }, [peaks, size, currentTime, duration]);
 
     const timeAt = useCallback(

@@ -66,3 +66,8 @@ export function showNotesParagraphs(showNotes: string, chapters: Chapter[]): str
 export function stripHonorifics(text: string): string {
     return text.replace(/\b(?:Mr|Mrs|Ms)\.\s+(?=[A-Z])/g, "");
 }
+
+/** Protocol episode code: "S03 · EP_03". */
+export function episodeCode(season: number, episode: number): string {
+    return `S${String(season).padStart(2, "0")} · EP_${String(episode).padStart(2, "0")}`;
+}

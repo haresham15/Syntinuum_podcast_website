@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import BroadcastSectionHeader from "@/components/v5/BroadcastSectionHeader";
+import KineticCarousel from "@/components/v5/KineticCarousel";
+import EpisodeCard from "@/components/v5/EpisodeCard";
+import PitchCard from "@/components/v5/PitchCard";
+import { PreviewStatus } from "@/components/acts/HearPreviewButton";
+import { getEpisodesBySeason } from "@/lib/episodes";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -27,6 +33,8 @@ const scale = [
 ];
 
 export default function DesignPage() {
+  const s3 = [...getEpisodesBySeason(3)].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
+  const s2 = [...getEpisodesBySeason(2)].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
   return (
     <main className="font-sans">
       <section className="bg-(--surface) px-6 pb-24 pt-32 text-(--text) md:px-16">
@@ -101,6 +109,13 @@ export default function DesignPage() {
             </div>
           </div>
 
+          <BroadcastSectionHeader
+            index="03"
+            title="Season 03"
+            accent="growing"
+            telemetry={<>SECTION_HEADER // LEFT TITLE · RIGHT TELEMETRY<br />04 TRANSMISSIONS</>}
+          />
+
           <div className="space-y-6">
             <h2 className="font-display text-display-2">GRAIN · HAIRLINE · TICKS</h2>
             <p className="text-body text-(--text-muted)">Grain is the fixed 3% overlay on the whole page.</p>
@@ -108,6 +123,28 @@ export default function DesignPage() {
             <div className="ticks w-full" />
           </div>
         </div>
+      </section>
+
+      <section aria-label="Carousel specimens" className="space-y-24 pb-32">
+        <KineticCarousel
+          label="Season 3 (flagship specimen)"
+          variant="flagship"
+          heading={<p className="font-display text-display-2 uppercase">S03 <span className="text-(--text-muted)">{"// flagship"}</span></p>}
+        >
+          {s3.map((ep, i) => (
+            <EpisodeCard key={ep.slug} episode={ep} priority={i === 0} preview />
+          ))}
+          <PitchCard next={`EP_${String(s3.length + 1).padStart(2, "0")}`} />
+        </KineticCarousel>
+        <KineticCarousel
+          label="Season 2 (deck specimen)"
+          heading={<p className="font-display text-display-2 uppercase">S02 <span className="text-(--text-muted)">{"// deck"}</span></p>}
+        >
+          {s2.map((ep) => (
+            <EpisodeCard key={ep.slug} episode={ep} sizes="(min-width: 1024px) 340px, (min-width: 640px) 300px, 64vw" />
+          ))}
+        </KineticCarousel>
+        <PreviewStatus />
       </section>
     </main>
   );

@@ -31,3 +31,8 @@ test("reads clsx arguments and CSS lines, one hit per rule per line", () => {
     assert.deepEqual(rules('clsx("rounded-full px-4 py-2", on && "x")'), ["pill-badge"]);
     assert.deepEqual(rules(".a { @apply from-purple-600; }", "a.css"), ["ai-gradient-hue"]);
 });
+
+test("reads template literals with interpolations", () => {
+    assert.deepEqual(rules("<a className={`relative rounded-full px-3 ${color} ${ring}`} />"), ["pill-badge"]);
+    assert.deepEqual(rules("<a className={`size-2 rounded-full ${on ? 'bg-(--life)' : ''}`} />"), []);
+});

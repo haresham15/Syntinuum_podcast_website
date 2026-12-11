@@ -219,7 +219,7 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                     aria-label={failed ? "Retry" : playing || busy ? "Pause" : "Play"}
                     aria-busy={busy}
                     onClick={onPrimary}
-                    className={`grid size-11 place-items-center rounded-full bg-(--text) text-(--surface) ring-2 ring-vermilion ring-offset-2 ring-offset-transparent transition-transform active:scale-95 ${focusRing}`}
+                    className={`grid size-11 place-items-center rounded-full bg-(--cta-bg) text-(--cta-ink) transition-transform active:scale-95 ${focusRing}`}
                 >
                     {failed ? (
                         <RotateCcw size={20} aria-hidden />

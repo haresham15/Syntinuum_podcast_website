@@ -45,6 +45,11 @@ export function classStrings(source, file) {
         const line = source.slice(0, m.index).split("\n").length;
         out.push({ s: m[2], line });
     }
+    // Template literals with interpolations: check the static parts as one class string.
+    for (const m of source.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
+        const line = source.slice(0, m.index).split("\n").length;
+        out.push({ s: m[1].replace(/\$\{[^}]*\}/g, " "), line });
+    }
     // clsx/cn arguments and const class strings: any string literal that looks like utilities.
     for (const m of source.matchAll(/(["'`])((?:[\w:[\]/().%#-]+\s+){2,}[\w:[\]/().%#-]+)\1/g)) {
         const line = source.slice(0, m.index).split("\n").length;

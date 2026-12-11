@@ -236,3 +236,18 @@
   border-radius: 0;
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
 }
+
+/* Page gutter that lines up with page-container (72rem, px-6 / sm:px-10). */
+:root {
+  --gutter: 1.5rem;
+}
+@media (min-width: 40rem) {
+  :root {
+    --gutter: max(2.5rem, calc((100vw - 72rem) / 2 + 2.5rem));
+  }
+}
+
+/* A track that starts on the page gutter and bleeds off the right edge of the screen. */
+@utility bleed-right {
+  margin-left: var(--gutter);
+}

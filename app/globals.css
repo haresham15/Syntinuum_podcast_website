@@ -22,11 +22,21 @@ body {
   color: var(--text);
 }
 
+html {
+  /* clip (not hidden): no scroll container, so sticky and the pinned acts keep working */
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Syne ships one weight; set it so the computed weight matches the face (no synthesis). */
+.font-display {
+  font-weight: 800;
 }
 
 ::selection {
@@ -212,4 +222,31 @@ html {
 
 [data-revealed] .curtain-mark {
   visibility: visible;
+}
+
+/* KineticCarousel: cards lean with drag velocity (--velocity is written per frame on the region). */
+.kinetic-slide {
+  transform: rotateY(calc(var(--velocity, 0) * 0.4deg)) skewX(calc(var(--velocity, 0) * -0.15deg));
+}
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-slide {
+    transform: none;
+  }
+}
+
+/* Navbar equalizer: static bars at rest, moving only while audio plays. */
+.eq-bar {
+  height: 40%;
+}
+.eq-bar:nth-child(2) { height: 75%; }
+.eq-bar:nth-child(3) { height: 55%; }
+.eq-bar:nth-child(4) { height: 90%; }
+@media (prefers-reduced-motion: no-preference) {
+  .eq[data-playing] .eq-bar {
+    animation: eq 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes eq {
+  from { height: 20%; }
+  to { height: 100%; }
 }
