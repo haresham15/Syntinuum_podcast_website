@@ -361,6 +361,12 @@ html {
   .band-track, .band-track[data-dir="right"] { animation: none; will-change: auto; }
 }
 
+/* Act 7 curtain footer: static until FooterReveal sets data-curtain (only when it fits the viewport). */
+.curtain[data-curtain] {
+  position: sticky;
+  bottom: 0;
+}
+
 /* Act 7 curtain footer: wordmark stays out of LCP until the page end is near (FooterReveal) */
 .curtain-mark {
   visibility: hidden;

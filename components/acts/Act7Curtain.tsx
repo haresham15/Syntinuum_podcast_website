@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FooterYear from "@/components/layout/FooterYear";
 import FooterReveal from "@/components/layout/FooterReveal";
 import FeedCopyButton from "@/components/layout/FeedCopyButton";
 import {
@@ -39,15 +40,15 @@ export default function Act7Curtain() {
             id="site-footer"
             data-polarity="dark"
             aria-label="Site footer"
-            className="sticky bottom-0 z-0 bg-(--surface) text-(--text)"
+            className="curtain relative z-0 bg-(--surface) text-(--text)"
             style={{ paddingBottom: "var(--deck-h, 0px)" }}
         >
             <FooterReveal />
             <noscript><style>{".curtain-mark{visibility:visible}"}</style></noscript>
-            <div className="page-container px-6 pt-10 sm:px-10 md:pt-20">
+            <div className="page-container px-6 pt-20 sm:px-10">
                 <div className="grid gap-7 md:grid-cols-3 md:gap-12">
-                    <nav aria-label="Listen">
-                        <h2 className={heading}>Listen</h2>
+                    <section aria-labelledby="footer-listen">
+                        <h2 id="footer-listen" className={heading}>Listen</h2>
                         <ul>
                             {LISTEN.map((l) => (
                                 <li key={l.name}>
@@ -63,9 +64,9 @@ export default function Act7Curtain() {
                                 className={`border border-(--hairline) px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-(--text) transition-colors hover:border-(--amber-text) hover:text-(--amber-text) ${focusRing}`}
                             />
                         </div>
-                    </nav>
-                    <nav aria-label="Follow">
-                        <h2 className={heading}>Follow</h2>
+                    </section>
+                    <section aria-labelledby="footer-follow">
+                        <h2 id="footer-follow" className={heading}>Follow</h2>
                         <ul>
                             {SOCIAL.map((l) => (
                                 <li key={l.name}>
@@ -75,7 +76,7 @@ export default function Act7Curtain() {
                                 </li>
                             ))}
                         </ul>
-                    </nav>
+                    </section>
                     <nav aria-label="Site">
                         <h2 className={heading}>The site</h2>
                         <ul>
@@ -93,7 +94,7 @@ export default function Act7Curtain() {
 
             <p
                 aria-hidden
-                className="curtain-mark mt-8 select-none overflow-hidden whitespace-nowrap px-[1vw] pb-[0.1em] text-center font-display leading-[0.85] tracking-[-0.04em] text-(--text) md:mt-16"
+                className="curtain-mark mt-6 select-none overflow-hidden whitespace-nowrap px-[1vw] pb-[0.1em] text-center font-display leading-[0.85] tracking-[-0.04em] text-(--text) md:mt-10"
                 style={{ fontSize: "26.5vw" }}
             >
                 Syntinuum
@@ -101,7 +102,7 @@ export default function Act7Curtain() {
 
             <div className="page-container px-6 sm:px-10">
                 <div className="flex flex-col gap-1 border-t border-(--hairline) py-6 font-mono text-xs text-(--text-muted) sm:flex-row sm:justify-between">
-                    <span>&copy; {year} Syntinuum</span>
+                    <span>&copy; <FooterYear fallback={year} /> Syntinuum</span>
                     <span>Hosted by Haresh Murugesan</span>
                 </div>
             </div>

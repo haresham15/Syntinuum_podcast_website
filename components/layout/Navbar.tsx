@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
+import { scrollStore } from '@/lib/scroll/store';
 import { Home, Play, Info, Mail, History, Trophy, Disc } from 'lucide-react';
 
 const navItems = [
@@ -72,7 +73,18 @@ export default function Navbar() {
                         <li key={item.name}>
                             <Link
                                 href={item.path}
-                                onClick={() => setActiveSection(item.path)}
+                                onClick={(e) => {
+                                    if (item.path === '#site-footer') {
+                                        // The footer is stuck to the viewport bottom, so a hash jump would fall short: go to the page end.
+                                        e.preventDefault();
+                                        const lenis = scrollStore.getState().lenis;
+                                        const end = document.documentElement.scrollHeight;
+                                        if (lenis) lenis.scrollTo(end);
+                                        else window.scrollTo({ top: end });
+                                        return;
+                                    }
+                                    setActiveSection(item.path);
+                                }}
                                 aria-label={item.name}
                                 className={clsx(
                                     "relative flex items-center gap-1.5 px-3 py-1.5 text-xs md:text-sm font-medium transition-colors hover:text-neon-primary rounded-full hover:bg-white/5",

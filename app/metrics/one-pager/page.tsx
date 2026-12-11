@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 const PRINT_CSS = `
 @media print {
   @page { margin: 12mm; }
-  html, body { background: #fff !important; padding-bottom: 0 !important; }
-  body::before, nav, .deck { display: none !important; }
+  html, body { background: #fff !important; }
+  body::before, nav, footer, .deck { display: none !important; }
   .no-print { display: none !important; }
   main { padding: 0 !important; min-height: 0 !important; }
   .sheet { max-width: none !important; zoom: 0.85; }

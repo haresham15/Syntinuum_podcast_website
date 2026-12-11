@@ -8,6 +8,7 @@ async function copyText(text: string): Promise<boolean> {
         return true;
     } catch {
         // Fall back to a hidden textarea and execCommand (insecure origins, older browsers).
+        const prev = document.activeElement as HTMLElement | null;
         try {
             const ta = document.createElement("textarea");
             ta.value = text;
@@ -17,8 +18,10 @@ async function copyText(text: string): Promise<boolean> {
             ta.select();
             const ok = document.execCommand("copy");
             ta.remove();
+            prev?.focus?.();
             return ok;
         } catch {
+            prev?.focus?.();
             return false;
         }
     }
@@ -34,7 +37,7 @@ export default function FeedCopyButton({ url, className }: { url: string; classN
         const ok = await copyText(url);
         setMsg(ok ? "Feed URL copied" : "Copy failed. Feed URL: " + url);
         if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setMsg(""), 3000);
+        timer.current = setTimeout(() => setMsg(""), ok ? 3000 : 6000);
     }
 
     return (
