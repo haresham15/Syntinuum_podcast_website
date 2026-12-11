@@ -1,8 +1,6 @@
 import { SITE_URL } from "@/lib/content/platforms";
-import { getAllEpisodes, toCard } from "@/lib/episodes";
 import { Metadata } from "next";
-import EpisodeSearch from "@/components/features/EpisodeSearch";
-import DiscographyList from "@/components/acts/DiscographyList";
+import Act5Discography from "@/components/acts/Act5Discography";
 
 export const metadata: Metadata = {
     title: "All Episodes",
@@ -24,26 +22,11 @@ export const metadata: Metadata = {
     },
 };
 
-export default async function EpisodesIndexPage() {
-    const episodes = [...(await getAllEpisodes())].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
-    const items = episodes.map((ep) => {
-        const c = toCard(ep);
-        return { slug: ep.slug, text: `${c.title} ${c.guestNames} ${c.product || ""} ${c.summary || ""}`.toLowerCase() };
-    });
-
+/** Every episode, all three seasons, through the same three archive views as the home page. */
+export default function EpisodesIndexPage() {
     return (
-        <main className="min-h-screen bg-(--surface) px-6 pt-28 pb-24 text-(--text) sm:px-10">
-            <div className="page-container">
-                <header className="mb-14">
-                    <h1 className="font-display text-display-1">All episodes</h1>
-                    <p className="mt-4 max-w-[48ch] text-body-lg text-(--text-muted)">
-                        Every Syntinuum conversation, newest first, grouped by season.
-                    </p>
-                </header>
-                <EpisodeSearch items={items}>
-                    <DiscographyList episodes={episodes} headingLevel={2} />
-                </EpisodeSearch>
-            </div>
+        <main className="min-h-screen pt-16">
+            <Act5Discography seasons={[3, 2, 1]} id="episodes" headingLevel="h1" title="All episodes" index={null} />
         </main>
     );
 }

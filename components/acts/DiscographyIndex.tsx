@@ -142,7 +142,7 @@ export default function DiscographyIndex({ domains, items, total, slotClass, chi
                                 </Chip>
                             ))}
                         </div>
-                        <p aria-live="polite" className="mb-6 font-mono text-xs text-(--text-muted)">
+                        <p aria-live="polite" className="telemetry mb-6 text-xs text-(--text-muted)">
                             {visible.length} of {total} episodes
                         </p>
                     </>
@@ -150,11 +150,15 @@ export default function DiscographyIndex({ domains, items, total, slotClass, chi
             </div>
             {children}
             <div ref={tip} aria-hidden className="pointer-events-none fixed top-0 left-0 z-30 w-60 will-change-transform">
-                {cover && <Image src={cover} alt="" width={480} height={270} sizes="240px" className="aspect-video h-auto w-full rounded-sm border border-(--hairline) object-cover shadow-lg" />}
+                {cover && <Image src={cover} alt="" width={480} height={270} sizes="240px" className="aspect-video h-auto w-full rounded-[2px] border border-(--hairline) object-cover" />}
             </div>
         </div>
     );
 }
+
+/** Filter chip: squared, mono, green when pressed. Shared with the archive deck views. */
+export const CHIP =
+    "telemetry min-h-11 rounded-[2px] border border-(--hairline) px-3 text-xs uppercase text-(--text) transition-colors hover:border-(--life) aria-pressed:border-(--life) aria-pressed:bg-(--life) aria-pressed:text-(--color-abyss) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
 
 function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
     return (
@@ -162,7 +166,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
             type="button"
             aria-pressed={pressed}
             onClick={onClick}
-            className="min-h-11 rounded-sm border border-(--hairline) px-3 font-mono text-xs text-(--text) transition-colors hover:border-(--text) aria-pressed:border-(--text) aria-pressed:bg-(--text) aria-pressed:text-(--surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text)"
+            className={CHIP}
         >
             {children}
         </button>

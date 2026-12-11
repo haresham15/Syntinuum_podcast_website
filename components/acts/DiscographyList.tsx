@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PlayEpisodeButton from "@/components/player/PlayEpisodeButton";
 import { toCard, toPlayerEpisode } from "@/lib/episodes";
-import { formatMinutes, indexLabel } from "@/lib/episode-format";
+import { episodeCode, formatMinutes } from "@/lib/episode-format";
 import type { Episode } from "@/lib/episodes";
 
 /*
@@ -32,8 +32,8 @@ function Row({ ep }: { ep: Episode }) {
                 href={`/episodes/${ep.slug}`}
                 className={`grid items-baseline gap-x-6 gap-y-1 py-5 md:grid-cols-[5.5rem_minmax(0,1fr)_11rem_12rem_4.5rem] md:py-6 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover/row:translate-x-2 motion-safe:group-focus-within/row:translate-x-2 ${focusRing}`}
             >
-                <span className="font-mono text-sm text-(--catalyst) md:text-[0.8125rem]">{indexLabel(ep.season, ep.episodeNumber).replace(" · ", "·")}</span>
-                <span className="font-display text-[clamp(1.5rem,1.1rem+1.4vw,2.5rem)] leading-[1.08] tracking-[-0.015em] text-(--text)">{card.title}</span>
+                <span className="telemetry text-sm text-(--catalyst) md:text-[0.8125rem]">{episodeCode(ep.season, ep.episodeNumber).replace(" · ", "·")}</span>
+                <span className="font-sans text-card-title font-semibold text-(--text) group-hover/row:text-(--life)">{card.title}</span>
                 <span className="text-sm text-(--text-muted)">{card.guestNames}</span>
                 <span className="font-mono text-xs text-(--text-muted)">{ep.domains.join(" · ")}</span>
                 <span className="font-mono text-xs text-(--text-muted) md:text-right">{formatMinutes(ep.durationSeconds)}</span>
@@ -42,7 +42,7 @@ function Row({ ep }: { ep: Episode }) {
                 episode={toPlayerEpisode(ep)}
                 label=""
                 ariaLabel={`Play ${card.title}`}
-                className={`inline-flex size-11 items-center justify-center rounded-sm border border-(--hairline) text-(--text) transition-colors hover:border-(--text) hover:bg-(--surface-raised) ${focusRing}`}
+                className={`inline-flex size-11 items-center justify-center rounded-[2px] bg-(--cta-bg) text-(--cta-ink) transition-[filter] hover:brightness-110 ${focusRing}`}
             />
         </li>
     );
@@ -57,7 +57,7 @@ export default function DiscographyList({ episodes, headingLevel = 3 }: { episod
                 const rows = episodes.filter((e) => e.season === s);
                 return (
                     <div key={s} data-season-group={s} role="group" aria-labelledby={`discography-season-${s}`} className="mt-12 first:mt-0 data-off:hidden">
-                        <Heading id={`discography-season-${s}`} className="pb-3 font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)">
+                        <Heading id={`discography-season-${s}`} className="telemetry pb-3 text-xs uppercase tracking-[0.14em] text-(--text-muted)">
                             Season {s} · {yearSpan(rows.map((e) => e.releaseDate))}
                         </Heading>
                         <ol>

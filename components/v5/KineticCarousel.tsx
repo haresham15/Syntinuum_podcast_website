@@ -9,6 +9,8 @@ import { useScroll } from "@/lib/scroll/store";
 const WIDTH = {
     flagship: "w-[68vw] sm:w-[420px] lg:w-[520px]",
     deck: "w-[64vw] sm:w-[300px] lg:w-[340px]",
+    coverflow: "w-[56vw] sm:w-[280px] lg:w-[300px]",
+    clip: "w-[44vw] sm:w-[200px] lg:w-[220px]",
 } as const;
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -22,6 +24,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * Without JS the viewport is a native scroll-snap row; Embla takes over once mounted.
  * Keyboard: arrow keys inside the region move one card; tabbing to a card scrolls it into place.
  * Reduced motion: no tilt, and API scrolls jump instead of animating.
+ * The coverflow variant centres the selected card and turns the others away on a CSS 3D cylinder
+ * (same engine, same keyboard and rail); reduced motion keeps it flat.
  */
 export default function KineticCarousel({
     label,
@@ -41,7 +45,10 @@ export default function KineticCarousel({
     const slides = Children.toArray(children);
     const count = slides.length;
     const reduced = useScroll((s) => s.reduced);
-    const [viewportRef, api] = useEmblaCarousel({ align: "start", containScroll: "keepSnaps", duration: 28 });
+    const cover = variant === "coverflow";
+    const [viewportRef, api] = useEmblaCarousel(
+        cover ? { align: "center", containScroll: false, duration: 28 } : { align: "start", containScroll: "keepSnaps", duration: 28 },
+    );
     const rootRef = useRef<HTMLElement>(null);
     const fillRef = useRef<HTMLSpanElement>(null);
     const moved = useRef(false);
@@ -69,9 +76,24 @@ export default function KineticCarousel({
             write(velocity);
             raf = requestAnimationFrame(decay);
         };
+        // Coverflow: each card turns by its distance (in card widths) from the viewport centre.
+        const turn = () => {
+            const view = api.rootNode().getBoundingClientRect();
+            const mid = view.left + view.width / 2;
+            for (const node of api.slideNodes()) {
+                const r = node.getBoundingClientRect();
+                const off = clamp((r.left + r.width / 2 - mid) / r.width, -3, 3);
+                node.style.transform = `rotateY(${(-off * 38).toFixed(2)}deg) translateZ(${(-Math.abs(off) * 140).toFixed(1)}px) scale(${(1 - Math.min(Math.abs(off), 2) * 0.08).toFixed(3)})`;
+                node.style.zIndex = String(100 - Math.round(Math.abs(off) * 10));
+            }
+        };
         const onScroll = () => {
             const p = api.scrollProgress();
             if (fillRef.current) fillRef.current.style.transform = `scaleX(${clamp(p, 0, 1)})`;
+            if (cover) {
+                if (!reduced) turn();
+                return;
+            }
             if (reduced) {
                 last = p;
                 return;
@@ -89,14 +111,14 @@ export default function KineticCarousel({
             if (moved.current) setAnnounce(`${label}: ${i + 1} of ${count}`);
         };
 
-        api.on("scroll", onScroll).on("select", onSel).on("reInit", onSel).on("reInit", onScroll);
+        api.on("scroll", onScroll).on("select", onSel).on("reInit", onSel).on("reInit", onScroll).on("resize", onScroll);
         onScroll();
         return () => {
-            api.off("scroll", onScroll).off("select", onSel).off("reInit", onSel).off("reInit", onScroll);
+            api.off("scroll", onScroll).off("select", onSel).off("reInit", onSel).off("reInit", onScroll).off("resize", onScroll);
             cancelAnimationFrame(raf);
             write(0);
         };
-    }, [api, reduced, label, count]);
+    }, [api, reduced, label, count, cover]);
 
     const go = (index: number) => {
         if (!api) return;
@@ -150,9 +172,12 @@ export default function KineticCarousel({
             <div
                 ref={viewportRef}
                 data-ready={ready || undefined}
-                className="bleed-right mt-6 snap-x snap-mandatory overflow-x-auto pb-2 [perspective:1400px] data-ready:snap-none data-ready:overflow-hidden data-ready:pb-0"
+                className={clsx(
+                    "mt-6 snap-x snap-mandatory overflow-x-auto pb-2 data-ready:snap-none data-ready:overflow-hidden data-ready:pb-0",
+                    cover ? "py-8 [perspective:1100px]" : "bleed-right [perspective:1400px]",
+                )}
             >
-                <div id={trackId} className="flex touch-pan-y gap-4 pr-6 lg:gap-6">
+                <div id={trackId} className={clsx("flex touch-pan-y", cover ? "gap-2 px-[22vw] [transform-style:preserve-3d] in-data-ready:px-0" : "gap-4 pr-6 lg:gap-6")}>
                     {slides.map((slide, i) => (
                         <div
                             key={i}
@@ -163,7 +188,11 @@ export default function KineticCarousel({
                             onFocus={(e) => {
                                 if (i !== selected && (e.target as HTMLElement).matches(":focus-visible")) go(i);
                             }}
-                            className={clsx("kinetic-slide relative shrink-0 snap-start data-active:perimeter-beam", WIDTH[variant])}
+                            className={clsx(
+                                "relative shrink-0 data-active:perimeter-beam",
+                                cover ? "snap-center" : "kinetic-slide snap-start",
+                                WIDTH[variant],
+                            )}
                         >
                             {slide}
                         </div>
