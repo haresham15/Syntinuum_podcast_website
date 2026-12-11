@@ -60,7 +60,8 @@
         const fs = parseFloat(getComputedStyle(h1).fontSize);
         metrics.heroFontSize = fs;
         if (innerWidth >= 1280 && fs < 96) failures.push(`hero h1 ${fs}px < 96px`);
-        if (h1.scrollWidth > h1.parentElement.clientWidth + 1) failures.push(`hero h1 overflows (${h1.scrollWidth} > ${h1.parentElement.clientWidth})`);
+        // Only at rest: the hero dolly spreads the letters apart on purpose once scrolling starts.
+        if (scrollY < 2 && h1.scrollWidth > h1.parentElement.clientWidth + 1) failures.push(`hero h1 overflows (${h1.scrollWidth} > ${h1.parentElement.clientWidth})`);
     }
 
     // 4. Telemetry uses tabular figures.

@@ -171,8 +171,19 @@ export default function SmoothScroll() {
         let alive = true;
         // Web fonts change text metrics; re-measure trigger positions once they settle.
         document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
+        // Content above a pin can change height after the first measure (the archive swaps in its
+        // client views, filters change how many rows show). Re-measure once it settles, or a pin
+        // starts where its stage used to be (the Origin stage sat 69px high while pinned).
+        let pending = 0;
+        const ro = new ResizeObserver(() => {
+            window.clearTimeout(pending);
+            pending = window.setTimeout(() => alive && ScrollTrigger.refresh(), 150);
+        });
+        ro.observe(document.body);
         return () => {
             alive = false;
+            ro.disconnect();
+            window.clearTimeout(pending);
             cancelAnimationFrame(raf);
             window.removeEventListener("pagehide", onPageHide);
             ScrollTrigger.clearScrollMemory(restoration);

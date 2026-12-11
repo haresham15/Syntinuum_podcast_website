@@ -34,6 +34,10 @@ export default function EraMorph({ className, children }: { className?: string; 
                         start: "top top",
                         end: () => `+=${distance()}`,
                         pin: true,
+                        // Hold the stage with a transform, not position: fixed. Lenis drives the scroll from the
+                        // GSAP ticker, so the transform lands in the same frame, and Chrome doesn't count the
+                        // fixed/static swap at the pin's ends as a layout shift (it measured CLS 1.9 here).
+                        pinType: "transform",
                         scrub: true,
                         invalidateOnRefresh: true,
                     },
