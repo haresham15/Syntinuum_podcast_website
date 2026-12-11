@@ -109,6 +109,8 @@ export function createAudioStore() {
                 const current = get();
                 if (current.episode?.slug === ep.slug) {
                     if (current.status !== "error") {
+                        // Same episode: startAt goes through seek(), which bumps seekCount. Callers watching
+                        // seekCount (the 60-second preview) treat that as a user seek and drop their auto-stop.
                         if (startAt !== undefined) get().seek(startAt);
                         if (autoplay) void get().play();
                         return;

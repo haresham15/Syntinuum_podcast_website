@@ -24,6 +24,7 @@ export default function SpotlightMotion({ className, children }: { className?: s
                 const q = gsap.utils.selector(root);
                 const stage = q("[data-spot-stage]")[0] as HTMLElement | undefined;
                 const blocks = q("[data-spot-block]") as HTMLElement[];
+                const end = q("[data-spot-end]")[0] as HTMLElement | undefined;
                 if (!stage || !blocks.length) return;
 
                 const show = (slug: string) => {
@@ -39,6 +40,9 @@ export default function SpotlightMotion({ className, children }: { className?: s
                     let current = blocks[0];
                     for (const b of blocks) if (b.getBoundingClientRect().top <= mid) current = b;
                     show(current.dataset.spotBlock!);
+                    // Past the last episode (the nominate card holds the centre): fade the stage out.
+                    const done = !!end && end.getBoundingClientRect().top <= mid;
+                    if (done !== stage.hasAttribute("data-done")) stage.toggleAttribute("data-done", done);
                 };
                 ScrollTrigger.create({
                     trigger: blocks[0].parentElement,
@@ -47,6 +51,7 @@ export default function SpotlightMotion({ className, children }: { className?: s
                     onUpdate: sync,
                     onRefresh: sync,
                 });
+                return () => stage.removeAttribute("data-done");
             });
         },
         { scope: ref },

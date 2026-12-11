@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Act from "./Act";
-import HearPreviewButton from "./HearPreviewButton";
+import HearPreviewButton, { PreviewStatus } from "./HearPreviewButton";
 import SpotlightMotion from "./SpotlightMotion";
 import { getEpisodesBySeason, toPlayerEpisode } from "@/lib/episodes";
 import { formatMinutes, formatReleaseDate, indexLabel, seasonSpan } from "@/lib/episode-format";
@@ -41,7 +41,7 @@ export default function Act4Spotlight() {
                         data-spot-stage
                         data-active={first}
                         aria-hidden
-                        className="sticky top-0 flex h-[100svh] flex-col justify-center pt-(--nav-offset) pr-4 pb-[calc(var(--deck-h,0px)+2rem)] pl-6 lg:pr-8 lg:pl-10"
+                        className="sticky top-0 flex h-[100svh] flex-col justify-center pt-(--nav-offset) pr-4 pb-[calc(var(--deck-h,0px)+2rem)] pl-6 transition-opacity duration-500 data-done:opacity-0 motion-reduce:transition-none lg:pr-8 lg:pl-10"
                     >
                         <div
                             data-canvas-slot="spotlight"
@@ -152,7 +152,10 @@ export default function Act4Spotlight() {
                     })}
 
                     {/* The trailing card the Season 3 carousel had. Copy from the brief; no claim about the next episode. */}
-                    <li className="border-t border-(--hairline) pt-12 md:motion-safe:flex md:motion-safe:min-h-[50svh] md:motion-safe:flex-col md:motion-safe:justify-center md:motion-safe:pr-(--spot-gutter)">
+                    <li
+                        data-spot-end
+                        className="border-t border-(--hairline) pt-12 md:motion-safe:pt-24 md:motion-safe:pb-8 md:motion-safe:pr-(--spot-gutter)"
+                    >
                         <h3 className="font-display text-[clamp(1.75rem,1.3rem+1.6vw,2.75rem)] leading-[1.05] tracking-[-0.02em] text-(--text)">
                             Season 3 continues.
                         </h3>
@@ -166,6 +169,7 @@ export default function Act4Spotlight() {
                     </li>
                 </ol>
             </SpotlightMotion>
+            <PreviewStatus />
         </Act>
     );
 }

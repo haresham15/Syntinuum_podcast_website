@@ -1,13 +1,16 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Play, Square } from "lucide-react";
+import { audioStore } from "@/lib/audio/store";
 import { previewer, usePreviewing } from "@/lib/audio/preview";
 import type { PlayerEpisode } from "@/lib/content/types";
 
 /**
  * "Hear 60 seconds": plays the episode from `startAt` through the deck and pauses it a minute
  * later, unless the listener seeks, pauses or picks something else first (lib/audio/preview.ts).
- * While the preview runs the button stops it.
+ * While the preview runs the button stops it. Screen readers hear start and end through the one
+ * shared <PreviewStatus/> region, not through the label change (which they may not re-announce).
  */
 export default function HearPreviewButton({ episode, startAt = 0 }: { episode: PlayerEpisode; startAt?: number }) {
     const active = usePreviewing(episode.slug);
@@ -23,5 +26,29 @@ export default function HearPreviewButton({ episode, startAt = 0 }: { episode: P
             {active ? <Square size={14} fill="currentColor" aria-hidden /> : <Play size={16} fill="currentColor" aria-hidden />}
             {label}
         </button>
+    );
+}
+
+/**
+ * One polite live region for every preview button: "Preview started: {title}" and "Preview ended"
+ * (after the 60-second auto-stop, Stop preview, or the listener taking over). Render it once per page.
+ */
+export function PreviewStatus() {
+    const [message, setMessage] = useState("");
+    useEffect(() => {
+        let active = previewer.getActive();
+        return previewer.subscribe(() => {
+            const next = previewer.getActive();
+            if (next === active) return;
+            const ended = active !== null;
+            active = next;
+            if (next) setMessage(`Preview started: ${audioStore.getState().episode?.title ?? ""}`.trim());
+            else if (ended) setMessage("Preview ended");
+        });
+    }, []);
+    return (
+        <p role="status" className="sr-only" data-preview-status>
+            {message}
+        </p>
     );
 }
