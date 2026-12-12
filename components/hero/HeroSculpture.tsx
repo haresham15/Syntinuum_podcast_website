@@ -77,7 +77,7 @@ export default function HeroSculpture({ featured }: { featured: FeaturedTransmis
                 </h2>
                 <p className="mt-1 text-caption text-(--text-muted)">{current.episode.guestNames}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <HearPreviewButton episode={current.episode} startAt={current.hookStartSeconds} />
+                    <HearPreviewButton episode={current.episode} startAt={current.hookStartSeconds} variant="secondary" />
                     <button
                         type="button"
                         onClick={next}

@@ -48,7 +48,7 @@ export default async function Act1Hero() {
                 </div>
 
                 <div className="page-container mt-10 grid flex-1 gap-10 px-6 sm:px-10 lg:mt-0 lg:grid-cols-12 lg:gap-8">
-                    <div data-hero="rise" className="flex flex-col justify-end gap-8 lg:col-span-7 lg:pb-4">
+                    <div data-hero="rise" className="flex flex-col justify-start gap-8 lg:col-span-7 lg:pt-6">
                         <p className="max-w-[46ch] border-l-2 border-(--structure-fill) pl-4 telemetry text-caption text-(--text-muted)">
                             <dfn className="text-(--text) not-italic">/sin-te-num/</dfn> • noun
                             <span className="mt-1 block text-(--text)">A continuous synthesis of innovation.</span>
@@ -71,7 +71,7 @@ export default async function Act1Hero() {
                             </Link>
                         </div>
                     </div>
-                    <div className="lg:col-span-5 lg:-mt-[min(12vw,10rem)]">
+                    <div className="lg:col-span-5 lg:pt-6">
                         <HeroSculpture featured={featured} />
                     </div>
                 </div>
