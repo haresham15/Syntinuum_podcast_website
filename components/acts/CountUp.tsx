@@ -32,7 +32,9 @@ export default function CountUp({ display, className }: { display: string; class
                         if (rolled) return;
                         rolled = true;
                         const chars = [...display];
-                        const lineH = el.getBoundingClientRect().height || 1;
+                        // The line box (leading-none = 1em), not the taller inline content area: cells then sit on the same
+                        // baseline as the static K, + and . around them.
+                        const lineH = parseFloat(getComputedStyle(el).lineHeight) || el.getBoundingClientRect().height || 1;
                         const reels: HTMLElement[] = [];
                         el.setAttribute("role", "img");
                         el.setAttribute("aria-label", display);
@@ -51,7 +53,7 @@ export default function CountUp({ display, className }: { display: string; class
                             // 0..9 twice so every digit rolls forward at least a full turn
                             for (let i = 0; i < 20; i++) {
                                 const d = document.createElement("span");
-                                d.style.cssText = "display:block;height:" + lineH + "px";
+                                d.style.cssText = `display:block;height:${lineH}px;line-height:${lineH}px`;
                                 d.textContent = String(i % 10);
                                 reel.append(d);
                             }

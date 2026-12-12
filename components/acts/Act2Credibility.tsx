@@ -75,8 +75,8 @@ export default async function Act2Credibility() {
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-8">
                     {figures.map((m) => (
                         <div key={m.id} className="flex flex-col border-t border-(--structure)/40 pt-3">
-                            <dt className="telemetry text-caption uppercase text-(--text-muted)">{m.label}</dt>
-                            <dd className="mt-auto pt-3">
+                            <dt className="telemetry min-h-[2lh] text-caption uppercase text-(--text-muted)">{m.label}</dt>
+                            <dd className="pt-3">
                                 <span className="telemetry block text-[clamp(2.25rem,1.4rem+3vw,3.75rem)] leading-none font-bold tracking-[-0.04em] text-(--text)">
                                     <CountUp display={m.display} />
                                 </span>
