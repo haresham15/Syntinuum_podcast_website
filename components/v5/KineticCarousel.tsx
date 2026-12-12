@@ -151,7 +151,7 @@ export default function KineticCarousel({
             onKeyDown={onKeyDown}
             className={clsx("kinetic overflow-x-clip", className)}
         >
-            <div className="page-container flex items-end justify-between gap-6 px-6 sm:px-10">
+            <div className="page-container flex flex-col items-start gap-3 px-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-10">
                 <div className="min-w-0">{heading}</div>
                 <div className="flex shrink-0 items-center gap-3">
                     <p className="telemetry text-caption text-(--text-muted)" aria-hidden>

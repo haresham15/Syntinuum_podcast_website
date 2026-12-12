@@ -39,7 +39,7 @@ export default function BroadcastSectionHeader({
                 {index && (
                     <span
                         aria-hidden
-                        className="pointer-events-none absolute -top-[0.42em] -left-[0.04em] -z-10 select-none font-display text-[clamp(6rem,3.5rem+11vw,15rem)] leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklch,var(--structure)_35%,transparent)]"
+                        className="pointer-events-none absolute -top-[0.42em] -left-[0.04em] -z-10 select-none font-display text-[clamp(6rem,3.5rem+11vw,15rem)] leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklch,var(--structure)_18%,transparent)]"
                     >
                         {index}
                     </span>

@@ -52,7 +52,8 @@ export default function EpisodeCard({
                 )}
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 z-[2] p-5 sm:p-6">
+            {/* The fade belongs to the text block, not the card: on narrow cards the text covers most of the art. */}
+            <div className="absolute inset-x-0 bottom-0 z-[2] bg-linear-to-t from-(--color-abyss)/95 from-70% to-transparent p-5 pt-16 sm:p-6 sm:pt-20">
                 <h3 id={titleId} className="font-sans text-card-title font-semibold text-(--text)">
                     {ep.title}
                 </h3>
@@ -60,7 +61,7 @@ export default function EpisodeCard({
                     <span className="text-(--text)">{guests}</span>
                     {orgs && <> · {orgs}</>}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 transition-[opacity,translate] duration-300 ease-(--ease-out-expo) [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 in-data-active:translate-y-0 in-data-active:opacity-100">
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 transition-[opacity,translate] duration-300 ease-(--ease-out-expo) [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 [[data-active]_&]:translate-y-0 [[data-active]_&]:opacity-100">
                     {preview ? (
                         <HearPreviewButton episode={player} startAt={ep.hookStartSeconds ?? 0} />
                     ) : (
