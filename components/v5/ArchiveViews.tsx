@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import KineticCarousel from "./KineticCarousel";
 import { CHIP } from "@/components/acts/DiscographyIndex";
@@ -25,13 +25,12 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
-
 /**
  * The archive's three views over one set of server-rendered cards:
  *   DECK      one kinetic carousel per season (default, and what renders without JS)
  *   COVERFLOW every matching episode on a CSS 3D cylinder
- *   INDEX     the ruled-row list with its own domain chips (DiscographyIndex)
- * ?view= and ?domain= live in the URL; the search box is local. Hovering a card moves the section's
+ *   INDEX     the ruled-row list (DiscographyIndex, which reads the same URL state)
+ * ?view=, ?domain= and ?q= live in the URL, so every view shares one filter. Hovering a card moves the section's
  * ambient light to green or blue by the card's domain.
  */
 export default function ArchiveViews({
@@ -47,21 +46,22 @@ export default function ArchiveViews({
     domains: string[];
     index: ReactNode;
 }) {
-    const router = useRouter();
-    const pathname = usePathname();
     const params = useSearchParams();
-    const [query, setQuery] = useState("");
+    const [query, setQueryState] = useState(() => params.get("q") ?? "");
     const [tone, setTone] = useState<"life" | "structure" | null>(null);
 
     const viewParam = params.get("view");
     const view: View = VIEWS.some((v) => v.id === viewParam) ? (viewParam as View) : "deck";
     const selected = params.getAll("domain").flatMap((d) => d.split(",")).filter((d) => domains.includes(d));
 
+    // Native replaceState, not router.replace: it updates useSearchParams without a server round trip, so fast typing
+    // or a chip clicked straight after a search never builds on a stale query string.
     const replace = (mutate: (q: URLSearchParams) => void) => {
-        const q = new URLSearchParams(params.toString());
+        const { pathname, search } = window.location;
+        const q = new URLSearchParams(search);
         mutate(q);
         const qs = q.toString();
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+        window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
     };
     const setView = (v: View) => replace((q) => (v === "deck" ? q.delete("view") : q.set("view", v)));
     const setDomains = (next: string[]) =>
@@ -69,6 +69,10 @@ export default function ArchiveViews({
             q.delete("domain");
             for (const d of next) q.append("domain", d);
         });
+    const setQuery = (v: string) => {
+        setQueryState(v);
+        replace((q) => (v.trim() ? q.set("q", v) : q.delete("q")));
+    };
     const toggle = (d: string) => setDomains(selected.includes(d) ? selected.filter((x) => x !== d) : [...selected, d]);
 
     const needle = query.trim().toLowerCase();
@@ -99,35 +103,31 @@ export default function ArchiveViews({
                         </button>
                     ))}
                 </div>
-                {view !== "index" && (
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div role="group" aria-label="Filter by domain" className="flex flex-wrap gap-2">
-                            <button type="button" aria-pressed={selected.length === 0} onClick={() => setDomains([])} className={CHIP}>
-                                All
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div role="group" aria-label="Filter by domain" className="hide-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 max-sm:[&>button]:shrink-0 max-sm:[&>button]:whitespace-nowrap sm:mx-0 sm:flex-wrap sm:px-0">
+                        <button type="button" aria-pressed={selected.length === 0} onClick={() => setDomains([])} className={CHIP}>
+                            All
+                        </button>
+                        {domains.map((d) => (
+                            <button key={d} type="button" aria-pressed={selected.includes(d)} onClick={() => toggle(d)} className={CHIP}>
+                                {d}
                             </button>
-                            {domains.map((d) => (
-                                <button key={d} type="button" aria-pressed={selected.includes(d)} onClick={() => toggle(d)} className={CHIP}>
-                                    {d}
-                                </button>
-                            ))}
-                        </div>
-                        <label className="flex min-h-11 items-center gap-3 border-b border-(--hairline) focus-within:border-(--life) lg:w-72">
-                            <span className="telemetry text-caption text-(--text-muted)">SEARCH</span>
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder="guest, company, topic"
-                                className="min-w-0 flex-1 bg-transparent py-2 text-body text-(--text) placeholder:text-(--text-muted)/70 focus:outline-none"
-                            />
-                        </label>
+                        ))}
                     </div>
-                )}
-                {view !== "index" && (
-                    <p aria-live="polite" className="telemetry text-xs text-(--text-muted)">
-                        {String(visible.length).padStart(2, "0")} / {String(items.length).padStart(2, "0")} EPISODES
-                    </p>
-                )}
+                    <label className="flex min-h-11 items-center gap-3 border-b border-(--hairline) focus-within:border-(--life) lg:w-72">
+                        <span className="telemetry text-caption text-(--text-muted)">SEARCH</span>
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="guest, company, topic"
+                            className="min-w-0 flex-1 bg-transparent py-2 text-body text-(--text) placeholder:text-(--text-muted)/70 focus:outline-none"
+                        />
+                    </label>
+                </div>
+                <p aria-live="polite" className="telemetry text-xs text-(--text-muted)">
+                    {String(visible.length).padStart(2, "0")} / {String(items.length).padStart(2, "0")} EPISODES
+                </p>
             </div>
 
             <div className="mt-10">

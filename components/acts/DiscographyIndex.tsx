@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Flip } from "gsap/Flip";
 import { gsap, REDUCED_MOTION, useGSAP } from "@/components/scroll/gsap";
 
@@ -11,37 +11,37 @@ gsap.registerPlugin(Flip);
 interface Item {
     slug: string;
     domains: string[];
+    /** Lowercased searchable text; matched against ?q=. */
+    text?: string;
 }
 
-const subscribeNone = () => () => {};
 const POINTER_FINE = "(hover: hover) and (pointer: fine)";
 
 /**
- * Client layer over the server-rendered discography list: domain chips (multi-select, OR), the
- * "n of N" count, ?domain= URL state, FLIP filtering, and a cover preview that follows the cursor.
- * The list itself is `children` and stays complete in the HTML; chips only exist once mounted.
+ * Client layer over the server-rendered discography list: FLIP filtering from the ?domain= and ?q= URL state
+ * that ArchiveViews writes, and a cover preview that follows the cursor. The list itself is `children` and
+ * stays complete in the HTML.
  */
-export default function DiscographyIndex({ domains, items, total, slotClass, children }: { domains: string[]; items: Item[]; total: number; slotClass: string; children: ReactNode }) {
-    const router = useRouter();
-    const pathname = usePathname();
+export default function DiscographyIndex({
+    domains,
+    items,
+    children,
+}: {
+    domains: string[];
+    items: Item[];
+    children: ReactNode;
+}) {
     const params = useSearchParams();
-    const mounted = useSyncExternalStore(subscribeNone, () => true, () => false);
     const root = useRef<HTMLDivElement>(null);
     const first = useRef(true);
 
     const selected = params.getAll("domain").flatMap((d) => d.split(",")).filter((d) => domains.includes(d));
-    const key = [...selected].sort().join("|");
-    const visible = selected.length ? items.filter((i) => i.domains.some((d) => selected.includes(d))) : items;
+    const needle = (params.get("q") ?? "").trim().toLowerCase();
+    const key = `${[...selected].sort().join("|")}::${needle}`;
+    const visible = items.filter(
+        (i) => (!selected.length || i.domains.some((d) => selected.includes(d))) && (!needle || (i.text ?? "").includes(needle)),
+    );
     const visibleSlugs = new Set(visible.map((i) => i.slug));
-
-    function setSelected(next: string[]) {
-        const q = new URLSearchParams(params.toString());
-        q.delete("domain");
-        for (const d of next) q.append("domain", d);
-        const qs = q.toString();
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    }
-    const toggle = (d: string) => setSelected(selected.includes(d) ? selected.filter((x) => x !== d) : [...selected, d]);
 
     useGSAP(
         () => {
@@ -129,25 +129,6 @@ export default function DiscographyIndex({ domains, items, total, slotClass, chi
                 placed.current = false;
                 cancelAnimationFrame(raf.current);
             }}>
-            <div className={slotClass}>
-                {mounted && (
-                    <>
-                        <div className="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by domain">
-                            <Chip pressed={selected.length === 0} onClick={() => setSelected([])}>
-                                All
-                            </Chip>
-                            {domains.map((d) => (
-                                <Chip key={d} pressed={selected.includes(d)} onClick={() => toggle(d)}>
-                                    {d}
-                                </Chip>
-                            ))}
-                        </div>
-                        <p aria-live="polite" className="telemetry mb-6 text-xs text-(--text-muted)">
-                            {visible.length} of {total} episodes
-                        </p>
-                    </>
-                )}
-            </div>
             {children}
             <div ref={tip} aria-hidden className="pointer-events-none fixed top-0 left-0 z-30 w-60 will-change-transform">
                 {cover && <Image src={cover} alt="" width={480} height={270} sizes="240px" className="aspect-video h-auto w-full rounded-[2px] border border-(--hairline) object-cover" />}
@@ -158,17 +139,4 @@ export default function DiscographyIndex({ domains, items, total, slotClass, chi
 
 /** Filter chip: squared, mono, green when pressed. Shared with the archive deck views. */
 export const CHIP =
-    "telemetry min-h-11 rounded-[2px] border border-(--hairline) px-3 text-xs uppercase text-(--text) transition-colors hover:border-(--life) aria-pressed:border-(--life) aria-pressed:bg-(--life) aria-pressed:text-(--color-abyss) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
-
-function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
-    return (
-        <button
-            type="button"
-            aria-pressed={pressed}
-            onClick={onClick}
-            className={CHIP}
-        >
-            {children}
-        </button>
-    );
-}
+    "telemetry min-h-11 rounded-[2px] border border-(--hairline) px-3 text-xs uppercase text-(--text) transition-colors hover:border-(--life) aria-pressed:border-(--life) aria-pressed:text-(--life) aria-pressed:shadow-[inset_0_-2px_0_var(--life)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";

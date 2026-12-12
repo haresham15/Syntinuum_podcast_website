@@ -49,12 +49,10 @@ export default async function Act5Discography({
     const cards = Object.fromEntries(episodes.map((e) => [e.slug, <EpisodeCard key={e.slug} episode={e} sizes={DECK_SIZES} />]));
     const seasonList = [...seasons].sort((a, b) => b - a).map((s) => ({ season: s, label: SEASON_LABELS[s] ?? `Season ${String(s).padStart(2, "0")}` }));
 
-    // Reserved height for the index chips + count row (filled client-side), so hydration doesn't shift the list.
-    const slotClass = "[@media(scripting:enabled)]:min-h-[220px] max-[389px]:[@media(scripting:enabled)]:min-h-[248px] max-[339px]:[@media(scripting:enabled)]:min-h-[300px] sm:[@media(scripting:enabled)]:min-h-[168px] lg:[@media(scripting:enabled)]:min-h-[116px]";
     const list = <DiscographyList episodes={episodes} headingLevel={headingLevel === "h1" ? 2 : 3} />;
     const index = (
         <Suspense fallback={list}>
-            <DiscographyIndex domains={domains} items={items.map(({ slug, domains }) => ({ slug, domains }))} total={episodes.length} slotClass={slotClass}>
+            <DiscographyIndex domains={domains} items={items}>
                 {list}
             </DiscographyIndex>
         </Suspense>
