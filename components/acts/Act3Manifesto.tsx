@@ -67,9 +67,9 @@ export default async function Act3Manifesto() {
                             <p key={p}>{p}</p>
                         ))}
                     </div>
-                    <ManifestoScrub className="lg:col-span-8">
+                    <ManifestoScrub className="min-w-0 lg:col-span-8 [container-type:inline-size]">
                         <blockquote>
-                            <p data-manifesto className="font-display text-[clamp(2rem,1.2rem+3.4vw,4.5rem)] leading-[0.98] uppercase text-(--text)">
+                            <p data-manifesto className="font-display text-[min(clamp(2rem,1.2rem+3.4vw,4.5rem),9.8cqi)] leading-[0.98] uppercase text-(--text)">
                                 {SIGNATURE_QUOTE}
                             </p>
                         </blockquote>

@@ -82,8 +82,10 @@ export default async function Act6Host() {
                         </PointerSpotlight>
                     </figure>
 
-                    <div data-par="text" className="md:col-span-7 md:pt-8 md:will-change-transform">
-                        <h3 className="font-display text-display-2 uppercase text-(--text)">Haresh Murugesan</h3>
+                    <div data-par="text" className="min-w-0 md:col-span-7 md:pt-8 md:will-change-transform [container-type:inline-size]">
+                        <h3 className="font-display text-display-2 uppercase text-(--text)" style={{ fontSize: "min(var(--text-display-2), 9cqi)" }}>
+                            Haresh Murugesan
+                        </h3>
                         <p className="telemetry mt-3 text-caption text-(--text-muted)">
                             CSE @ OHIO STATE <span className="text-(--structure)">{"//"}</span> HOST SINCE {since.toUpperCase()}
                         </p>

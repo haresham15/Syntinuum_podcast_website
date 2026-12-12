@@ -54,8 +54,8 @@ export default function Act7Curtain() {
                         SIGNAL: <span className="text-(--life)">OPERATIONAL</span>
                     </p>
                 </div>
-                <div className="grid gap-7 md:grid-cols-3 md:gap-12">
-                    <section aria-labelledby="footer-listen">
+                <div className="grid gap-7 md:grid-cols-12 md:gap-12">
+                    <section aria-labelledby="footer-listen" className="md:col-span-5">
                         <h2 id="footer-listen" className={heading}>Listen</h2>
                         <ul>
                             {LISTEN.map((l) => (
@@ -73,7 +73,7 @@ export default function Act7Curtain() {
                             />
                         </div>
                     </section>
-                    <section aria-labelledby="footer-follow">
+                    <section aria-labelledby="footer-follow" className="md:col-span-4">
                         <h2 id="footer-follow" className={heading}>Follow</h2>
                         <ul>
                             {SOCIAL.map((l) => (
@@ -85,7 +85,7 @@ export default function Act7Curtain() {
                             ))}
                         </ul>
                     </section>
-                    <nav aria-label="Site">
+                    <nav aria-label="Site" className="md:col-span-3">
                         <h2 className={heading}>The site</h2>
                         <ul>
                             {SITE.map((l) => (
