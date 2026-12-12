@@ -79,10 +79,10 @@ export default async function EpisodePage({ params }: Params) {
             <EpisodeJsonLd episode={episode} />
 
             {/* Broadcast studio header: cover in a chassis viewfinder, protocol telemetry, title, actions. */}
-            <header className="relative isolate overflow-hidden px-6 pt-28 pb-16 sm:px-10">
+            <header className="relative isolate overflow-hidden pt-28 pb-16">
                 <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_20%_30%,color-mix(in_oklch,var(--color-syn-blue)_26%,transparent),transparent_70%),radial-gradient(40%_50%_at_85%_20%,color-mix(in_oklch,var(--color-syn-green)_10%,transparent),transparent_70%)]" />
 
-                <div className="page-container">
+                <div className="page-container px-6 sm:px-10">
                     <Link href="/episodes" className="telemetry inline-flex min-h-11 items-center gap-2 text-caption text-(--text-muted) transition-colors hover:text-(--life) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus-ring)">
                         <ArrowLeft size={16} aria-hidden />
                         ALL EPISODES
@@ -95,13 +95,16 @@ export default async function EpisodePage({ params }: Params) {
                             </div>
                         </CoverTilt>
 
-                        <div className="md:col-span-7">
+                        <div className="md:col-span-7 [container-type:inline-size]">
                             <p className="telemetry flex flex-wrap items-baseline gap-x-3 text-caption text-(--text-muted)">
                                 <span className="text-(--catalyst)">{episodeCode(episode.season, episode.episodeNumber).replace(" · ", " // ")}</span>
                                 <span>{timecode(episode.durationSeconds)}</span>
                                 <span>{formatReleaseDate(episode.releaseDate).toUpperCase()}</span>
                             </p>
-                            <h1 className="mt-4 font-sans text-[clamp(2.25rem,1.4rem+3.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">{episode.title}</h1>
+                            {/* Syne like every other headline; capped to the column so an 11-letter word (MYCOPROTEIN) still fits. */}
+                            <h1 className="mt-4 font-display text-display-2 uppercase text-balance" style={{ fontSize: "min(var(--text-display-2), 7.6cqi)" }}>
+                                {episode.title}
+                            </h1>
 
                             {episode.guests.length > 0 && (
                                 <div className="mt-6 space-y-1">
@@ -133,15 +136,15 @@ export default async function EpisodePage({ params }: Params) {
             </header>
 
             {/* Media */}
-            <section className="px-6 pb-20 sm:px-10">
-                <div className="page-container">
+            <section className="pb-20">
+                <div className="page-container px-6 sm:px-10">
                     <MediaTabs episode={player} links={links} />
                 </div>
             </section>
 
             {/* Innovation dossier */}
-            <section className="px-6 py-20 sm:px-10">
-                <div className="page-container space-y-20">
+            <section className="py-20">
+                <div className="page-container space-y-20 px-6 sm:px-10">
                     <div>
                         <h2 className="mb-10 border-b border-(--hairline) pb-4 font-display text-display-2 uppercase">Key takeaways</h2>
                         <ol className="grid gap-x-12 gap-y-8 md:grid-cols-2">
