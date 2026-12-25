@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { Star } from "lucide-react";
 import Act from "./Act";
 import BandSkew from "./BandSkew";
 import CountUp from "./CountUp";
@@ -77,8 +78,18 @@ export default async function Act2Credibility() {
                         <div key={m.id} className="flex flex-col border-t border-(--structure)/40 pt-3">
                             <dt className="telemetry min-h-[2lh] text-caption uppercase text-(--text-muted)">{m.label}</dt>
                             <dd className="pt-3">
-                                <span className="telemetry block text-[clamp(2.25rem,1.4rem+3vw,3.75rem)] leading-none font-bold tracking-[-0.04em] text-(--text)">
-                                    <CountUp display={m.display} />
+                                <span className="telemetry flex items-baseline gap-1.5 text-[clamp(2.25rem,1.4rem+3vw,3.75rem)] leading-none font-bold tracking-[-0.04em] text-(--text)">
+                                    <CountUp display={m.display.replace(/★$/, "")} />
+                                    {m.display.endsWith("★") && (
+                                        <>
+                                            <Star
+                                                aria-hidden
+                                                className="size-[0.68em] shrink-0 self-center fill-(--life) text-(--life)"
+                                                strokeWidth={1.5}
+                                            />
+                                            <span className="sr-only"> out of 5 stars</span>
+                                        </>
+                                    )}
                                 </span>
                                 {m.detail && <span className="mt-2 block text-caption text-(--text-muted)">{m.detail}</span>}
                             </dd>

@@ -1,6 +1,15 @@
-import { SITE_URL } from "@/lib/content/platforms";
+import {
+    AMAZON_URL,
+    APPLE_URL,
+    CASTBOX_URL,
+    INSTAGRAM_URL,
+    RSS_URL,
+    SITE_URL,
+    SPOTIFY_URL,
+    X_URL,
+    YOUTUBE_CHANNEL_URL,
+} from "@/lib/content/platforms";
 import { jsonLdString } from '@/lib/jsonld';
-import { INSTAGRAM_URL } from '@/lib/content/platforms';
 
 export default function JsonLd() {
     const podcastSchema = {
@@ -25,13 +34,13 @@ export default function JsonLd() {
         genre: ['Technology', 'Innovation', 'Science', 'Artificial Intelligence', 'Sustainability', 'Engineering'],
         inLanguage: 'en',
         keywords: 'technology podcast, innovation podcast, AI podcast, wearable technology, sustainability, emerging tech, smart devices, neural interfaces, hydrogen fuel, startup founders, Haresh Murugesan, Ohio State, Syntinuum',
-        webFeed: 'https://anchor.fm/s/e7741084/podcast/rss',
+        webFeed: RSS_URL,
         sameAs: [
-            'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
-            'https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958',
-            'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
-            'https://music.amazon.com/podcasts/a9b7e115-185a-4324-ae2d-33488a4fd26c/syntinuum-endless-evolutions',
-            'https://castbox.fm/channel/Syntinuum%3A-Endless-Evolutions-id6033032?country=us',
+            SPOTIFY_URL,
+            APPLE_URL,
+            YOUTUBE_CHANNEL_URL,
+            AMAZON_URL,
+            CASTBOX_URL,
         ],
     };
 
@@ -70,11 +79,11 @@ export default function JsonLd() {
         url: SITE_URL,
         sameAs: [
             INSTAGRAM_URL,
-            'https://x.com/AdaptPodcastCo',
-            'https://www.youtube.com/channel/UCg2BeZarXY7YLdnFYwRS_HQ',
-            'https://open.spotify.com/show/5LPGObcWQdkoERNzZsdL98',
-            'https://podcasts.apple.com/us/podcast/syntinuum-endless-evolutions/id1729494958',
-            'https://music.amazon.com/podcasts/a9b7e115-185a-4324-ae2d-33488a4fd26c/syntinuum-endless-evolutions',
+            X_URL,
+            YOUTUBE_CHANNEL_URL,
+            SPOTIFY_URL,
+            APPLE_URL,
+            AMAZON_URL,
         ],
     };
 

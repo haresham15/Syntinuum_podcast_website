@@ -81,7 +81,7 @@ export default async function Act5Discography({
                             {seasonList.map((s) => (
                                 <KineticCarousel key={s.season} label={`${s.label} episodes`} heading={<h3 className="font-display text-display-2 uppercase text-(--text)">{s.label}</h3>}>
                                     {episodes.filter((e) => e.season === s.season).map((e) => (
-                                        <div key={e.slug}>{cards[e.slug]}</div>
+                                        <div key={e.slug} className="h-full">{cards[e.slug]}</div>
                                     ))}
                                 </KineticCarousel>
                             ))}

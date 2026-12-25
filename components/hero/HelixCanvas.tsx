@@ -3,28 +3,45 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { heroSignal } from "@/lib/hero/signal";
+import { audioStore } from "@/lib/audio/store";
+import { getEnvelope } from "@/lib/audio/envelope";
+import { hashString, seededRandom } from "@/lib/audio/hash";
 
-/* Client-only: loaded by HeroSculpture through next/dynamic (ssr: false).
+/*
+ * Client-only: loaded by HeroSculpture through next/dynamic (ssr: false).
  *
- * The Syntinuum sculpture: an obsidian-glass bulb (MeshPhysicalMaterial transmission) holding a
- * green/blue double-helix filament (custom curl-noise emission shader), a machined carbon base and a
- * solid vermilion calibration ring. One WebGL context for the whole page. The frame loop runs only
- * while the canvas is on screen and the tab is visible. Every geometry, material and texture made
- * here is disposed on unmount.
+ * Syntinuum v5.5 Broadcast Valve:
+ *  - Smooth borosilicate glass envelope (outer specular clearcoat + custom Fresnel/chromatic rim shell
+ *    + thick neck lip; front-side only so alpha transparency stays crystal-clear over abyss canvas)
+ *  - Double-helix bio-electric filament core (dual-frequency simplex flow shader, 22 base-pair rungs,
+ *    44 exact-seated socket nodes, central plasma spine, alpha-safe volumetric core halo)
+ *  - 140 deterministic ionized vacuum motes orbiting inside the bulb chamber
+ *  - Internal cathode stem & ceramic insulator so both strands mount physically into the base
+ *  - Multi-stage machined forged-carbon base with chamfered bayonet flange, recessed calibration groove,
+ *    solid vermilion calibration ring (#FF3B1D, unblended), 36 micro-index ticks, 16 radial heatsink
+ *    fins, procedural 256x256 twill PBR maps, and audio-reactive bottom telemetry ring.
+ *
+ * One WebGL context per page. Frame loop pauses off-screen / hidden tab. Full disposal on unmount.
  */
 
 const GREEN = new THREE.Color("#00f08c");
 const BLUE = new THREE.Color("#0066ff");
-const COBALT = "#2989ff";
+const COBALT = new THREE.Color("#2989ff");
 const VERMILION = "#ff3b1d";
 
-const HELIX_TOP = 1.05;
-const HELIX_BOTTOM = -0.75;
-const HELIX_R = 0.26;
-const TURNS = 3;
-const SHOCK_MS = 900;
+// Shared dimensional datums (1 unit = 1 sculpture meter)
+const NECK_DATUM_Y = -0.82;
+const HELIX_BOTTOM = -0.58;
+const HELIX_TOP = 1.06;
+const HELIX_R = 0.255;
+const TURNS = 3.2;
+const RUNG_COUNT = 22;
+const FIN_COUNT = 16;
+const TICK_COUNT = 36;
+const MOTE_COUNT = 140;
+const SHOCK_MS = 950;
 
-// Ashima 3D simplex noise (MIT), used for the curl-like flow along the filament.
+// Ashima 3D simplex noise (MIT), used for curl-like energy advection along the filament.
 const NOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -50,7 +67,7 @@ float snoise(vec3 v){
   return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }`;
 
-const VERT = /* glsl */ `
+const FILAMENT_VERT = /* glsl */ `
 varying vec2 vUv;
 varying vec3 vNormal;
 varying vec3 vView;
@@ -64,170 +81,763 @@ void main(){
   gl_Position = projectionMatrix * mv;
 }`;
 
-const FRAG = /* glsl */ `
+const FILAMENT_FRAG = /* glsl */ `
 uniform float uTime;
-uniform float uShock;   // 0..1 position of the pulse travelling up the filament; <0 = none
+uniform float uShock;
+uniform float uEnergy;
 uniform vec3 uGreen;
 uniform vec3 uBlue;
+uniform vec3 uCobalt;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying vec3 vView;
 varying vec3 vPos;
 ${NOISE}
 void main(){
-  // Flow: two octaves of noise advected along the filament (uv.x runs bottom to top).
-  float flow = snoise(vec3(vUv.x * 6.0 - uTime * 0.6, vPos.y * 2.0, uTime * 0.15));
-  flow += 0.5 * snoise(vec3(vUv.x * 14.0 - uTime * 1.1, vPos.x * 3.0, uTime * 0.3));
-  float k = smoothstep(-0.6, 0.9, flow);
+  float flow = snoise(vec3(vUv.x * 5.2 - uTime * (0.65 + uEnergy * 0.65), vPos.y * 2.1, uTime * 0.16));
+  flow += 0.55 * snoise(vec3(vUv.x * 13.0 - uTime * (1.15 + uEnergy * 0.9), vPos.x * 3.4, uTime * 0.28));
+  float k = smoothstep(-0.55, 0.78, flow);
   vec3 col = mix(uBlue, uGreen, k);
-  float fres = pow(1.0 - max(dot(vNormal, vView), 0.0), 2.0);
-  float band = uShock < 0.0 ? 0.0 : exp(-pow((vUv.x - uShock) * 9.0, 2.0));
-  vec3 emission = col * (0.75 + 0.9 * k) + fres * mix(uBlue, uGreen, 0.5) * 0.9;
-  emission += mix(uGreen, vec3(1.0), 0.35) * band * 2.2;
+
+  // Bright axial core (faces camera) + electric rim glow (grazing angle)
+  float ndv = clamp(dot(vNormal, vView), 0.0, 1.0);
+  float core = pow(max(ndv, 1e-4), 2.2);
+  float fres = pow(max(1.0 - ndv, 1e-4), 2.4);
+
+  // Travelling click shockwave band up the helix
+  float shockDelta = (vUv.x - uShock) * 10.0;
+  float wakeDelta = (vUv.x - (uShock - 0.11)) * 5.5;
+  float band = uShock < 0.0 ? 0.0 : exp(-(shockDelta * shockDelta));
+  float wake = uShock < 0.0 ? 0.0 : exp(-(wakeDelta * wakeDelta)) * 0.45;
+
+  // Standing micro-pulse harmonic along strand
+  float pulse = 0.5 + 0.5 * sin(vUv.x * 24.0 - uTime * (2.6 + uEnergy * 3.0));
+  float endFade = smoothstep(0.0, 0.05, vUv.x) * (1.0 - 0.25 * smoothstep(0.92, 1.0, vUv.x));
+
+  float gain = 0.85 + 0.55 * uEnergy + 0.2 * pulse;
+  vec3 emission = col * (0.65 + 0.95 * k) * gain;
+  emission += mix(uCobalt, uGreen, k) * core * (0.55 + 0.35 * uEnergy);
+  emission += mix(uBlue, uGreen, 0.55) * fres * 0.85;
+  emission += mix(uGreen, vec3(0.95, 1.0, 0.98), 0.55) * (band * 2.4 + wake * 0.8);
+  emission *= (0.5 + 0.5 * endFade);
   gl_FragColor = vec4(emission, 1.0);
 }`;
 
+// Optical borosilicate shell: Fresnel rim, blue/green chromatic edge split, crisp studio softbox streaks.
+const GLASS_VERT = /* glsl */ `
+varying vec3 vNormal;
+varying vec3 vView;
+varying vec3 vWorldPos;
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorldPos = wp.xyz;
+  vec4 mv = viewMatrix * wp;
+  vNormal = normalize(normalMatrix * normal);
+  vView = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const GLASS_FRAG = /* glsl */ `
+uniform float uEnergy;
+uniform float uShock;
+uniform vec3 uGreen;
+uniform vec3 uBlue;
+uniform vec3 uCobalt;
+varying vec3 vNormal;
+varying vec3 vView;
+varying vec3 vWorldPos;
+varying vec2 vUv;
+void main(){
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(vView);
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+
+  // Schlick Fresnel tuned for dark borosilicate glass over abyss canvas
+  float fres = pow(max(1.0 - ndv, 1e-4), 2.8);
+  float rimSharp = pow(max(1.0 - ndv, 1e-4), 5.2);
+
+  // Chromatic directional edge split (cobalt key left, bio-green rim right)
+  float sideSplit = smoothstep(-0.65, 0.65, N.x);
+  vec3 rimCol = mix(uCobalt, uGreen, sideSplit);
+
+  // Two sleek curved studio softbox strip reflections (vertical lens-like streaks, not round blobs)
+  vec3 R = reflect(-V, N);
+  vec3 Rn = normalize(vec3(R.x * 1.15, R.y * 0.16, R.z));
+  float keyStrip = smoothstep(0.84, 0.992, dot(Rn, normalize(vec3(-0.76, 0.08, 0.64)))) * smoothstep(-0.35, 0.2, N.y) * smoothstep(0.95, 0.35, N.y);
+  float fillStrip = smoothstep(0.88, 0.994, dot(Rn, normalize(vec3(0.82, 0.06, 0.56)))) * smoothstep(-0.25, 0.2, N.y);
+  float topArc = smoothstep(0.88, 0.995, dot(R, normalize(vec3(-0.18, 0.95, 0.26))));
+
+  // Faint travelling reflection glint when the helix shockwave fires
+  float glassShockDelta = (vWorldPos.y - mix(-0.7, 1.15, uShock)) * 5.2;
+  float shockRing = uShock < 0.0 ? 0.0 : exp(-(glassShockDelta * glassShockDelta));
+
+  // Keep interior crystal-clear so the double helix burns fiercely through obsidian glass
+  vec3 color = rimCol * fres * (0.76 + 0.22 * uEnergy);
+  color += vec3(0.88, 0.94, 1.0) * rimSharp * 0.62;
+  color += mix(vec3(0.82, 0.91, 1.0), uCobalt, 0.4) * keyStrip * 0.78;
+  color += mix(vec3(0.82, 1.0, 0.92), uGreen, 0.6) * fillStrip * 0.58;
+  color += vec3(0.95, 0.98, 1.0) * topArc * 0.62;
+  color += mix(uCobalt, uGreen, sideSplit) * shockRing * (0.45 + fres * 0.9);
+
+  float neckBoost = smoothstep(-0.35, -0.82, vWorldPos.y) * 0.22;
+  float alpha = clamp(fres * 0.74 + keyStrip * 0.46 + fillStrip * 0.34 + topArc * 0.44 + shockRing * 0.28 + neckBoost + 0.02, 0.0, 0.92);
+  gl_FragColor = vec4(color, alpha);
+}`;
+
+// Inner axial plasma spine + subtle core aura (strictly blue <-> green, alpha-safe additive)
+const SPINE_VERT = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
+void main(){
+  vUv = uv;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vNormal = normalize(normalMatrix * normal);
+  vView = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const SPINE_FRAG = /* glsl */ `
+uniform float uTime;
+uniform float uEnergy;
+uniform float uShock;
+uniform vec3 uGreen;
+uniform vec3 uBlue;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
+void main(){
+  float edge = pow(max(dot(vNormal, vView), 1e-4), 1.8);
+  float vertical = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+  float wave = 0.5 + 0.5 * sin(vUv.y * 18.0 - uTime * (1.8 + uEnergy * 2.5));
+  float spineDelta = (vUv.y - uShock) * 7.0;
+  float shock = uShock < 0.0 ? 0.0 : exp(-(spineDelta * spineDelta));
+  vec3 col = mix(uBlue, uGreen, smoothstep(0.15, 0.85, vUv.y * 0.65 + wave * 0.35));
+  float alpha = edge * vertical * (0.14 + 0.18 * uEnergy + 0.06 * wave + shock * 0.55);
+  gl_FragColor = vec4(col * (1.1 + shock * 1.4), alpha);
+}`;
+
+// Ionized vacuum motes inside the glass envelope
+const MOTE_VERT = /* glsl */ `
+attribute float aSeed;
+attribute float aRadius;
+attribute float aSpeed;
+uniform float uTime;
+uniform float uEnergy;
+uniform float uShock;
+uniform float uPixelRatio;
+varying float vMix;
+varying float vAlpha;
+void main(){
+  float angle = aSeed * 6.2831853 + uTime * aSpeed * (1.0 + uEnergy * 0.85);
+  float yBase = position.y;
+  float y = mod(yBase + 0.72 + uTime * (0.045 + aSeed * 0.06), 1.92) - 0.72;
+  // Constrain motes strictly inside the bulb globe + neck cavity
+  float ny = (y - 0.34) / 0.94;
+  float bulbEnvelope = y > -0.35 ? sqrt(max(0.0, 1.0 - ny * ny)) * 0.78 : 0.33;
+  float radial = min(aRadius, bulbEnvelope * 0.9);
+  float moteDelta = (y - mix(-0.7, 1.15, uShock)) * 3.8;
+  float push = uShock < 0.0 ? 0.0 : exp(-(moteDelta * moteDelta)) * 0.09;
+  vec3 p = vec3(cos(angle) * (radial + push), y, sin(angle) * (radial + push));
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float pulse = 0.5 + 0.5 * sin(uTime * (2.0 + aSeed * 3.5) + aSeed * 19.0);
+  gl_PointSize = (1.8 + pulse * 2.2 + push * 18.0) * uPixelRatio * (4.6 / max(-mv.z, 1.0));
+  vMix = fract(aSeed * 3.7 + pulse * 0.25);
+  vAlpha = (0.35 + 0.45 * pulse + uEnergy * 0.2) * smoothstep(-0.76, -0.5, y) * smoothstep(1.24, 0.96, y);
+}`;
+
+const MOTE_FRAG = /* glsl */ `
+uniform vec3 uGreen;
+uniform vec3 uBlue;
+varying float vMix;
+varying float vAlpha;
+void main(){
+  float d = length(gl_PointCoord - vec2(0.5));
+  if (d > 0.5) discard;
+  float soft = pow(max(1.0 - d * 2.0, 1e-4), 2.2);
+  vec3 col = mix(uBlue, uGreen, vMix);
+  gl_FragColor = vec4(col * 1.45, soft * vAlpha);
+}`;
+
+// Alpha-safe volumetric core glow billboard (sits directly behind helix inside bulb)
+const HALO_VERT = /* glsl */ `
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const HALO_FRAG = /* glsl */ `
+uniform float uEnergy;
+uniform float uShock;
+uniform vec3 uGreen;
+uniform vec3 uBlue;
+varying vec2 vUv;
+void main(){
+  vec2 p = vUv * 2.0 - 1.0;
+  float r = length(p);
+  float core = exp(-r * r * 3.2);
+  float outer = exp(-r * r * 1.15);
+  vec3 col = mix(uBlue, uGreen, smoothstep(-0.55, 0.65, p.y));
+  float alpha = (core * 0.28 + outer * 0.14) * (0.85 + 0.48 * uEnergy + (uShock >= 0.0 ? 0.35 * sin(uShock * 3.14159) : 0.0));
+  gl_FragColor = vec4(col, alpha * smoothstep(1.0, 0.15, r));
+}`;
+
+/** Smooth continuous borosilicate bulb profile with exhaust seal pip and neck collar seat. */
 function bulbProfile(): THREE.Vector2[] {
-    // Lathe profile (x = radius, y = height): globe, neck, then the collar the base sits on.
-    const pts: THREE.Vector2[] = [];
-    for (let i = 0; i <= 40; i++) {
-        const a = -Math.PI / 2 + (i / 40) * (Math.PI * 0.82);
-        // from the top pole (a=-90deg) down around the globe
-        const r = Math.cos(a) * 1.0;
-        const y = 0.55 - Math.sin(a) * 1.0;
-        pts.push(new THREE.Vector2(Math.max(0.0001, r), y));
+    const pts: THREE.Vector2[] = [
+        new THREE.Vector2(0.455, NECK_DATUM_Y),
+        new THREE.Vector2(0.47, -0.78),
+        new THREE.Vector2(0.475, -0.64),
+        new THREE.Vector2(0.495, -0.50),
+        new THREE.Vector2(0.545, -0.37),
+    ];
+    // Smooth globe arc sampled around center (0, 0.32), radius 0.90
+    const samples = 44;
+    const cy = 0.32;
+    const R = 0.90;
+    const startA = -Math.PI * 0.295;
+    const endA = Math.PI * 0.455;
+    for (let i = 0; i <= samples; i++) {
+        const t = i / samples;
+        const a = startA + t * (endA - startA);
+        pts.push(new THREE.Vector2(Math.cos(a) * R, cy + Math.sin(a) * R));
     }
-    pts.reverse();
-    // neck
-    pts.unshift(new THREE.Vector2(0.62, -0.45), new THREE.Vector2(0.48, -0.85), new THREE.Vector2(0.46, -1.0));
-    return pts.sort((p, q) => q.y - p.y);
+    // Delicate vacuum-tube exhaust seal pip at the crown
+    pts.push(
+        new THREE.Vector2(0.085, 1.245),
+        new THREE.Vector2(0.048, 1.29),
+        new THREE.Vector2(0.022, 1.32),
+        new THREE.Vector2(0.0005, 1.328),
+    );
+    return pts;
+}
+
+/** Precision multi-stage machined base lathe profile starting flush at NECK_DATUM_Y. */
+function baseProfile(): THREE.Vector2[] {
+    return [
+        new THREE.Vector2(0.001, -1.52),
+        new THREE.Vector2(0.30, -1.52),
+        new THREE.Vector2(0.355, -1.48), // bottom chamfer
+        new THREE.Vector2(0.365, -1.43),
+        new THREE.Vector2(0.34, -1.40), // telemetry LED recess groove
+        new THREE.Vector2(0.385, -1.38),
+        new THREE.Vector2(0.425, -1.34), // lower barrel step
+        new THREE.Vector2(0.44, -1.10), // heatsink core barrel
+        new THREE.Vector2(0.475, -1.075), // lower calibration bezel
+        new THREE.Vector2(0.455, -1.055), // recessed seat for vermilion ring
+        new THREE.Vector2(0.455, -1.005),
+        new THREE.Vector2(0.495, -0.985), // upper calibration bezel
+        new THREE.Vector2(0.515, -0.955), // bayonet flange bevel
+        new THREE.Vector2(0.515, -0.87),
+        new THREE.Vector2(0.495, -0.84),
+        new THREE.Vector2(0.468, NECK_DATUM_Y), // grips outer glass rim cleanly
+        new THREE.Vector2(0.405, NECK_DATUM_Y), // inner glass step
+        new THREE.Vector2(0.385, -0.88),
+        new THREE.Vector2(0.001, -0.88),
+    ];
 }
 
 function helixCurve(phase: number): THREE.CatmullRomCurve3 {
     const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 160; i++) {
-        const t = i / 160;
+    const steps = 180;
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
         const a = t * TURNS * Math.PI * 2 + phase;
-        pts.push(new THREE.Vector3(Math.cos(a) * HELIX_R, HELIX_BOTTOM + t * (HELIX_TOP - HELIX_BOTTOM), Math.sin(a) * HELIX_R));
+        // Subtle inward pinch at ends so strands converge into cathode sockets cleanly
+        const pinch = 0.78 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 2.6)) * Math.min(1, (1 - t) * 4.5 + 0.45);
+        const r = HELIX_R * (t < 0.08 ? 0.65 + (t / 0.08) * 0.35 : t > 0.94 ? 1 - ((t - 0.94) / 0.06) * 0.22 : pinch);
+        pts.push(new THREE.Vector3(Math.cos(a) * r, HELIX_BOTTOM + t * (HELIX_TOP - HELIX_BOTTOM), Math.sin(a) * r));
     }
     return new THREE.CatmullRomCurve3(pts);
 }
 
-/** Procedural forged-carbon weave as a roughness map (no image asset). */
-function carbonTexture(): THREE.DataTexture {
-    const n = 64;
-    const data = new Uint8Array(n * n * 4);
-    for (let y = 0; y < n; y++) {
-        for (let x = 0; x < n; x++) {
-            const weave = ((x + y) >> 3) % 2 === 0 ? (x - y) & 7 : (x + y) & 7;
-            const v = 90 + weave * 14 + ((x * 31 + y * 17) % 9);
-            const i = (y * n + x) * 4;
-            data[i] = data[i + 1] = data[i + 2] = v;
-            data[i + 3] = 255;
+/** High-resolution procedural forged-carbon twill + micro-brushed roughness & bump textures. */
+function makeCarbonMaps(): { roughnessMap: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
+    const size = 256;
+    const rCanvas = document.createElement("canvas");
+    const bCanvas = document.createElement("canvas");
+    rCanvas.width = bCanvas.width = size;
+    rCanvas.height = bCanvas.height = size;
+    const rCtx = rCanvas.getContext("2d")!;
+    const bCtx = bCanvas.getContext("2d")!;
+    const rImg = rCtx.createImageData(size, size);
+    const bImg = bCtx.createImageData(size, size);
+    const rand = seededRandom(hashString("syntinuum-carbon-v55"));
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const tile = ((x >> 3) + (y >> 3)) & 1;
+            const fiber = tile === 0 ? Math.sin((x & 7) * 0.9) : Math.sin((y & 7) * 0.9);
+            const brush = (rand() - 0.5) * 14;
+            const rVal = Math.max(40, Math.min(240, Math.round(125 + (tile ? 34 : -26) + fiber * 22 + brush)));
+            const bVal = Math.max(0, Math.min(255, Math.round(128 + (tile ? 38 : -38) + fiber * 36 + brush * 0.5)));
+            const i = (y * size + x) * 4;
+            rImg.data[i] = rImg.data[i + 1] = rImg.data[i + 2] = rVal;
+            rImg.data[i + 3] = 255;
+            bImg.data[i] = bImg.data[i + 1] = bImg.data[i + 2] = bVal;
+            bImg.data[i + 3] = 255;
         }
     }
-    const tex = new THREE.DataTexture(data, n, n);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 1);
-    tex.needsUpdate = true;
-    return tex;
+    rCtx.putImageData(rImg, 0, 0);
+    bCtx.putImageData(bImg, 0, 0);
+
+    const configure = (canvas: HTMLCanvasElement) => {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 1.5);
+        tex.anisotropy = 4;
+        tex.needsUpdate = true;
+        return tex;
+    };
+    return { roughnessMap: configure(rCanvas), bumpMap: configure(bCanvas) };
 }
 
 function Sculpture() {
     const group = useRef<THREE.Group>(null);
-    // Both strands share one material; it is reached through the mesh ref so frames never mutate memoized state.
-    const strand = useRef<THREE.Mesh<THREE.TubeGeometry, THREE.ShaderMaterial>>(null);
+    const strandRef = useRef<THREE.Mesh<THREE.TubeGeometry, THREE.ShaderMaterial>>(null);
+    const glassRef = useRef<THREE.Mesh<THREE.LatheGeometry, THREE.ShaderMaterial>>(null);
+    const spineRef = useRef<THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial>>(null);
+    const motesRef = useRef<THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>>(null);
+    const haloRef = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>>(null);
+    const telemetryRingRef = useRef<THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>>(null);
+    const innerLightRef = useRef<THREE.PointLight>(null);
+    const energySmoothed = useRef(0.18);
+
     const parts = useMemo(() => {
         const shellGeo = new THREE.LatheGeometry(bulbProfile(), 96);
-        const strandGeos = [0, Math.PI].map((p) => new THREE.TubeGeometry(helixCurve(p), 320, 0.028, 12, false));
+        shellGeo.computeVertexNormals();
+
+        const glassShaderMat = new THREE.ShaderMaterial({
+            vertexShader: GLASS_VERT,
+            fragmentShader: GLASS_FRAG,
+            uniforms: {
+                uEnergy: { value: 0.18 },
+                uShock: { value: -1 },
+                uGreen: { value: GREEN },
+                uBlue: { value: BLUE },
+                uCobalt: { value: COBALT },
+            },
+            transparent: true,
+            depthWrite: false,
+            side: THREE.FrontSide,
+        });
+
+        // Subtle thick inner bevel collar where glass seals into the anodized flange
+        const glassLipGeo = new THREE.TorusGeometry(0.455, 0.022, 16, 72);
+        const glassLipMat = new THREE.MeshPhysicalMaterial({
+            color: "#dcecff",
+            metalness: 0.05,
+            roughness: 0.08,
+            clearcoat: 1,
+            clearcoatRoughness: 0.04,
+            envMapIntensity: 2.0,
+            transparent: true,
+            opacity: 0.42,
+        });
+
+        // Twin double-helix curves + tube geometry
+        const curveA = helixCurve(0);
+        const curveB = helixCurve(Math.PI);
+        const strandGeos = [curveA, curveB].map((c) => new THREE.TubeGeometry(c, 320, 0.032, 14, false));
         const strandMat = new THREE.ShaderMaterial({
-            vertexShader: VERT,
-            fragmentShader: FRAG,
-            uniforms: { uTime: { value: 0 }, uShock: { value: -1 }, uGreen: { value: GREEN }, uBlue: { value: BLUE } },
+            vertexShader: FILAMENT_VERT,
+            fragmentShader: FILAMENT_FRAG,
+            uniforms: {
+                uTime: { value: 0 },
+                uShock: { value: -1 },
+                uEnergy: { value: 0.18 },
+                uGreen: { value: GREEN },
+                uBlue: { value: BLUE },
+                uCobalt: { value: COBALT },
+            },
             toneMapped: false,
         });
-        // Rungs between the strands, as one instanced mesh.
-        const rungGeo = new THREE.CylinderGeometry(0.008, 0.008, HELIX_R * 2, 6);
-        const rungMat = new THREE.MeshBasicMaterial({ color: COBALT, transparent: true, opacity: 0.55, toneMapped: false });
-        const rungCount = 18;
-        const rungs = new THREE.InstancedMesh(rungGeo, rungMat, rungCount);
+
+        // Base-pair rung bridges + exact-seated end-node socket spheres
+        const rungGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 1, 8);
+        const rungMat = new THREE.MeshBasicMaterial({ color: "#2989ff", transparent: true, opacity: 0.68, toneMapped: false });
+        const rungs = new THREE.InstancedMesh(rungGeo, rungMat, RUNG_COUNT);
+
+        const nodeGeo = new THREE.SphereGeometry(0.024, 12, 10);
+        const nodeMat = new THREE.MeshBasicMaterial({ color: "#00f08c", toneMapped: false });
+        const nodes = new THREE.InstancedMesh(nodeGeo, nodeMat, RUNG_COUNT * 2);
+
         const m = new THREE.Matrix4();
         const q = new THREE.Quaternion();
-        for (let i = 0; i < rungCount; i++) {
-            const t = (i + 0.5) / rungCount;
-            const a = t * TURNS * Math.PI * 2;
-            q.setFromEuler(new THREE.Euler(0, -a, Math.PI / 2));
-            m.compose(new THREE.Vector3(0, HELIX_BOTTOM + t * (HELIX_TOP - HELIX_BOTTOM), 0), q, new THREE.Vector3(1, 1, 1));
+        const identQ = new THREE.Quaternion();
+        const unitScale = new THREE.Vector3(1, 1, 1);
+        const up = new THREE.Vector3(0, 1, 0);
+        const dir = new THREE.Vector3();
+        const mid = new THREE.Vector3();
+        const scale = new THREE.Vector3();
+
+        for (let i = 0; i < RUNG_COUNT; i++) {
+            const t = (i + 0.5) / RUNG_COUNT;
+            const a = curveA.getPoint(t);
+            const b = curveB.getPoint(t);
+            dir.subVectors(b, a);
+            const len = dir.length();
+            mid.addVectors(a, b).multiplyScalar(0.5);
+            q.setFromUnitVectors(up, dir.normalize());
+            scale.set(1, len, 1);
+            m.compose(mid, q, scale);
             rungs.setMatrixAt(i, m);
+
+            m.compose(a, identQ, unitScale);
+            nodes.setMatrixAt(i * 2, m);
+            m.compose(b, identQ, unitScale);
+            nodes.setMatrixAt(i * 2 + 1, m);
         }
-        const carbon = carbonTexture();
-        const baseGeo = new THREE.CylinderGeometry(0.47, 0.36, 0.5, 64, 1);
-        const baseMat = new THREE.MeshStandardMaterial({ color: "#0b1426", metalness: 0.85, roughness: 0.55, roughnessMap: carbon });
-        const ringGeo = new THREE.TorusGeometry(0.5, 0.018, 12, 96);
-        const ringMat = new THREE.MeshBasicMaterial({ color: VERMILION, toneMapped: false });
-        return { shellGeo, strandGeos, strandMat, rungs, rungGeo, rungMat, carbon, baseGeo, baseMat, ringGeo, ringMat };
+        rungs.instanceMatrix.needsUpdate = true;
+        nodes.instanceMatrix.needsUpdate = true;
+
+        // Inner axial plasma spine
+        const spineGeo = new THREE.CylinderGeometry(0.11, 0.14, HELIX_TOP - HELIX_BOTTOM + 0.16, 28, 1, true);
+        const spineMat = new THREE.ShaderMaterial({
+            vertexShader: SPINE_VERT,
+            fragmentShader: SPINE_FRAG,
+            uniforms: {
+                uTime: { value: 0 },
+                uEnergy: { value: 0.18 },
+                uShock: { value: -1 },
+                uGreen: { value: GREEN },
+                uBlue: { value: BLUE },
+            },
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide,
+        });
+
+        // Alpha-safe volumetric halo behind helix core
+        const haloGeo = new THREE.PlaneGeometry(2.35, 2.5);
+        const haloMat = new THREE.ShaderMaterial({
+            vertexShader: HALO_VERT,
+            fragmentShader: HALO_FRAG,
+            uniforms: {
+                uEnergy: { value: 0.18 },
+                uShock: { value: -1 },
+                uGreen: { value: GREEN },
+                uBlue: { value: BLUE },
+            },
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        });
+
+        // Internal cathode mounting stem & ceramic insulator so strands ground physically into the base
+        const stemGeo = new THREE.CylinderGeometry(0.18, 0.24, 0.28, 32);
+        const stemMat = new THREE.MeshStandardMaterial({ color: "#101a2e", metalness: 0.85, roughness: 0.34 });
+        const leadA = curveA.getPoint(0);
+        const leadB = curveB.getPoint(0);
+        const leadPinGeo = new THREE.CylinderGeometry(0.022, 0.028, 0.34, 12);
+        const leadPinMat = new THREE.MeshStandardMaterial({ color: "#4e6485", metalness: 0.94, roughness: 0.22 });
+
+        // Top crown filament cap ring tying the top of the strands optically
+        const crownRingGeo = new THREE.TorusGeometry(HELIX_R * 0.78, 0.011, 10, 48);
+        const crownRingMat = new THREE.MeshStandardMaterial({ color: "#2989ff", metalness: 0.9, roughness: 0.25 });
+
+        // Deterministic ionized motes orbiting inside the vacuum bulb
+        const rand = seededRandom(hashString("syntinuum-motes-v55"));
+        const mPos = new Float32Array(MOTE_COUNT * 3);
+        const mSeed = new Float32Array(MOTE_COUNT);
+        const mRad = new Float32Array(MOTE_COUNT);
+        const mSpd = new Float32Array(MOTE_COUNT);
+        for (let i = 0; i < MOTE_COUNT; i++) {
+            mPos[i * 3] = 0;
+            mPos[i * 3 + 1] = -0.68 + rand() * 1.85;
+            mPos[i * 3 + 2] = 0;
+            mSeed[i] = rand();
+            mRad[i] = 0.08 + rand() * 0.56;
+            mSpd[i] = (rand() > 0.5 ? 1 : -1) * (0.14 + rand() * 0.34);
+        }
+        const motesGeo = new THREE.BufferGeometry();
+        motesGeo.setAttribute("position", new THREE.BufferAttribute(mPos, 3));
+        motesGeo.setAttribute("aSeed", new THREE.BufferAttribute(mSeed, 1));
+        motesGeo.setAttribute("aRadius", new THREE.BufferAttribute(mRad, 1));
+        motesGeo.setAttribute("aSpeed", new THREE.BufferAttribute(mSpd, 1));
+        const motesMat = new THREE.ShaderMaterial({
+            vertexShader: MOTE_VERT,
+            fragmentShader: MOTE_FRAG,
+            uniforms: {
+                uTime: { value: 0 },
+                uEnergy: { value: 0.18 },
+                uShock: { value: -1 },
+                uPixelRatio: { value: Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 2) },
+                uGreen: { value: GREEN },
+                uBlue: { value: BLUE },
+            },
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        });
+
+        // Multi-stage machined forged-carbon base
+        const carbonMaps = makeCarbonMaps();
+        const baseGeo = new THREE.LatheGeometry(baseProfile(), 72);
+        baseGeo.computeVertexNormals();
+        const baseMat = new THREE.MeshStandardMaterial({
+            color: "#0e1a30",
+            metalness: 0.88,
+            roughness: 0.52,
+            roughnessMap: carbonMaps.roughnessMap,
+            bumpMap: carbonMaps.bumpMap,
+            bumpScale: 0.015,
+        });
+
+        // Solid vermilion calibration ring seated tightly in the recessed groove (NEVER blended/blurred)
+        const vermilionRingGeo = new THREE.TorusGeometry(0.478, 0.022, 16, 96);
+        const vermilionRingMat = new THREE.MeshBasicMaterial({ color: VERMILION, toneMapped: false });
+
+        // Machined micro-index dial ticks on the flange above the vermilion groove
+        const tickGeo = new THREE.BoxGeometry(0.008, 0.042, 0.014);
+        const tickMat = new THREE.MeshStandardMaterial({ color: "#8fa8cc", metalness: 0.9, roughness: 0.25 });
+        const ticks = new THREE.InstancedMesh(tickGeo, tickMat, TICK_COUNT);
+        for (let i = 0; i < TICK_COUNT; i++) {
+            const a = (i / TICK_COUNT) * Math.PI * 2;
+            const r = 0.517;
+            q.setFromEuler(new THREE.Euler(0, -a + Math.PI / 2, 0));
+            const tall = i % 6 === 0 ? 1.4 : 0.8;
+            m.compose(new THREE.Vector3(Math.cos(a) * r, -0.915, Math.sin(a) * r), q, new THREE.Vector3(1, tall, 1));
+            ticks.setMatrixAt(i, m);
+        }
+        ticks.instanceMatrix.needsUpdate = true;
+
+        // 16 instanced radial anodized heatsink fins around the cooling barrel
+        const finGeo = new THREE.BoxGeometry(0.022, 0.20, 0.068);
+        const finMat = new THREE.MeshStandardMaterial({ color: "#152544", metalness: 0.92, roughness: 0.3 });
+        const fins = new THREE.InstancedMesh(finGeo, finMat, FIN_COUNT);
+        for (let i = 0; i < FIN_COUNT; i++) {
+            const a = (i / FIN_COUNT) * Math.PI * 2;
+            const r = 0.448;
+            q.setFromEuler(new THREE.Euler(0, -a + Math.PI / 2, 0));
+            m.compose(new THREE.Vector3(Math.cos(a) * r, -1.215, Math.sin(a) * r), q, new THREE.Vector3(1, 1, 1));
+            fins.setMatrixAt(i, m);
+        }
+        fins.instanceMatrix.needsUpdate = true;
+
+        // Subtle recessed lower bio-electric telemetry ring
+        const telRingGeo = new THREE.TorusGeometry(0.36, 0.008, 10, 72);
+        const telRingMat = new THREE.MeshBasicMaterial({ color: "#00f08c", transparent: true, opacity: 0.55, toneMapped: false });
+
+        return {
+            shellGeo,
+            glassShaderMat,
+            glassLipGeo,
+            glassLipMat,
+            strandGeos,
+            strandMat,
+            rungs,
+            rungGeo,
+            rungMat,
+            nodes,
+            nodeGeo,
+            nodeMat,
+            spineGeo,
+            spineMat,
+            haloGeo,
+            haloMat,
+            stemGeo,
+            stemMat,
+            leadPinGeo,
+            leadPinMat,
+            leadA,
+            leadB,
+            crownRingGeo,
+            crownRingMat,
+            motesGeo,
+            motesMat,
+            baseGeo,
+            baseMat,
+            carbonMaps,
+            vermilionRingGeo,
+            vermilionRingMat,
+            ticks,
+            tickGeo,
+            tickMat,
+            fins,
+            finGeo,
+            finMat,
+            telRingGeo,
+            telRingMat,
+        };
     }, []);
 
     useEffect(
         () => () => {
             const p = parts;
-            [p.shellGeo, ...p.strandGeos, p.rungGeo, p.baseGeo, p.ringGeo].forEach((g) => g.dispose());
-            [p.strandMat, p.rungMat, p.baseMat, p.ringMat].forEach((mat) => mat.dispose());
-            p.carbon.dispose();
+            [
+                p.shellGeo,
+                p.glassLipGeo,
+                ...p.strandGeos,
+                p.rungGeo,
+                p.nodeGeo,
+                p.spineGeo,
+                p.haloGeo,
+                p.stemGeo,
+                p.leadPinGeo,
+                p.crownRingGeo,
+                p.motesGeo,
+                p.baseGeo,
+                p.vermilionRingGeo,
+                p.tickGeo,
+                p.finGeo,
+                p.telRingGeo,
+            ].forEach((g) => g.dispose());
+            [
+                p.glassShaderMat,
+                p.glassLipMat,
+                p.strandMat,
+                p.rungMat,
+                p.nodeMat,
+                p.spineMat,
+                p.haloMat,
+                p.stemMat,
+                p.leadPinMat,
+                p.crownRingMat,
+                p.motesMat,
+                p.baseMat,
+                p.vermilionRingMat,
+                p.tickMat,
+                p.finMat,
+                p.telRingMat,
+            ].forEach((mat) => mat.dispose());
+            p.carbonMaps.roughnessMap.dispose();
+            p.carbonMaps.bumpMap.dispose();
             p.rungs.dispose();
+            p.nodes.dispose();
+            p.ticks.dispose();
+            p.fins.dispose();
         },
         [parts],
     );
 
     useFrame((state, delta) => {
         const g = group.current;
-        const uniforms = strand.current?.material.uniforms;
-        if (!g || !uniforms) return;
+        if (!g) return;
         const t = state.clock.elapsedTime;
-        uniforms.uTime.value = t;
+        const dt = Math.min(delta, 0.05);
+
+        // Read live deterministic playback envelope (no CORS, zero React re-renders)
+        const audio = audioStore.getState();
+        const isPlaying = audio.status === "playing";
+        const slug = audio.episode?.slug ?? "syntinuum-idle";
+        const env = getEnvelope(isPlaying ? audio.currentTime : t, isPlaying, slug);
+        energySmoothed.current = THREE.MathUtils.damp(energySmoothed.current, isPlaying ? env.level : 0.16 + env.bass * 0.08, 6, dt);
+        const e = energySmoothed.current;
+
         const since = performance.now() - heroSignal.shockAt;
-        uniforms.uShock.value = since >= 0 && since < SHOCK_MS ? since / SHOCK_MS : -1;
-        // Idle spin plus the scroll dolly: 180 degrees and a push toward the camera through the pin.
+        const shock = since >= 0 && since < SHOCK_MS ? since / SHOCK_MS : -1;
+
+        const uStrand = strandRef.current?.material.uniforms;
+        if (uStrand) {
+            uStrand.uTime.value = t;
+            uStrand.uShock.value = shock;
+            uStrand.uEnergy.value = e;
+        }
+        const uGlass = glassRef.current?.material.uniforms;
+        if (uGlass) {
+            uGlass.uShock.value = shock;
+            uGlass.uEnergy.value = e;
+        }
+        const uSpine = spineRef.current?.material.uniforms;
+        if (uSpine) {
+            uSpine.uTime.value = t;
+            uSpine.uShock.value = shock;
+            uSpine.uEnergy.value = e;
+        }
+        const uMotes = motesRef.current?.material.uniforms;
+        if (uMotes) {
+            uMotes.uTime.value = t;
+            uMotes.uShock.value = shock;
+            uMotes.uEnergy.value = e;
+            uMotes.uPixelRatio.value = state.gl.getPixelRatio();
+        }
+        const uHalo = haloRef.current?.material.uniforms;
+        if (uHalo) {
+            uHalo.uEnergy.value = e;
+            uHalo.uShock.value = shock;
+        }
+        if (telemetryRingRef.current) {
+            telemetryRingRef.current.material.opacity = isPlaying ? 0.55 + e * 0.45 : 0.35 + 0.15 * Math.sin(t * 2.0);
+        }
+        if (innerLightRef.current) {
+            innerLightRef.current.intensity = 2.4 + e * 2.8 + (shock >= 0 ? 3.5 * Math.sin(shock * Math.PI) : 0);
+        }
+
+        // Idle spin + audio cadence + scroll dolly (180° turn + camera push through the pin)
         const d = heroSignal.dolly;
-        g.rotation.y = t * 0.18 + d * Math.PI;
-        g.position.z = THREE.MathUtils.damp(g.position.z, d * 1.6, 6, delta);
-        // Lean toward the pointer.
-        g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -state.pointer.y * 0.12, 4, delta);
-        g.rotation.z = THREE.MathUtils.damp(g.rotation.z, -state.pointer.x * 0.08, 4, delta);
+        const recoil = shock >= 0 ? Math.sin(shock * Math.PI) * 0.14 : 0;
+        g.rotation.y = t * (0.20 + (isPlaying ? 0.08 : 0)) + d * Math.PI;
+        g.position.z = THREE.MathUtils.damp(g.position.z, d * 1.45 - recoil, 6, dt);
+        g.position.y = THREE.MathUtils.damp(g.position.y, 0.08 + Math.sin(t * 0.9) * 0.032, 4, dt);
+        // Subtle tactile lean toward pointer
+        g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -state.pointer.y * 0.11, 4.5, dt);
+        g.rotation.z = THREE.MathUtils.damp(g.rotation.z, -state.pointer.x * 0.08, 4.5, dt);
     });
 
     return (
-        <group ref={group} position={[0, 0.05, 0]}>
-            <mesh geometry={parts.shellGeo}>
-                <meshPhysicalMaterial
-                    color="#dfe9ff"
-                    transmission={1}
-                    roughness={0.08}
-                    thickness={0.6}
-                    ior={1.45}
-                    attenuationColor={COBALT}
-                    attenuationDistance={2.4}
-                    clearcoat={1}
-                    clearcoatRoughness={0.1}
-                    envMapIntensity={1.4}
-                    transparent
-                    side={THREE.DoubleSide}
-                />
-            </mesh>
+        <group ref={group} position={[0, 0.08, 0]} scale={0.96}>
+            {/* Volumetric bio-electric halo behind the helix core */}
+            <mesh ref={haloRef} geometry={parts.haloGeo} material={parts.haloMat} position={[0, 0.24, -0.35]} />
+
+            {/* Internal cathode insulator core & lead rods */}
+            <mesh geometry={parts.stemGeo} material={parts.stemMat} position={[0, -0.78, 0]} />
+            <mesh geometry={parts.leadPinGeo} material={parts.leadPinMat} position={[parts.leadA.x * 0.85, -0.66, parts.leadA.z * 0.85]} />
+            <mesh geometry={parts.leadPinGeo} material={parts.leadPinMat} position={[parts.leadB.x * 0.85, -0.66, parts.leadB.z * 0.85]} />
+            <mesh geometry={parts.crownRingGeo} material={parts.crownRingMat} position={[0, HELIX_TOP, 0]} rotation={[Math.PI / 2, 0, 0]} />
+
+            {/* Inner axial plasma spine */}
+            <mesh ref={spineRef} geometry={parts.spineGeo} material={parts.spineMat} position={[0, (HELIX_TOP + HELIX_BOTTOM) / 2, 0]} />
+
+            {/* Twin double-helix bio-electric filaments */}
             {parts.strandGeos.map((geo, i) => (
-                <mesh key={i} ref={i === 0 ? strand : undefined} geometry={geo} material={parts.strandMat} />
+                <mesh key={i} ref={i === 0 ? strandRef : undefined} geometry={geo} material={parts.strandMat} />
             ))}
             <primitive object={parts.rungs} />
-            <mesh geometry={parts.baseGeo} material={parts.baseMat} position={[0, -1.25, 0]} />
-            <mesh geometry={parts.ringGeo} material={parts.ringMat} position={[0, -0.98, 0]} rotation={[Math.PI / 2, 0, 0]} />
-            <pointLight position={[0, 0.2, 0]} color={GREEN} intensity={2.5} distance={3} />
+            <primitive object={parts.nodes} />
+
+            {/* Orbiting ionized vacuum motes */}
+            <points ref={motesRef} geometry={parts.motesGeo} material={parts.motesMat} />
+
+            {/* Multi-stage machined forged-carbon broadcast base */}
+            <mesh geometry={parts.baseGeo} material={parts.baseMat} />
+            <primitive object={parts.ticks} />
+            <primitive object={parts.fins} />
+            <mesh geometry={parts.vermilionRingGeo} material={parts.vermilionRingMat} position={[0, -1.03, 0]} rotation={[Math.PI / 2, 0, 0]} />
+            <mesh ref={telemetryRingRef} geometry={parts.telRingGeo} material={parts.telRingMat} position={[0, -1.39, 0]} rotation={[Math.PI / 2, 0, 0]} />
+
+            {/* Thick glass seal lip + outer optical borosilicate envelope */}
+            <mesh geometry={parts.glassLipGeo} material={parts.glassLipMat} position={[0, NECK_DATUM_Y + 0.012, 0]} rotation={[Math.PI / 2, 0, 0]} />
+            <mesh ref={glassRef} geometry={parts.shellGeo} material={parts.glassShaderMat} renderOrder={2} />
+
+            {/* Calibrated internal filament bounce illuminating the machined collar */}
+            <pointLight ref={innerLightRef} position={[0, 0.1, 0]} color={GREEN} intensity={2.6} distance={4.5} decay={2} />
+            <pointLight position={[0, -0.55, 0.25]} color={BLUE} intensity={1.8} distance={3.5} decay={2} />
         </group>
     );
 }
 
-export default function HelixCanvas({ onReady }: { onReady?: () => void }) {
+export default function HelixCanvas({
+    onReady,
+    onContextLost,
+    onContextRestored,
+}: {
+    onReady?: () => void;
+    onContextLost?: () => void;
+    onContextRestored?: () => void;
+}) {
     const wrap = useRef<HTMLDivElement>(null);
+    const canvasElRef = useRef<HTMLCanvasElement | null>(null);
     const [active, setActive] = useState(true);
+    const callbacksRef = useRef({ onReady, onContextLost, onContextRestored });
+    useEffect(() => {
+        callbacksRef.current = { onReady, onContextLost, onContextRestored };
+    }, [onReady, onContextLost, onContextRestored]);
 
     // Render only while on screen and while the tab is visible.
     useEffect(() => {
@@ -247,22 +857,59 @@ export default function HelixCanvas({ onReady }: { onReady?: () => void }) {
         };
     }, []);
 
+    // Cleanly detach WebGL context listeners on unmount so nothing leaks.
+    const cleanupCtxRef = useRef<(() => void) | null>(null);
+    useEffect(() => () => {
+        cleanupCtxRef.current?.();
+        cleanupCtxRef.current = null;
+        canvasElRef.current = null;
+    }, []);
+
     return (
         <div ref={wrap} className="absolute inset-0">
             <Canvas
                 frameloop={active ? "always" : "never"}
-                dpr={[1, 1.75]}
-                camera={{ position: [0, 0, 5.4], fov: 34 }}
-                gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-                onCreated={() => requestAnimationFrame(() => onReady?.())}
+                dpr={[1, 2]}
+                camera={{ position: [0, -0.1, 5.25], fov: 34 }}
+                gl={{
+                    antialias: true,
+                    alpha: true,
+                    powerPreference: "high-performance",
+                    toneMapping: THREE.ACESFilmicToneMapping,
+                    toneMappingExposure: 1.12,
+                }}
+                onCreated={({ gl }) => {
+                    cleanupCtxRef.current?.();
+                    const canvas = gl.domElement;
+                    canvasElRef.current = canvas;
+                    const onLost = (e: Event) => {
+                        e.preventDefault();
+                        callbacksRef.current.onContextLost?.();
+                    };
+                    const onRestored = () => {
+                        callbacksRef.current.onContextRestored?.();
+                    };
+                    canvas.addEventListener("webglcontextlost", onLost, false);
+                    canvas.addEventListener("webglcontextrestored", onRestored, false);
+                    cleanupCtxRef.current = () => {
+                        canvas.removeEventListener("webglcontextlost", onLost, false);
+                        canvas.removeEventListener("webglcontextrestored", onRestored, false);
+                    };
+                    requestAnimationFrame(() => callbacksRef.current.onReady?.());
+                }}
                 aria-hidden
             >
+                {/* Studio broadcast softbox rig: crisp grazing reflections on dark carbon + glass */}
                 <Environment resolution={256} frames={1}>
-                    <Lightformer form="rect" color={COBALT} intensity={4} position={[-4, 0.5, 1]} rotation-y={Math.PI / 2} scale={[3, 6, 1]} />
-                    <Lightformer form="rect" color="#00f08c" intensity={3} position={[4, 0, 0.5]} rotation-y={-Math.PI / 2} scale={[2, 6, 1]} />
-                    <Lightformer form="ring" color="#f3f7ff" intensity={1.2} position={[0, 4, 2]} scale={2} />
+                    <Lightformer form="rect" color="#2989ff" intensity={5.5} position={[-4.5, 0.8, 1.5]} rotation-y={Math.PI / 2} scale={[2.6, 7, 1]} />
+                    <Lightformer form="rect" color="#00f08c" intensity={4.2} position={[4.5, 0.3, 1.2]} rotation-y={-Math.PI / 2} scale={[2.2, 6.5, 1]} />
+                    <Lightformer form="ring" color="#f3f7ff" intensity={2.2} position={[0, 4.5, 2.2]} rotation-x={Math.PI / 2} scale={2.8} />
+                    <Lightformer form="rect" color="#f3f7ff" intensity={1.8} position={[-1.8, -1.6, 4.0]} scale={[3, 0.4, 1]} />
+                    <Lightformer form="rect" color="#0b152a" intensity={0.4} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[10, 10, 1]} />
                 </Environment>
-                <ambientLight intensity={0.15} />
+                <ambientLight intensity={0.18} color="#8aa8d8" />
+                <directionalLight position={[-3.5, 3, 4]} intensity={1.25} color="#a9cbff" />
+                <directionalLight position={[4, 0.5, -2]} intensity={0.95} color="#00f08c" />
                 <Sculpture />
             </Canvas>
         </div>

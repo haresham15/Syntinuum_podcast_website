@@ -7,9 +7,9 @@ import { useScroll } from "@/lib/scroll/store";
 
 /** Card widths. Mobile widths leave more than 15% of the screen for the next card's peek. */
 const WIDTH = {
-    flagship: "w-[68vw] sm:w-[420px] lg:w-[520px]",
-    deck: "w-[64vw] sm:w-[300px] lg:w-[340px]",
-    coverflow: "w-[56vw] sm:w-[280px] lg:w-[300px]",
+    flagship: "w-[80vw] sm:w-[440px] lg:w-[490px]",
+    deck: "w-[74vw] sm:w-[320px] lg:w-[360px]",
+    coverflow: "w-[66vw] sm:w-[320px] lg:w-[360px]",
     clip: "w-[44vw] sm:w-[200px] lg:w-[220px]",
 } as const;
 
@@ -177,7 +177,7 @@ export default function KineticCarousel({
                     cover ? "py-8 [perspective:1100px]" : "bleed-right [perspective:1400px]",
                 )}
             >
-                <div id={trackId} className={clsx("flex touch-pan-y", cover ? "gap-2 px-[22vw] [transform-style:preserve-3d] in-data-ready:px-0" : "gap-4 pr-6 lg:gap-6")}>
+                <div id={trackId} className={clsx("flex items-stretch touch-pan-y", cover ? "gap-2 px-[22vw] [transform-style:preserve-3d] in-data-ready:px-0" : "gap-4 pr-6 lg:gap-6")}>
                     {slides.map((slide, i) => (
                         <div
                             key={i}

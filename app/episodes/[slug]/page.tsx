@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { getEpisodeById, getAllEpisodes, getRelatedEpisodes, toPlayerEpisode } from "@/lib/episodes";
-import { youtubeUrlFor } from "@/lib/content/platforms";
+import { X_HANDLE, youtubeUrlFor } from "@/lib/content/platforms";
 import { episodeCode, formatReleaseDate, showNotesParagraphs, timecode } from "@/lib/episode-format";
 import KineticCarousel from "@/components/v5/KineticCarousel";
 import EpisodeJsonLd from "@/components/seo/EpisodeJsonLd";
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
             title: `${episode.title} | Syntinuum Podcast`,
             description: episode.summary,
             images: [image],
-            creator: "@AdaptPodcastCo",
+            creator: X_HANDLE,
         },
     };
 }

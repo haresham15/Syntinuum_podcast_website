@@ -146,7 +146,7 @@ export default function ArchiveViews({
                             return (
                                 <KineticCarousel key={`${s.season}:${filterKey}`} label={`${s.label} episodes`} heading={heading}>
                                     {slugs.map((slug) => (
-                                        <div key={slug}>{cards[slug]}</div>
+                                        <div key={slug} className="h-full">{cards[slug]}</div>
                                     ))}
                                 </KineticCarousel>
                             );
@@ -157,7 +157,7 @@ export default function ArchiveViews({
                     (visible.length ? (
                         <KineticCarousel key={`cover:${filterKey}`} label="Archive coverflow" variant="coverflow">
                             {visible.map((i) => (
-                                <div key={i.slug}>{cards[i.slug]}</div>
+                                <div key={i.slug} className="h-full">{cards[i.slug]}</div>
                             ))}
                         </KineticCarousel>
                     ) : (

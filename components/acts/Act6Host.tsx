@@ -68,9 +68,14 @@ export default async function Act6Host() {
                                 <div aria-hidden className="absolute inset-0 bg-(--color-abyss)/25 mix-blend-multiply" />
                                 {/* Pointer spotlight (fine pointers, motion allowed). */}
                                 <div aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 [background:radial-gradient(180px_circle_at_var(--mx,50%)_var(--my,50%),color-mix(in_oklch,var(--color-ink)_16%,transparent),transparent_70%)] motion-safe:[@media(hover:hover)]:group-hover/vf:opacity-100" />
-                                {/* Viewfinder crosshair */}
-                                <span aria-hidden className="absolute top-1/2 left-1/2 h-6 w-px -translate-1/2 bg-(--color-ink)/50" />
-                                <span aria-hidden className="absolute top-1/2 left-1/2 h-px w-6 -translate-1/2 bg-(--color-ink)/50" />
+                                {/* Optical focus frame marks kept off the subject's face */}
+                                <span aria-hidden className="pointer-events-none absolute top-3 left-3 h-4 w-4 border-t border-l border-(--color-ink)/55" />
+                                <span aria-hidden className="pointer-events-none absolute top-3 right-3 h-4 w-4 border-t border-r border-(--color-ink)/55" />
+                                <span aria-hidden className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b border-l border-(--color-ink)/55" />
+                                <span aria-hidden className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 border-r border-b border-(--color-ink)/55" />
+                                <span aria-hidden className="telemetry pointer-events-none absolute top-3.5 left-9 text-[10px] tracking-[0.14em] text-(--color-ink)/75">
+                                    HOST_01 // REF
+                                </span>
                             </div>
                             <figcaption className="telemetry mt-3 space-y-1 text-caption text-(--text-muted)">
                                 {telemetry.map((t) => (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/content/platforms";
+import { SITE_URL, X_HANDLE } from "@/lib/content/platforms";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Syne, Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
         siteName: "Syntinuum Podcast",
         images: [
             {
-                url: "/icon.png",
+                url: "/api/og?title=SYNTINUUM&guest=Technology+%26+Innovation+Podcast+by+Haresh+Murugesan&code=ENDLESS+EVOLUTIONS",
                 width: 1200,
                 height: 630,
                 alt: "Syntinuum Podcast – Technology and Innovation Podcast by Haresh Murugesan",
@@ -93,8 +93,8 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "Syntinuum Podcast – Technology & Innovation | Endless Evolutions",
         description: "Explore emerging tech, AI, wearable technology, sustainable innovation, and the founders building the future. Listen free on Spotify, Apple Podcasts, YouTube, and more.",
-        images: ["/icon.png"],
-        creator: "@AdaptPodcastCo",
+        images: ["/api/og?title=SYNTINUUM&guest=Technology+%26+Innovation+Podcast+by+Haresh+Murugesan&code=ENDLESS+EVOLUTIONS"],
+        creator: X_HANDLE,
     },
     icons: {
         icon: "/icon.png",

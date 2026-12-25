@@ -214,11 +214,15 @@
   }
   &:hover img,
   &:focus-within img,
+  .group:hover & img,
+  .group:focus-within & img,
   [data-active] & img {
     filter: none;
   }
   &:hover::before,
   &:focus-within::before,
+  .group:hover &::before,
+  .group:focus-within &::before,
   [data-active] &::before {
     opacity: 0;
   }

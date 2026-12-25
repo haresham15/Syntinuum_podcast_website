@@ -23,7 +23,7 @@ export default async function Act1Hero() {
 
     return (
         <Act id="act-hero" label="Syntinuum podcast">
-            <HeroStage className="relative isolate flex min-h-[100svh] flex-col overflow-x-clip pt-24 pb-10 md:pt-28 md:pb-14">
+            <HeroStage className="relative isolate flex min-h-[100svh] flex-col overflow-x-clip pt-22 pb-8 md:pt-24 md:pb-10">
                 <div aria-hidden className="hero-glow pointer-events-none absolute inset-0 -z-10" />
 
                 <div className="page-container px-6 sm:px-10">
@@ -48,7 +48,7 @@ export default async function Act1Hero() {
                 </div>
 
                 <div className="page-container mt-10 grid flex-1 gap-10 px-6 sm:px-10 lg:mt-0 lg:grid-cols-12 lg:gap-8">
-                    <div data-hero="rise" className="flex flex-col justify-start gap-8 lg:col-span-7 lg:pt-6">
+                    <div data-hero="rise" className="flex flex-col justify-start gap-7 lg:col-span-6 lg:pt-12">
                         <p className="max-w-[46ch] border-l-2 border-(--structure-fill) pl-4 telemetry text-caption text-(--text-muted)">
                             <dfn className="text-(--text) not-italic">/sin-te-num/</dfn> • noun
                             <span className="mt-1 block text-(--text)">A continuous synthesis of innovation.</span>
@@ -70,8 +70,15 @@ export default async function Act1Hero() {
                                 EXPLORE SEASONS <span aria-hidden>↓</span>
                             </Link>
                         </div>
+                        <div aria-hidden className="hidden max-w-md pt-4 lg:block">
+                            <div className="ticks w-full" />
+                            <p className="telemetry mt-2 flex justify-between text-[11px] uppercase tracking-[0.12em] text-(--text-muted)">
+                                <span>FREQ // INNOVATION</span>
+                                <span>AUDIO + VIDEO DOSSIERS</span>
+                            </p>
+                        </div>
                     </div>
-                    <div className="lg:col-span-5 lg:pt-6">
+                    <div className="lg:col-span-6">
                         <HeroSculpture featured={featured} />
                     </div>
                 </div>

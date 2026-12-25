@@ -34,7 +34,7 @@ export default function Act4Spotlight() {
             </div>
             <KineticCarousel label="Season 3 episodes" variant="flagship" className="mt-10 md:mt-12">
                 {episodes.map((ep, i) => (
-                    <EpisodeCard key={ep.slug} episode={ep} priority={i === 0} preview />
+                    <EpisodeCard key={ep.slug} episode={ep} priority={i < 2} preview />
                 ))}
                 <PitchCard next={next} />
             </KineticCarousel>
