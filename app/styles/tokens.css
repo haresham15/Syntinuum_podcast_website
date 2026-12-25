@@ -1,13 +1,16 @@
 /*
- * Syntinuum v5 "Bio-Electric Broadcast" tokens. Three tiers:
+ * Syntinuum v5.6 "Bio-Teal Broadcast" tokens. Three tiers:
  *   primitive (raw palette, never used directly in components)
  *   semantic  (what a colour means: surface, text, structure, life, catalyst)
  *   component (chassis, HUD, rail, CTA)
  * Colours are OKLCH; the source hex sits in each comment. Governance lives in /CLAUDE.md.
  *
- * Role budget on any screen: canvas 60% · blue 20% · green 12% · vermilion 5% · ink/chrome 3%.
- * Separation law: green and blue may blend with each other (light, shaders, DNA energy);
- * vermilion is always solid and never part of a gradient.
+ * Blue (#0066FF) and green (#00F08C) are mixed in perceptual OKLCH space into a single
+ * unified bio-teal / seafoam-cyan signal ramp (all stops strictly in-gamut sRGB).
+ *
+ * Role budget on any screen: canvas 62% · bio-teal signal 30% · vermilion 5% · ink/chrome 3%.
+ * Separation law: teal shades may blend with each other (light, shaders, DNA energy);
+ * vermilion is always solid, sharp, and never part of a gradient or blur.
  */
 
 /* ---------- Tier 1: primitives ---------- */
@@ -18,14 +21,18 @@
   --color-abyss: oklch(12.96% 0.0274 261.69); /* #030712 canvas */
   --color-carbon: oklch(17.48% 0.0357 262.83); /* #081020 raised canvas */
   --color-chassis: oklch(16.09% 0.0341 262.80); /* #060D1C hardware surface */
-  --color-syn-blue: oklch(56.35% 0.2408 260.82); /* #0066FF structural light (fills, borders; 4.2:1 as text: not for text) */
-  --color-cobalt: oklch(63.90% 0.1958 256.35); /* #2989FF signal cobalt (text-safe blue, 5.9:1 on abyss) */
-  --color-syn-green: oklch(83.90% 0.2070 155.11); /* #00F08C living energy */
-  --color-bio: oklch(81.16% 0.1938 156.28); /* #10E58B bio-emerald */
+
+  /* Unified Bio-Teal Signal ramp (OKLCH mix of legacy blue + green; all in-gamut sRGB) */
+  --color-signal-deep: oklch(56.0% 0.095 206); /* #058490 structural fills, borders (4.52:1 on abyss) */
+  --color-signal-mid: oklch(68.0% 0.112 199); /* #04B2BC primary gradient anchor, beam base */
+  --color-signal: oklch(76.0% 0.130 193); /* #02CAC8 text-safe accent, rules, brackets (9.86:1 on abyss) */
+  --color-signal-bright: oklch(84.0% 0.145 186); /* #17E8D9 living peaks, italic serif, active tags (13.02:1 on abyss) */
+  --color-signal-core: oklch(90.0% 0.110 184); /* #80F6E6 3D filament hot core & specular edge (15.57:1 on abyss) */
+
   --color-vermilion: oklch(65.29% 0.2342 31.56); /* #FF3B1D catalyst: abyss ink on it (5.6:1); white fails (3.6:1) */
   --color-ink: oklch(97.54% 0.0115 264.51); /* #F3F7FF bright ink */
   --color-steel: oklch(68.62% 0.0471 261.10); /* #8A9BB8 muted ink, 7.1:1 on abyss */
-  --color-hairline: oklch(80.5% 0.075 254 / 0.16); /* rgba(148,197,255,.16) optical glass edge */
+  --color-hairline: oklch(82.0% 0.055 202 / 0.17); /* calibrated optical glass edge */
 
   /* Type scale */
   --text-hero: clamp(4rem, 12vw, 11.5rem);
@@ -61,24 +68,24 @@
   --text: var(--color-ink);
   --text-muted: var(--color-steel);
   --hairline: var(--color-hairline);
-  --structure: var(--color-cobalt); /* blue as text or 1px line */
-  --structure-fill: var(--color-syn-blue); /* blue as light, fills, beams */
-  --life: var(--color-syn-green);
+  --structure: var(--color-signal); /* text-safe teal accent or 1px structural line */
+  --structure-fill: var(--color-signal-deep); /* deep teal light, fills, washes */
+  --life: var(--color-signal-bright); /* bright seafoam-cyan living energy */
   --catalyst: var(--color-vermilion);
   --focus-ring: var(--color-ink);
 
   /* ---------- Tier 3: component ---------- */
   --chassis-bg: var(--color-chassis);
-  --chassis-border: oklch(63.90% 0.1958 256.35 / 0.28);
-  --chassis-bracket: oklch(63.90% 0.1958 256.35 / 0.75);
-  --hud-bg: oklch(12.96% 0.0274 261.69 / 0.58);
+  --chassis-border: oklch(76.0% 0.130 193 / 0.28);
+  --chassis-bracket: oklch(76.0% 0.130 193 / 0.78);
+  --hud-bg: oklch(12.96% 0.0274 261.69 / 0.62);
   --hud-rim: oklch(97.54% 0.0115 264.51 / 0.14);
   --rail-track: var(--color-hairline);
   --rail-fill: var(--color-vermilion);
   --cta-bg: var(--color-vermilion);
   --cta-ink: var(--color-abyss);
 
-  /* Back-compat names still read by v4 components; same meaning, v5 values. */
+  /* Back-compat names still read by earlier components; same meaning, v5.6 values. */
   --glass: var(--hud-bg);
   --glass-rim: var(--hud-rim);
 
@@ -87,7 +94,7 @@
 
 /* ---------- Surfaces (the only three container classes) ---------- */
 
-/* Anodized audio hardware: sharp corners, cobalt hairline, registration brackets, carbon weave. */
+/* Anodized audio hardware: sharp corners, teal hairline, registration brackets, carbon weave. */
 @utility surface-chassis {
   position: relative;
   border-radius: 2px;
@@ -129,8 +136,8 @@
   box-shadow:
     inset 0 1px 0 var(--hud-rim),
     inset 0 0 0 1px var(--hairline),
-    inset 0 1px 12px -6px oklch(83.90% 0.2070 155.11 / 0.35),
-    inset 0 1px 18px -10px oklch(56.35% 0.2408 260.82 / 0.5);
+    inset 0 1px 12px -6px oklch(84.0% 0.145 186 / 0.28),
+    inset 0 1px 18px -10px oklch(56.0% 0.095 206 / 0.40);
   @supports not (backdrop-filter: blur(1px)) {
     background: var(--surface-raised);
   }
@@ -165,7 +172,7 @@
   inherits: false;
 }
 
-/* 1px animated cobalt-to-green perimeter beam. Not a blur glow. */
+/* 1px animated bio-teal perimeter beam. Not a blur glow. */
 @utility perimeter-beam {
   &::before {
     content: "";
@@ -175,7 +182,7 @@
     pointer-events: none;
     padding: 1px;
     border-radius: inherit;
-    background: conic-gradient(from var(--beam-angle), var(--color-syn-blue), var(--color-syn-green) 25%, var(--color-syn-blue) 50%, transparent 62%, transparent 88%, var(--color-syn-blue));
+    background: conic-gradient(from var(--beam-angle), var(--color-signal-deep), var(--color-signal-bright) 25%, var(--color-signal-mid) 50%, transparent 62%, transparent 88%, var(--color-signal-deep));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -194,11 +201,11 @@
   }
 }
 
-/* Unified cover frame: cobalt duotone that lifts to full colour on hover, focus or active. */
+/* Unified cover frame: deep-teal duotone that lifts to full colour on hover, focus or active. */
 @utility cover-duotone {
   position: relative;
   & img {
-    filter: grayscale(1) contrast(1.15) brightness(0.85);
+    filter: grayscale(1) contrast(1.15) brightness(0.86);
     transition: filter 0.6s var(--ease-out-expo);
   }
   &::before {
@@ -207,9 +214,9 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: var(--color-syn-blue);
+    background: var(--color-signal-deep);
     mix-blend-mode: color;
-    opacity: 0.85;
+    opacity: 0.78;
     transition: opacity 0.6s var(--ease-out-expo);
   }
   &:hover img,

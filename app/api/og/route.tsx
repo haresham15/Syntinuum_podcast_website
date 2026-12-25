@@ -4,9 +4,9 @@ import { NextRequest } from 'next/server';
 export const runtime = 'edge';
 
 /**
- * Dynamic 1200x630 Open Graph card in the v5 "Bio-Electric Broadcast" system:
- * abyss canvas (#030712), carbon frame (#081020), cobalt structural hairlines (#2989FF / #0066FF),
- * living green accent (#00F08C), and a solid vermilion calibration bar (#FF3B1D, never blended).
+ * Dynamic 1200x630 Open Graph card in the v5.6 "Bio-Teal Broadcast" system:
+ * abyss canvas (#030712), carbon frame (#081020), unified bio-teal structural accents (#058490 / #02CAC8 / #17E8D9),
+ * and a solid vermilion calibration bar (#FF3B1D, never blended).
  */
 export async function GET(request: NextRequest) {
     try {
@@ -27,14 +27,14 @@ export async function GET(request: NextRequest) {
                         justifyContent: 'space-between',
                         backgroundColor: '#030712',
                         backgroundImage:
-                            'radial-gradient(circle at 86% 24%, rgba(0, 102, 255, 0.28) 0%, rgba(0, 102, 255, 0) 52%), radial-gradient(circle at 18% 82%, rgba(0, 240, 140, 0.14) 0%, rgba(0, 240, 140, 0) 48%)',
+                            'radial-gradient(circle at 86% 24%, rgba(5, 132, 144, 0.28) 0%, rgba(5, 132, 144, 0) 52%), radial-gradient(circle at 18% 82%, rgba(23, 232, 217, 0.14) 0%, rgba(23, 232, 217, 0) 48%)',
                         color: '#F3F7FF',
                         fontFamily: 'sans-serif',
                         padding: '56px 64px',
                         position: 'relative',
                     }}
                 >
-                    {/* Crisp cobalt perimeter frame */}
+                    {/* Crisp bio-teal perimeter frame */}
                     <div
                         style={{
                             position: 'absolute',
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
                             right: '28px',
                             bottom: '28px',
                             left: '28px',
-                            border: '1px solid rgba(41, 137, 255, 0.28)',
+                            border: '1px solid rgba(2, 202, 200, 0.28)',
                             display: 'flex',
                         }}
                     />
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
                                 style={{
                                     fontSize: 18,
                                     letterSpacing: '0.12em',
-                                    color: '#2989FF',
+                                    color: '#02CAC8',
                                 }}
                             >
                                 {'//'}
@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
                                 style={{
                                     fontSize: 18,
                                     letterSpacing: '0.14em',
-                                    color: '#00F08C',
+                                    color: '#17E8D9',
                                 }}
                             >
                                 ENDLESS EVOLUTIONS
@@ -135,7 +135,7 @@ export async function GET(request: NextRequest) {
                                     alignItems: 'center',
                                 }}
                             >
-                                <span style={{ color: '#00F08C' }}>{'>'}</span>
+                                <span style={{ color: '#17E8D9' }}>{'>'}</span>
                                 <span>{guest}</span>
                             </div>
                         ) : (

@@ -103,7 +103,7 @@ export default function Act7Curtain() {
             <PointerSpotlight className="mt-6 [container-type:inline-size] md:mt-10">
                 <p
                     aria-hidden
-                    className="curtain-mark select-none overflow-hidden bg-clip-text px-[1vw] pb-[0.1em] text-center font-display leading-[0.85] tracking-[-0.04em] whitespace-nowrap uppercase text-transparent [background-image:radial-gradient(28vw_circle_at_var(--mx,50%)_var(--my,40%),var(--color-syn-green),var(--color-syn-blue)_45%,transparent_72%),linear-gradient(var(--color-ink),var(--color-ink))]"
+                    className="curtain-mark select-none overflow-hidden bg-clip-text px-[1vw] pb-[0.1em] text-center font-display leading-[0.85] tracking-[-0.04em] whitespace-nowrap uppercase text-transparent [background-image:radial-gradient(28vw_circle_at_var(--mx,50%)_var(--my,40%),var(--color-signal-core),var(--color-signal)_34%,var(--color-signal-deep)_56%,transparent_76%),linear-gradient(var(--color-ink),var(--color-ink))]"
                     style={{ fontSize: "9.3cqi" }}
                 >
                     Syntinuum

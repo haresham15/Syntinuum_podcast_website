@@ -24,7 +24,6 @@ export default async function Act1Hero() {
     return (
         <Act id="act-hero" label="Syntinuum podcast">
             <HeroStage className="relative isolate flex min-h-[100svh] flex-col overflow-x-clip pt-22 pb-8 md:pt-24 md:pb-10">
-                <div aria-hidden className="hero-glow pointer-events-none absolute inset-0 -z-10" />
 
                 <div className="page-container px-6 sm:px-10">
                     <p className="telemetry flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-(--hairline) pb-3 text-caption text-(--text-muted)">

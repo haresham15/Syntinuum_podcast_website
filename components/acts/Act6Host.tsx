@@ -33,7 +33,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 /**
  * Act 6: The Architect (SOURCE_CODE.md). A 5/7 split dossier: the portrait in a chassis viewfinder
- * with a procedural dual-rim treatment (cobalt key from the left, green rim from the right) and the
+ * with a procedural bio-teal rim treatment (deep teal key from the left, bright seafoam rim from the right) and the
  * protocol telemetry; the manifesto, the two pillar modules and the facts on the right.
  * HostParallax drifts the columns at 0.88x / 1.10x; the viewfinder carries a pointer spotlight.
  */
@@ -62,9 +62,9 @@ export default async function Act6Host() {
                                     placeholder="blur"
                                     className="h-auto w-full object-cover grayscale contrast-125 brightness-90"
                                 />
-                                {/* Dual-rim light: cobalt key from the left, green rim from the right, both screened. */}
-                                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklch,var(--color-syn-blue)_70%,transparent),transparent_55%)] mix-blend-screen" />
-                                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(270deg,color-mix(in_oklch,var(--color-syn-green)_45%,transparent),transparent_40%)] mix-blend-screen" />
+                                {/* Editorial bio-teal rim key: deep teal fill left, bright seafoam edge right */}
+                                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklch,var(--color-signal-deep)_58%,transparent),transparent_55%)] mix-blend-screen" />
+                                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(270deg,color-mix(in_oklch,var(--color-signal-bright)_38%,transparent),transparent_40%)] mix-blend-screen" />
                                 <div aria-hidden className="absolute inset-0 bg-(--color-abyss)/25 mix-blend-multiply" />
                                 {/* Pointer spotlight (fine pointers, motion allowed). */}
                                 <div aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 [background:radial-gradient(180px_circle_at_var(--mx,50%)_var(--my,50%),color-mix(in_oklch,var(--color-ink)_16%,transparent),transparent_70%)] motion-safe:[@media(hover:hover)]:group-hover/vf:opacity-100" />

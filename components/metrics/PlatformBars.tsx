@@ -2,7 +2,7 @@ import type { PlatformShare } from "@/lib/content/metrics";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** Horizontal bars, one hue (cyan) with amber on the largest. Labels are direct; the table is the accessible twin. */
+/** Horizontal bars, unified bio-teal signal with solid vermilion on the largest. Labels are direct; the table is the accessible twin. */
 export default function PlatformBars({ data }: { data: PlatformShare[] }) {
     const max = Math.max(...data.map((d) => d.value));
     const total = data.reduce((s, d) => s + d.value, 0);
@@ -18,7 +18,7 @@ export default function PlatformBars({ data }: { data: PlatformShare[] }) {
                         <span className="font-mono text-sm tabular-nums text-(--text) sm:order-3 sm:text-right">{fmt(d.value)}</span>
                         <span className="col-span-2 block h-2.5 sm:order-2 sm:col-span-1">
                             <span
-                                className={`block h-full rounded-r-[4px] ${i === 0 ? "bg-vermilion" : "bg-cobalt"}`}
+                                className={`block h-full rounded-r-[2px] ${i === 0 ? "bg-vermilion" : "bg-(--structure)"}`}
                                 style={{ width: `max(3px, ${(d.value / max) * 100}%)` }}
                             />
                         </span>

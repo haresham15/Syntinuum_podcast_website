@@ -1,0 +1,3 @@
+{
+  "ignoreCommand": "printf '%s\\n' \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -qiF '[skip deploy]' && exit 0 || exit 1"
+}

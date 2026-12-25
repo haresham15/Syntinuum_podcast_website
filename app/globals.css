@@ -40,7 +40,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-syn-green);
+  background: var(--color-signal-bright);
   color: var(--color-abyss);
 }
 
@@ -156,13 +156,7 @@ html {
   scroll-padding-bottom: var(--deck-h, 0px);
 }
 
-/* Act 1 hero */
-.hero-glow {
-  background:
-    radial-gradient(55% 50% at 78% 42%, oklch(56.35% 0.2408 260.82 / 0.22), transparent 70%),
-    radial-gradient(35% 35% at 86% 70%, oklch(83.90% 0.2070 155.11 / 0.10), transparent 70%);
-  transition: opacity 0.6s ease;
-}
+/* Act 1 hero: flat matte darkroom canvas; light comes strictly from the 3D valve and type. */
 
 /* SplitText char masks (client navigations only): room for serif ascenders and the "y" descender */
 .hero-char-mask {
@@ -259,15 +253,15 @@ html {
   letter-spacing: var(--text-hero--letter-spacing);
 }
 
-/* Footer status pulse: green, slow, still under reduced motion. */
+/* Footer status pulse: bright bio-teal, slow, still under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   .pulse-dot {
     animation: pulse-dot 2.4s ease-in-out infinite;
   }
 }
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 oklch(83.90% 0.2070 155.11 / 0.5); }
-  50% { opacity: 0.7; box-shadow: 0 0 0 6px oklch(83.90% 0.2070 155.11 / 0); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 oklch(84.0% 0.145 186 / 0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px oklch(84.0% 0.145 186 / 0); }
 }
 
 /* Section titles: never let one long word (AUTHORITY, ARCHITECT) outgrow the title column. */

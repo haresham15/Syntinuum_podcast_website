@@ -32,16 +32,16 @@ function EraBulb() {
     const bulb = "M60 6 C63 6 65 9 67 14 C94 18 110 40 110 64 C110 82 99 94 91 103 C85 110 82 117 82 126 L38 126 C38 117 35 110 29 103 C21 94 10 82 10 64 C10 40 26 18 53 14 C55 9 57 6 60 6 Z";
     return (
         <svg aria-hidden viewBox="0 0 120 162" className="h-28 w-auto md:h-36">
-            <path d={bulb} fill="none" stroke="var(--color-cobalt)" strokeWidth="1" strokeDasharray="3 3" />
+            <path d={bulb} fill="none" stroke="var(--color-signal)" strokeWidth="1" strokeDasharray="3 3" />
             <g data-era-glass className="opacity-100 group-data-[mode=pin]/era:opacity-0">
-                <path d={bulb} fill="color-mix(in oklch, var(--color-syn-blue) 18%, transparent)" stroke="var(--color-syn-green)" strokeWidth="1.2" />
-                <path d="M50 32 C70 44 70 56 50 68 C30 80 30 92 50 104 M70 32 C50 44 50 56 70 68 C90 80 90 92 70 104" fill="none" stroke="var(--color-syn-green)" strokeWidth="1.4" />
-                <rect x="46" y="108" width="28" height="14" rx="1" fill="var(--color-carbon)" stroke="var(--color-cobalt)" strokeOpacity="0.6" />
+                <path d={bulb} fill="color-mix(in oklch, var(--color-signal-deep) 18%, transparent)" stroke="var(--color-signal-bright)" strokeWidth="1.2" />
+                <path d="M50 32 C70 44 70 56 50 68 C30 80 30 92 50 104 M70 32 C50 44 50 56 70 68 C90 80 90 92 70 104" fill="none" stroke="var(--color-signal-bright)" strokeWidth="1.4" />
+                <rect x="46" y="108" width="28" height="14" rx="1" fill="var(--color-carbon)" stroke="var(--color-signal)" strokeOpacity="0.6" />
             </g>
             {/* Machined base silhouette + solid vermilion calibration ring */}
-            <rect x="36" y="128" width="48" height="6" rx="0.5" fill="var(--color-carbon)" stroke="var(--color-cobalt)" strokeOpacity="0.45" />
+            <rect x="36" y="128" width="48" height="6" rx="0.5" fill="var(--color-carbon)" stroke="var(--color-signal)" strokeOpacity="0.45" />
             <rect x="35" y="135" width="50" height="3.5" fill="var(--color-vermilion)" />
-            <path d="M39 140 H81 L77 154 H43 Z" fill="var(--color-chassis)" stroke="var(--color-cobalt)" strokeOpacity="0.4" />
+            <path d="M39 140 H81 L77 154 H43 Z" fill="var(--color-chassis)" stroke="var(--color-signal)" strokeOpacity="0.4" />
         </svg>
     );
 }

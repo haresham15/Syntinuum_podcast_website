@@ -262,9 +262,9 @@ export default function Navbar({ latest }: { latest: PlayerEpisode }) {
                     >
                         Menu
                     </button>
-                    {/* Page progress: green into blue along the bottom edge. */}
+                    {/* Page progress: unified bio-teal ramp along the bottom edge. */}
                     <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-px overflow-hidden">
-                        <span ref={progressRef} className="block h-full origin-left bg-linear-to-r from-syn-green to-syn-blue" style={{ transform: 'scaleX(0)' }} />
+                        <span ref={progressRef} className="block h-full origin-left bg-linear-to-r from-signal-bright to-signal-deep" style={{ transform: 'scaleX(0)' }} />
                     </span>
                 </nav>
             </div>

@@ -1,4 +1,4 @@
-# Syntinuum site: design governance (v5 "Bio-Electric Broadcast")
+# Syntinuum site: design governance (v5.6 "Bio-Teal Broadcast")
 
 Read this before touching any component. `npm run validate` (run by `prebuild`) enforces the
 mechanical bans through `scripts/unslop-check.mjs`; the rest is on review.
@@ -10,14 +10,17 @@ component tokens in components (`--surface`, `--text`, `--structure`, `--life`, 
 ## Colour
 
 - Canvas is `abyss` #030712 / `carbon` #081020. Never flat #000, `bg-black` or `zinc-950`.
-- Blue (`syn-blue` #0066FF fills/beams, `cobalt` #2989FF text) is structure, about 20%.
-  #0066FF is 4.2:1 on abyss: never use it for text.
-- Green (`syn-green` #00F08C) is living energy: status pulses, waveform peaks, live/new badges, about 12%.
+- Unified bio-teal signal (OKLCH mix of legacy blue + green, all in-gamut sRGB), about 30%:
+  - `signal-deep` #058490 (`--structure-fill`): structural fills, borders, deep shader base (4.52:1 on abyss).
+  - `signal-mid` #04B2BC: primary gradient anchor, beam sweep.
+  - `signal` #02CAC8 (`--structure`): text-safe teal accent, 1px rules, brackets (9.86:1 on abyss).
+  - `signal-bright` #17E8D9 (`--life`): living peaks, status pulses, italic serif accent, active tags (13.02:1 on abyss).
+  - `signal-core` #80F6E6: 3D filament hot core and specular highlight only.
 - Vermilion (#FF3B1D) is the catalyst, about 5%: play buttons, playheads, episode index stamps, primary CTAs.
   Text on vermilion is abyss ink (5.6:1). White on vermilion fails (3.6:1).
-- Separation law: green and blue may blend with each other (light, shaders, DNA energy).
+- Separation law: teal ramp stops may blend with each other (light, shaders, DNA energy).
   Vermilion is always solid, sharp and never inside a gradient or blur.
-- Banned anywhere: purple, indigo, violet, fuchsia, pink, including gradient stops.
+- Banned anywhere: indigo, violet, purple, fuchsia, pink, including gradient stops (hues 225–345° in episode accents; 255–345° in runtime DOM audit).
 
 ## Type
 
@@ -28,7 +31,7 @@ component tokens in components (`--surface`, `--text`, `--structure`, `--life`, 
 
 ## Surfaces: every container is one of three
 
-- `surface-chassis`: hardware panel. 2px corners, cobalt hairline, registration brackets, carbon weave.
+- `surface-chassis`: hardware panel. 2px corners, teal hairline, registration brackets, carbon weave.
 - `surface-glass-hud`: liquid glass. **Only** the floating nav, the sticky audio deck and the active carousel overlay.
 - `surface-poster`: full-bleed artwork with a hard scrim, no inner padding box.
 

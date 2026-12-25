@@ -56,10 +56,10 @@ export default function HeroSculpture({ featured }: { featured: FeaturedTransmis
             <div className="relative min-h-[24rem] flex-1 sm:min-h-[27rem] lg:min-h-[25rem]">
                 {/* Subtle studio registration reticle (pure hairline corners, zero clutter) */}
                 <div aria-hidden className="pointer-events-none absolute inset-x-4 inset-y-1 hidden sm:block">
-                    <span className="absolute top-0 left-0 h-3 w-3 border-t border-l border-(--structure)/45" />
-                    <span className="absolute top-0 right-0 h-3 w-3 border-t border-r border-(--structure)/45" />
-                    <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-(--structure)/45" />
-                    <span className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-(--structure)/45" />
+                    <span className={`absolute top-0 left-0 h-3 w-3 border-t border-l transition-colors duration-300 ${pulsing ? "border-(--life)" : "border-(--structure)/55"}`} />
+                    <span className={`absolute top-0 right-0 h-3 w-3 border-t border-r transition-colors duration-300 ${pulsing ? "border-(--life)" : "border-(--structure)/55"}`} />
+                    <span className={`absolute bottom-0 left-0 h-3 w-3 border-b border-l transition-colors duration-300 ${pulsing ? "border-(--life)" : "border-(--structure)/55"}`} />
+                    <span className={`absolute bottom-0 right-0 h-3 w-3 border-b border-r transition-colors duration-300 ${pulsing ? "border-(--life)" : "border-(--structure)/55"}`} />
                     <span className="telemetry absolute top-1 left-4 text-[10px] tracking-[0.14em] text-(--text-muted)">
                         OPTIC_VALVE // 01
                     </span>
@@ -80,15 +80,7 @@ export default function HeroSculpture({ featured }: { featured: FeaturedTransmis
                     </span>
                 </div>
 
-                {/* Soft radial studio backdrop glow strictly blue/green (no vermilion) */}
-                <div
-                    aria-hidden
-                    className={`pointer-events-none absolute inset-[8%_14%_10%] rounded-full transition-opacity duration-500 ${pulsing ? "opacity-100" : "opacity-65"}`}
-                    style={{
-                        background:
-                            "radial-gradient(closest-side, color-mix(in oklch, var(--life) 14%, transparent), color-mix(in oklch, var(--structure-fill) 10%, transparent) 48%, transparent 78%)",
-                    }}
-                />
+                {/* Matte darkroom chamber: all illumination originates inside the 3D valve */}
 
                 <HelixPoster
                     className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${canvasReady ? "opacity-0" : "opacity-100"}`}

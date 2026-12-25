@@ -10,13 +10,14 @@ export const metadata: Metadata = { robots: { index: false } };
 
 // Source hex for each primitive in app/styles/tokens.css (the tokens themselves are OKLCH).
 const colors: { name: string; hex: string; role: string; fg: string }[] = [
-  { name: "abyss", hex: "#030712", role: "canvas 60%", fg: "var(--color-ink)" },
+  { name: "abyss", hex: "#030712", role: "canvas 62%", fg: "var(--color-ink)" },
   { name: "carbon", hex: "#081020", role: "raised canvas", fg: "var(--color-ink)" },
   { name: "chassis", hex: "#060D1C", role: "hardware surface", fg: "var(--color-ink)" },
-  { name: "syn-blue", hex: "#0066FF", role: "structure 20% (fills)", fg: "var(--color-ink)" },
-  { name: "cobalt", hex: "#2989FF", role: "structure (text-safe)", fg: "var(--color-abyss)" },
-  { name: "syn-green", hex: "#00F08C", role: "life 12%", fg: "var(--color-abyss)" },
-  { name: "bio", hex: "#10E58B", role: "life (alt)", fg: "var(--color-abyss)" },
+  { name: "signal-deep", hex: "#058490", role: "signal fills / borders", fg: "var(--color-ink)" },
+  { name: "signal-mid", hex: "#04B2BC", role: "signal gradient anchor", fg: "var(--color-abyss)" },
+  { name: "signal", hex: "#02CAC8", role: "structure (text-safe)", fg: "var(--color-abyss)" },
+  { name: "signal-bright", hex: "#17E8D9", role: "life / peaks", fg: "var(--color-abyss)" },
+  { name: "signal-core", hex: "#80F6E6", role: "3D hot core", fg: "var(--color-abyss)" },
   { name: "vermilion", hex: "#FF3B1D", role: "catalyst 5%", fg: "var(--color-abyss)" },
   { name: "ink", hex: "#F3F7FF", role: "type", fg: "var(--color-abyss)" },
   { name: "steel", hex: "#8A9BB8", role: "muted type", fg: "var(--color-abyss)" },
@@ -41,7 +42,7 @@ export default function DesignPage() {
         <div className="mx-auto max-w-6xl space-y-20">
           <header className="flex items-end justify-between border-b border-(--hairline) pb-6">
             <h1 className="font-display text-display-1">TOKENS</h1>
-            <p className="telemetry text-caption text-(--text-muted)">v5.0 // BIO-ELECTRIC · NOINDEX</p>
+            <p className="telemetry text-caption text-(--text-muted)">v5.6 // BIO-TEAL · NOINDEX</p>
           </header>
 
           <div>
@@ -80,7 +81,7 @@ export default function DesignPage() {
             <div className="grid gap-6 md:grid-cols-12">
               <div className="surface-chassis p-6 md:col-span-5">
                 <p className="telemetry text-caption text-(--structure)">.surface-chassis</p>
-                <p className="mt-3 text-body text-(--text-muted)">Hardware panel: 2px corners, cobalt hairline, registration brackets, carbon weave.</p>
+                <p className="mt-3 text-body text-(--text-muted)">Hardware panel: 2px corners, teal hairline, registration brackets, carbon weave.</p>
               </div>
               <div
                 className="relative h-64 overflow-hidden bg-cover bg-center md:col-span-7"

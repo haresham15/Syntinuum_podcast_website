@@ -26,7 +26,7 @@ function MiniWaveform({ slug }: { slug: string }) {
                 const bh = Math.max(2, Math.round(peak * (h - 2) * 10) / 10);
                 const x = Math.round(i * step * 10) / 10;
                 const y = Math.round(((h - bh) / 2) * 10) / 10;
-                const fill = i < 14 ? "var(--color-syn-green)" : i < 24 ? "var(--color-cobalt)" : "var(--text-muted)";
+                const fill = i < 14 ? "var(--color-signal-bright)" : i < 24 ? "var(--color-signal-mid)" : "var(--text-muted)";
                 return (
                     <rect
                         key={i}
@@ -46,7 +46,7 @@ function MiniWaveform({ slug }: { slug: string }) {
 
 /**
  * Broadcast cartridge card for the season decks. Shows the full uncropped 16:9 cover artwork inside
- * a cobalt-duotone optical frame (lifting to full colour on hover, focus or when its slide is active),
+ * a deep-teal duotone optical frame (lifting to full colour on hover, focus or when its slide is active),
  * paired with a machined anodized chassis lower dock holding episode code, domain tag, title, guests,
  * deterministic audio waveform sparkline, duration telemetry and PLAY / OPEN DOSSIER controls.
  */

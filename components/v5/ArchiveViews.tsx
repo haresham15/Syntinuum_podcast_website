@@ -88,10 +88,9 @@ export default function ArchiveViews({
 
     return (
         <div className="relative" onPointerOver={onPointerOver} onPointerLeave={() => setTone(null)}>
-            {/* Ambient light: one colour at a time, never blended with the other. */}
+            {/* Subtle monochrome bio-teal rim wash on card hover */}
             <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 bottom-0 -z-10 overflow-hidden">
-                <div className={`absolute inset-0 bg-[radial-gradient(50%_40%_at_70%_35%,color-mix(in_oklch,var(--color-syn-green)_14%,transparent),transparent_70%)] transition-opacity duration-700 ${tone === "life" ? "opacity-100" : "opacity-0"}`} />
-                <div className={`absolute inset-0 bg-[radial-gradient(50%_40%_at_30%_35%,color-mix(in_oklch,var(--color-syn-blue)_22%,transparent),transparent_70%)] transition-opacity duration-700 ${tone === "structure" ? "opacity-100" : "opacity-0"}`} />
+                <div className={`absolute inset-0 bg-[radial-gradient(50%_40%_at_55%_35%,color-mix(in_oklch,var(--color-signal-deep)_16%,transparent),transparent_70%)] transition-opacity duration-700 ${tone ? "opacity-100" : "opacity-0"}`} />
             </div>
 
             {/* View switcher and filters need JS; without it the decks render as native scroll rows. */}

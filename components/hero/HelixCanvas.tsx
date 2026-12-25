@@ -13,7 +13,7 @@ import { hashString, seededRandom } from "@/lib/audio/hash";
  * Syntinuum v5.5 Broadcast Valve:
  *  - Smooth borosilicate glass envelope (outer specular clearcoat + custom Fresnel/chromatic rim shell
  *    + thick neck lip; front-side only so alpha transparency stays crystal-clear over abyss canvas)
- *  - Double-helix bio-electric filament core (dual-frequency simplex flow shader, 22 base-pair rungs,
+ *  - Double-helix bio-teal filament core (dual-frequency simplex flow shader, 22 base-pair rungs,
  *    44 exact-seated socket nodes, central plasma spine, alpha-safe volumetric core halo)
  *  - 140 deterministic ionized vacuum motes orbiting inside the bulb chamber
  *  - Internal cathode stem & ceramic insulator so both strands mount physically into the base
@@ -24,9 +24,11 @@ import { hashString, seededRandom } from "@/lib/audio/hash";
  * One WebGL context per page. Frame loop pauses off-screen / hidden tab. Full disposal on unmount.
  */
 
-const GREEN = new THREE.Color("#00f08c");
-const BLUE = new THREE.Color("#0066ff");
-const COBALT = new THREE.Color("#2989ff");
+const SIGNAL_DEEP = new THREE.Color("#058490");
+const SIGNAL_MID = new THREE.Color("#04b2bc");
+const SIGNAL = new THREE.Color("#02cac8");
+const SIGNAL_BRIGHT = new THREE.Color("#17e8d9");
+const SIGNAL_CORE = new THREE.Color("#80f6e6");
 const VERMILION = "#ff3b1d";
 
 // Shared dimensional datums (1 unit = 1 sculpture meter)
@@ -85,9 +87,9 @@ const FILAMENT_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uShock;
 uniform float uEnergy;
-uniform vec3 uGreen;
-uniform vec3 uBlue;
-uniform vec3 uCobalt;
+uniform vec3 uSignalBright;
+uniform vec3 uSignalDeep;
+uniform vec3 uSignalCore;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying vec3 vView;
@@ -97,7 +99,7 @@ void main(){
   float flow = snoise(vec3(vUv.x * 5.2 - uTime * (0.65 + uEnergy * 0.65), vPos.y * 2.1, uTime * 0.16));
   flow += 0.55 * snoise(vec3(vUv.x * 13.0 - uTime * (1.15 + uEnergy * 0.9), vPos.x * 3.4, uTime * 0.28));
   float k = smoothstep(-0.55, 0.78, flow);
-  vec3 col = mix(uBlue, uGreen, k);
+  vec3 col = mix(uSignalDeep, uSignalBright, k);
 
   // Bright axial core (faces camera) + electric rim glow (grazing angle)
   float ndv = clamp(dot(vNormal, vView), 0.0, 1.0);
@@ -116,14 +118,14 @@ void main(){
 
   float gain = 0.85 + 0.55 * uEnergy + 0.2 * pulse;
   vec3 emission = col * (0.65 + 0.95 * k) * gain;
-  emission += mix(uCobalt, uGreen, k) * core * (0.55 + 0.35 * uEnergy);
-  emission += mix(uBlue, uGreen, 0.55) * fres * 0.85;
-  emission += mix(uGreen, vec3(0.95, 1.0, 0.98), 0.55) * (band * 2.4 + wake * 0.8);
+  emission += mix(uSignalCore, uSignalBright, k) * core * (0.55 + 0.35 * uEnergy);
+  emission += mix(uSignalDeep, uSignalBright, 0.55) * fres * 0.85;
+  emission += mix(uSignalBright, vec3(0.95, 1.0, 0.98), 0.55) * (band * 2.4 + wake * 0.8);
   emission *= (0.5 + 0.5 * endFade);
   gl_FragColor = vec4(emission, 1.0);
 }`;
 
-// Optical borosilicate shell: Fresnel rim, blue/green chromatic edge split, crisp studio softbox streaks.
+// Optical borosilicate shell: Fresnel rim, bio-teal tonal edge split, sleek studio softbox streaks.
 const GLASS_VERT = /* glsl */ `
 varying vec3 vNormal;
 varying vec3 vView;
@@ -142,9 +144,9 @@ void main(){
 const GLASS_FRAG = /* glsl */ `
 uniform float uEnergy;
 uniform float uShock;
-uniform vec3 uGreen;
-uniform vec3 uBlue;
-uniform vec3 uCobalt;
+uniform vec3 uSignalBright;
+uniform vec3 uSignalDeep;
+uniform vec3 uSignal;
 varying vec3 vNormal;
 varying vec3 vView;
 varying vec3 vWorldPos;
@@ -158,9 +160,9 @@ void main(){
   float fres = pow(max(1.0 - ndv, 1e-4), 2.8);
   float rimSharp = pow(max(1.0 - ndv, 1e-4), 5.2);
 
-  // Chromatic directional edge split (cobalt key left, bio-green rim right)
+  // Tonal directional edge split (mid-teal key left, bright seafoam rim right)
   float sideSplit = smoothstep(-0.65, 0.65, N.x);
-  vec3 rimCol = mix(uCobalt, uGreen, sideSplit);
+  vec3 rimCol = mix(uSignal, uSignalBright, sideSplit);
 
   // Two sleek curved studio softbox strip reflections (vertical lens-like streaks, not round blobs)
   vec3 R = reflect(-V, N);
@@ -176,17 +178,17 @@ void main(){
   // Keep interior crystal-clear so the double helix burns fiercely through obsidian glass
   vec3 color = rimCol * fres * (0.76 + 0.22 * uEnergy);
   color += vec3(0.88, 0.94, 1.0) * rimSharp * 0.62;
-  color += mix(vec3(0.82, 0.91, 1.0), uCobalt, 0.4) * keyStrip * 0.78;
-  color += mix(vec3(0.82, 1.0, 0.92), uGreen, 0.6) * fillStrip * 0.58;
+  color += mix(vec3(0.84, 0.96, 0.98), uSignal, 0.4) * keyStrip * 0.78;
+  color += mix(vec3(0.82, 1.0, 0.96), uSignalBright, 0.6) * fillStrip * 0.58;
   color += vec3(0.95, 0.98, 1.0) * topArc * 0.62;
-  color += mix(uCobalt, uGreen, sideSplit) * shockRing * (0.45 + fres * 0.9);
+  color += mix(uSignal, uSignalBright, sideSplit) * shockRing * (0.45 + fres * 0.9);
 
   float neckBoost = smoothstep(-0.35, -0.82, vWorldPos.y) * 0.22;
   float alpha = clamp(fres * 0.74 + keyStrip * 0.46 + fillStrip * 0.34 + topArc * 0.44 + shockRing * 0.28 + neckBoost + 0.02, 0.0, 0.92);
   gl_FragColor = vec4(color, alpha);
 }`;
 
-// Inner axial plasma spine + subtle core aura (strictly blue <-> green, alpha-safe additive)
+// Inner axial plasma spine + subtle core aura (unified bio-teal, alpha-safe additive)
 const SPINE_VERT = /* glsl */ `
 varying vec2 vUv;
 varying vec3 vNormal;
@@ -203,8 +205,8 @@ const SPINE_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uEnergy;
 uniform float uShock;
-uniform vec3 uGreen;
-uniform vec3 uBlue;
+uniform vec3 uSignalBright;
+uniform vec3 uSignalDeep;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying vec3 vView;
@@ -214,7 +216,7 @@ void main(){
   float wave = 0.5 + 0.5 * sin(vUv.y * 18.0 - uTime * (1.8 + uEnergy * 2.5));
   float spineDelta = (vUv.y - uShock) * 7.0;
   float shock = uShock < 0.0 ? 0.0 : exp(-(spineDelta * spineDelta));
-  vec3 col = mix(uBlue, uGreen, smoothstep(0.15, 0.85, vUv.y * 0.65 + wave * 0.35));
+  vec3 col = mix(uSignalDeep, uSignalBright, smoothstep(0.15, 0.85, vUv.y * 0.65 + wave * 0.35));
   float alpha = edge * vertical * (0.14 + 0.18 * uEnergy + 0.06 * wave + shock * 0.55);
   gl_FragColor = vec4(col * (1.1 + shock * 1.4), alpha);
 }`;
@@ -250,15 +252,15 @@ void main(){
 }`;
 
 const MOTE_FRAG = /* glsl */ `
-uniform vec3 uGreen;
-uniform vec3 uBlue;
+uniform vec3 uSignalCore;
+uniform vec3 uSignalMid;
 varying float vMix;
 varying float vAlpha;
 void main(){
   float d = length(gl_PointCoord - vec2(0.5));
   if (d > 0.5) discard;
   float soft = pow(max(1.0 - d * 2.0, 1e-4), 2.2);
-  vec3 col = mix(uBlue, uGreen, vMix);
+  vec3 col = mix(uSignalMid, uSignalCore, vMix);
   gl_FragColor = vec4(col * 1.45, soft * vAlpha);
 }`;
 
@@ -273,15 +275,15 @@ void main(){
 const HALO_FRAG = /* glsl */ `
 uniform float uEnergy;
 uniform float uShock;
-uniform vec3 uGreen;
-uniform vec3 uBlue;
+uniform vec3 uSignalMid;
+uniform vec3 uSignalDeep;
 varying vec2 vUv;
 void main(){
   vec2 p = vUv * 2.0 - 1.0;
   float r = length(p);
   float core = exp(-r * r * 3.2);
   float outer = exp(-r * r * 1.15);
-  vec3 col = mix(uBlue, uGreen, smoothstep(-0.55, 0.65, p.y));
+  vec3 col = mix(uSignalDeep, uSignalMid, smoothstep(-0.55, 0.65, p.y));
   float alpha = (core * 0.28 + outer * 0.14) * (0.85 + 0.48 * uEnergy + (uShock >= 0.0 ? 0.35 * sin(uShock * 3.14159) : 0.0));
   gl_FragColor = vec4(col, alpha * smoothstep(1.0, 0.15, r));
 }`;
@@ -417,9 +419,9 @@ function Sculpture() {
             uniforms: {
                 uEnergy: { value: 0.18 },
                 uShock: { value: -1 },
-                uGreen: { value: GREEN },
-                uBlue: { value: BLUE },
-                uCobalt: { value: COBALT },
+                uSignalBright: { value: SIGNAL_BRIGHT },
+                uSignalDeep: { value: SIGNAL_DEEP },
+                uSignal: { value: SIGNAL },
             },
             transparent: true,
             depthWrite: false,
@@ -450,20 +452,20 @@ function Sculpture() {
                 uTime: { value: 0 },
                 uShock: { value: -1 },
                 uEnergy: { value: 0.18 },
-                uGreen: { value: GREEN },
-                uBlue: { value: BLUE },
-                uCobalt: { value: COBALT },
+                uSignalBright: { value: SIGNAL_BRIGHT },
+                uSignalDeep: { value: SIGNAL_DEEP },
+                uSignalCore: { value: SIGNAL_CORE },
             },
             toneMapped: false,
         });
 
         // Base-pair rung bridges + exact-seated end-node socket spheres
         const rungGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 1, 8);
-        const rungMat = new THREE.MeshBasicMaterial({ color: "#2989ff", transparent: true, opacity: 0.68, toneMapped: false });
+        const rungMat = new THREE.MeshBasicMaterial({ color: "#04b2bc", transparent: true, opacity: 0.65, toneMapped: false });
         const rungs = new THREE.InstancedMesh(rungGeo, rungMat, RUNG_COUNT);
 
         const nodeGeo = new THREE.SphereGeometry(0.024, 12, 10);
-        const nodeMat = new THREE.MeshBasicMaterial({ color: "#00f08c", toneMapped: false });
+        const nodeMat = new THREE.MeshBasicMaterial({ color: "#17e8d9", toneMapped: false });
         const nodes = new THREE.InstancedMesh(nodeGeo, nodeMat, RUNG_COUNT * 2);
 
         const m = new THREE.Matrix4();
@@ -504,8 +506,8 @@ function Sculpture() {
                 uTime: { value: 0 },
                 uEnergy: { value: 0.18 },
                 uShock: { value: -1 },
-                uGreen: { value: GREEN },
-                uBlue: { value: BLUE },
+                uSignalBright: { value: SIGNAL_BRIGHT },
+                uSignalDeep: { value: SIGNAL_DEEP },
             },
             transparent: true,
             depthWrite: false,
@@ -521,8 +523,8 @@ function Sculpture() {
             uniforms: {
                 uEnergy: { value: 0.18 },
                 uShock: { value: -1 },
-                uGreen: { value: GREEN },
-                uBlue: { value: BLUE },
+                uSignalMid: { value: SIGNAL_MID },
+                uSignalDeep: { value: SIGNAL_DEEP },
             },
             transparent: true,
             depthWrite: false,
@@ -539,7 +541,7 @@ function Sculpture() {
 
         // Top crown filament cap ring tying the top of the strands optically
         const crownRingGeo = new THREE.TorusGeometry(HELIX_R * 0.78, 0.011, 10, 48);
-        const crownRingMat = new THREE.MeshStandardMaterial({ color: "#2989ff", metalness: 0.9, roughness: 0.25 });
+        const crownRingMat = new THREE.MeshStandardMaterial({ color: "#02cac8", metalness: 0.9, roughness: 0.25 });
 
         // Deterministic ionized motes orbiting inside the vacuum bulb
         const rand = seededRandom(hashString("syntinuum-motes-v55"));
@@ -568,8 +570,8 @@ function Sculpture() {
                 uEnergy: { value: 0.18 },
                 uShock: { value: -1 },
                 uPixelRatio: { value: Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 2) },
-                uGreen: { value: GREEN },
-                uBlue: { value: BLUE },
+                uSignalCore: { value: SIGNAL_CORE },
+                uSignalMid: { value: SIGNAL_MID },
             },
             transparent: true,
             depthWrite: false,
@@ -620,9 +622,9 @@ function Sculpture() {
         }
         fins.instanceMatrix.needsUpdate = true;
 
-        // Subtle recessed lower bio-electric telemetry ring
+        // Subtle recessed lower bio-teal telemetry ring
         const telRingGeo = new THREE.TorusGeometry(0.36, 0.008, 10, 72);
-        const telRingMat = new THREE.MeshBasicMaterial({ color: "#00f08c", transparent: true, opacity: 0.55, toneMapped: false });
+        const telRingMat = new THREE.MeshBasicMaterial({ color: "#17e8d9", transparent: true, opacity: 0.55, toneMapped: false });
 
         return {
             shellGeo,
@@ -816,8 +818,8 @@ function Sculpture() {
             <mesh ref={glassRef} geometry={parts.shellGeo} material={parts.glassShaderMat} renderOrder={2} />
 
             {/* Calibrated internal filament bounce illuminating the machined collar */}
-            <pointLight ref={innerLightRef} position={[0, 0.1, 0]} color={GREEN} intensity={2.6} distance={4.5} decay={2} />
-            <pointLight position={[0, -0.55, 0.25]} color={BLUE} intensity={1.8} distance={3.5} decay={2} />
+            <pointLight ref={innerLightRef} position={[0, 0.1, 0]} color={SIGNAL_BRIGHT} intensity={2.6} distance={4.5} decay={2} />
+            <pointLight position={[0, -0.55, 0.25]} color={SIGNAL_DEEP} intensity={1.8} distance={3.5} decay={2} />
         </group>
     );
 }
@@ -899,17 +901,17 @@ export default function HelixCanvas({
                 }}
                 aria-hidden
             >
-                {/* Studio broadcast softbox rig: crisp grazing reflections on dark carbon + glass */}
+                {/* Studio broadcast softbox rig: unified bio-teal + cool-white grazing reflections */}
                 <Environment resolution={256} frames={1}>
-                    <Lightformer form="rect" color="#2989ff" intensity={5.5} position={[-4.5, 0.8, 1.5]} rotation-y={Math.PI / 2} scale={[2.6, 7, 1]} />
-                    <Lightformer form="rect" color="#00f08c" intensity={4.2} position={[4.5, 0.3, 1.2]} rotation-y={-Math.PI / 2} scale={[2.2, 6.5, 1]} />
+                    <Lightformer form="rect" color="#02cac8" intensity={5.2} position={[-4.5, 0.8, 1.5]} rotation-y={Math.PI / 2} scale={[2.6, 7, 1]} />
+                    <Lightformer form="rect" color="#17e8d9" intensity={4.0} position={[4.5, 0.3, 1.2]} rotation-y={-Math.PI / 2} scale={[2.2, 6.5, 1]} />
                     <Lightformer form="ring" color="#f3f7ff" intensity={2.2} position={[0, 4.5, 2.2]} rotation-x={Math.PI / 2} scale={2.8} />
                     <Lightformer form="rect" color="#f3f7ff" intensity={1.8} position={[-1.8, -1.6, 4.0]} scale={[3, 0.4, 1]} />
                     <Lightformer form="rect" color="#0b152a" intensity={0.4} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[10, 10, 1]} />
                 </Environment>
-                <ambientLight intensity={0.18} color="#8aa8d8" />
-                <directionalLight position={[-3.5, 3, 4]} intensity={1.25} color="#a9cbff" />
-                <directionalLight position={[4, 0.5, -2]} intensity={0.95} color="#00f08c" />
+                <ambientLight intensity={0.18} color="#8ab8c4" />
+                <directionalLight position={[-3.5, 3, 4]} intensity={1.25} color="#a8f0ee" />
+                <directionalLight position={[4, 0.5, -2]} intensity={0.95} color="#17e8d9" />
                 <Sculpture />
             </Canvas>
         </div>

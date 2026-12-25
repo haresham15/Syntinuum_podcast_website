@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { getEpisodeById, getAllEpisodes, getRelatedEpisodes, toPlayerEpisode } from "@/lib/episodes";
 import { X_HANDLE, youtubeUrlFor } from "@/lib/content/platforms";
 import { episodeCode, formatReleaseDate, showNotesParagraphs, timecode } from "@/lib/episode-format";
+import { safeEpisodeAccent } from "@/lib/episode-accent";
 import KineticCarousel from "@/components/v5/KineticCarousel";
 import EpisodeJsonLd from "@/components/seo/EpisodeJsonLd";
 import PlayEpisodeButton from "@/components/player/PlayEpisodeButton";
@@ -74,13 +75,16 @@ export default async function EpisodePage({ params }: Params) {
         ...(episode.media.youtubeId ? [{ label: "YouTube", href: youtubeUrlFor(episode.media.youtubeId) }] : []),
     ];
 
+    const epAccent = safeEpisodeAccent(episode.media.accentHex) ?? "var(--structure)";
+
     return (
-        <main className="bg-(--surface) text-(--text)">
+        <main className="bg-(--surface) text-(--text)" style={{ ["--ep-accent" as string]: epAccent }}>
             <EpisodeJsonLd episode={episode} />
 
             {/* Broadcast studio header: cover in a chassis viewfinder, protocol telemetry, title, actions. */}
             <header className="relative isolate overflow-hidden pt-28 pb-16">
-                <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_20%_30%,color-mix(in_oklch,var(--color-syn-blue)_26%,transparent),transparent_70%),radial-gradient(40%_50%_at_85%_20%,color-mix(in_oklch,var(--color-syn-green)_10%,transparent),transparent_70%)]" />
+                <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_20%_30%,color-mix(in_oklch,var(--ep-accent)_22%,transparent),transparent_70%)]" />
+                <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(to_right,transparent,var(--ep-accent)_25%,var(--ep-accent)_75%,transparent)] opacity-60" />
 
                 <div className="page-container px-6 sm:px-10">
                     <Link href="/episodes" className="telemetry inline-flex min-h-11 items-center gap-2 text-caption text-(--text-muted) transition-colors hover:text-(--life) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--focus-ring)">

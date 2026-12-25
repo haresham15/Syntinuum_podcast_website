@@ -17,7 +17,7 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
     const [size, setSize] = useState({ w: 0, h: 0, dpr: 1 });
     const [hover, setHover] = useState<number | null>(null);
     const dragging = useRef(false);
-    const colors = useRef({ life: "#00f08c", structure: "#0066ff", head: "#ff3b1d", muted: "#8a9bb8" });
+    const colors = useRef({ life: "#17e8d9", structure: "#058490", head: "#ff3b1d", muted: "#8a9bb8" });
     const pendingSeek = useRef<number | null>(null);
     const raf = useRef(0);
 
@@ -63,8 +63,8 @@ export default function WaveformScrubber({ slug, size: variant = "deck" }: { slu
         const styles = getComputedStyle(canvas);
         const read = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
         colors.current = {
-            life: read("--color-syn-green", "#00f08c"),
-            structure: read("--color-syn-blue", "#0066ff"),
+            life: read("--color-signal-bright", "#17e8d9"),
+            structure: read("--color-signal-deep", "#058490"),
             head: read("--color-vermilion", "#ff3b1d"),
             muted: read("--text-muted", "#8a9bb8"),
         };
