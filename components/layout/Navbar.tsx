@@ -245,6 +245,14 @@ export default function Navbar({ latest }: { latest: PlayerEpisode }) {
                     </ul>
                     <button
                         type="button"
+                        onClick={() => window.dispatchEvent(new Event('syntinuum:open-palette'))}
+                        aria-label="Open quick tuner (Command+K)"
+                        className={`telemetry hidden min-h-9 items-center gap-1 rounded-[2px] border border-(--hairline) px-2.5 text-[11px] text-(--text-muted) transition-colors hover:border-(--structure) hover:text-(--life) md:inline-flex md:group-data-[compact=true]/island:hidden [@media(scripting:none)]:hidden ${ring}`}
+                    >
+                        <span aria-hidden>⌘K</span>
+                    </button>
+                    <button
+                        type="button"
                         onClick={() => audioStore.getState().load(latest, { autoplay: true })}
                         aria-label={`Listen now: ${latest.title}`}
                         className={`ml-1 inline-flex min-h-11 items-center gap-2.5 rounded-[2px] bg-(--cta-bg) px-4 text-sm font-semibold tracking-wide text-(--cta-ink) transition-[filter] hover:brightness-110 md:ml-2 [@media(scripting:none)]:hidden ${ring}`}

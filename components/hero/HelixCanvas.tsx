@@ -408,6 +408,7 @@ function Sculpture() {
     const telemetryRingRef = useRef<THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>>(null);
     const innerLightRef = useRef<THREE.PointLight>(null);
     const energySmoothed = useRef(0.18);
+    const yawOffsetRef = useRef(0);
 
     const parts = useMemo(() => {
         const shellGeo = new THREE.LatheGeometry(bulbProfile(), 96);
@@ -771,15 +772,31 @@ function Sculpture() {
             innerLightRef.current.intensity = 2.4 + e * 2.8 + (shock >= 0 ? 3.5 * Math.sin(shock * Math.PI) : 0);
         }
 
-        // Idle spin + audio cadence + scroll dolly (180° turn + camera push through the pin)
+        // Idle spin + audio cadence + scroll dolly + damped pointer drag-to-inspect (springs back on release)
         const d = heroSignal.dolly;
         const recoil = shock >= 0 ? Math.sin(shock * Math.PI) * 0.14 : 0;
-        g.rotation.y = t * (0.20 + (isPlaying ? 0.08 : 0)) + d * Math.PI;
+        const targetYaw = heroSignal.dragging ? heroSignal.dragYaw : 0;
+        const targetPitch = heroSignal.dragging ? heroSignal.dragPitch : -state.pointer.y * 0.11;
+        yawOffsetRef.current = THREE.MathUtils.damp(
+            yawOffsetRef.current,
+            targetYaw,
+            heroSignal.dragging ? 12 : 4.5,
+            dt,
+        );
+        g.rotation.y = t * (0.20 + (isPlaying ? 0.08 : 0)) + d * Math.PI + yawOffsetRef.current;
         g.position.z = THREE.MathUtils.damp(g.position.z, d * 1.45 - recoil, 6, dt);
         g.position.y = THREE.MathUtils.damp(g.position.y, 0.08 + Math.sin(t * 0.9) * 0.032, 4, dt);
-        // Subtle tactile lean toward pointer
-        g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -state.pointer.y * 0.11, 4.5, dt);
-        g.rotation.z = THREE.MathUtils.damp(g.rotation.z, -state.pointer.x * 0.08, 4.5, dt);
+        g.rotation.x = THREE.MathUtils.damp(
+            g.rotation.x,
+            targetPitch,
+            heroSignal.dragging ? 12 : 4.5,
+            dt,
+        );
+        g.rotation.z = THREE.MathUtils.damp(g.rotation.z, heroSignal.dragging ? 0 : -state.pointer.x * 0.08, 4.5, dt);
+
+        // Subtle scroll-linked camera elevation as Act 1 scrolls out
+        state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, -0.1 + d * 0.42, 6, dt);
+        state.camera.lookAt(0, 0.08 + d * 0.08, 0);
     });
 
     return (

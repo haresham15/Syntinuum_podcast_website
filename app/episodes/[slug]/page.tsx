@@ -94,7 +94,10 @@ export default async function EpisodePage({ params }: Params) {
 
                     <div className="mt-10 grid items-center gap-10 md:grid-cols-12 md:gap-12">
                         <CoverTilt className="mx-auto w-full max-w-[520px] md:col-span-5 md:mx-0">
-                            <div className="surface-chassis p-2.5">
+                            <div
+                                className="surface-chassis p-2.5"
+                                style={{ viewTransitionName: `cover-${episode.slug}` }}
+                            >
                                 <Image src={episode.media.coverImage} alt={`Cover art for ${episode.title}`} width={1280} height={720} priority sizes="(min-width: 768px) 40vw, 90vw" className="aspect-video w-full object-cover" />
                             </div>
                         </CoverTilt>

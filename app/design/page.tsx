@@ -85,7 +85,7 @@ export default function DesignPage() {
               </div>
               <div
                 className="relative h-64 overflow-hidden bg-cover bg-center md:col-span-7"
-                style={{ backgroundImage: "url(/media/s3/3.png)" }}
+                style={{ backgroundImage: "url(/media/s3/3.webp)" }}
               >
                 <div className="surface-glass-hud absolute inset-x-6 bottom-6 p-5">
                   <p className="telemetry text-caption text-(--life)">.surface-glass-hud</p>
@@ -94,7 +94,7 @@ export default function DesignPage() {
               </div>
               <div className="surface-poster cover-duotone aspect-[4/5] md:col-span-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/media/s2/3.png" alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <img src="/media/s2/3.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
                 <div className="absolute inset-x-0 bottom-0 z-[2] p-5">
                   <p className="telemetry text-caption text-(--text-muted)">.surface-poster + .cover-duotone (hover)</p>
                 </div>

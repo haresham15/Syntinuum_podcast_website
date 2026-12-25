@@ -137,7 +137,10 @@ export default function PlayerDeck() {
                         animate={{ y: 0, opacity: 1 }}
                         transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26, mass: 0.9 }}
                         className="deck surface-glass-hud pointer-events-auto relative flex w-full items-center gap-3 px-3 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:h-[68px] md:max-w-[860px] md:gap-4 md:rounded-[2px] md:p-0 md:pr-4 md:pl-3"
-                        style={{ ["--ep-accent" as string]: safeEpisodeAccent(episode.accentHex) ?? "var(--structure)" }}
+                        style={{
+                            ["--ep-accent" as string]: safeEpisodeAccent(episode.accentHex) ?? "var(--structure)",
+                            viewTransitionName: "player-deck",
+                        }}
                     >
                         <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 hidden h-px bg-[linear-gradient(to_right,transparent,var(--ep-accent)_25%,var(--ep-accent)_75%,transparent)] opacity-75 md:block" />
                         <MobileProgress />

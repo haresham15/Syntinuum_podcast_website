@@ -92,6 +92,7 @@ export default function EpisodeCard({
                 tabIndex={-1}
                 aria-hidden
                 className="cover-duotone relative block aspect-video w-full overflow-hidden border-b border-(--hairline) bg-(--surface-raised)"
+                style={{ viewTransitionName: `cover-${ep.slug}` }}
             >
                 <Image
                     src={ep.media.coverImage}

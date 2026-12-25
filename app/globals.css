@@ -268,3 +268,24 @@ html {
 .display-fit {
   font-size: min(var(--text-display-1), 9.5cqi);
 }
+
+/* Native CSS View Transitions (cross-document/MPA loads): 280ms shutter/crossfade + pinned audio deck layer. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out-expo);
+  }
+  ::view-transition-group(*) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out-expo);
+  }
+  ::view-transition-group(player-deck),
+  ::view-transition-old(player-deck),
+  ::view-transition-new(player-deck) {
+    animation: none;
+  }
+}

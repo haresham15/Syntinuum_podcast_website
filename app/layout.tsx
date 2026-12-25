@@ -8,7 +8,9 @@ import { clsx } from "clsx";
 import Navbar from "@/components/layout/Navbar";
 import Act7Curtain from "@/components/acts/Act7Curtain";
 import Providers from "@/components/providers/Providers";
-import { getLatestEpisode, toPlayerEpisode } from "@/lib/episodes";
+import { getAllEpisodes, getLatestEpisode, toPlayerEpisode } from "@/lib/episodes";
+import { episodeCode } from "@/lib/episode-format";
+import type { PaletteEpisode } from "@/components/layout/CommandPalette";
 
 // v5 type system: Syne 800 display, Space Grotesk structure and body, Instrument Serif italic accent, JetBrains Mono telemetry.
 const syne = Syne({ subsets: ["latin"], weight: "800", variable: "--font-syne", display: "swap" });
@@ -122,11 +124,24 @@ export const viewport = {
     maximumScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const allEpisodes = await getAllEpisodes();
+    const paletteEpisodes: PaletteEpisode[] = [...allEpisodes]
+        .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
+        .map((ep) => ({
+            slug: ep.slug,
+            code: episodeCode(ep.season, ep.episodeNumber),
+            title: ep.title,
+            guestNames: ep.guests.map((g) => g.name).join(" & "),
+            orgs: [...new Set(ep.guests.map((g) => g.organization).filter(Boolean))].join(" · "),
+            domains: ep.domains as string[],
+            player: toPlayerEpisode(ep),
+        }));
+
     return (
         <html
             lang="en"
@@ -141,7 +156,7 @@ export default function RootLayout({
                 )}
             >
                 <Navbar latest={toPlayerEpisode(getLatestEpisode())} />
-                <Providers>
+                <Providers paletteEpisodes={paletteEpisodes}>
                     {/* Opaque and above the footer: the page lifts away to reveal the curtain footer. */}
                     <div className="relative z-10 bg-(--surface)">{children}<div aria-hidden data-curtain-sentinel /></div>
                     <Act7Curtain />

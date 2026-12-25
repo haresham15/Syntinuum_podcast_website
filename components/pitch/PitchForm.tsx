@@ -22,9 +22,9 @@ const PITCH_MAX = 1500;
 
 const FOCUS = "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion";
 const INPUT_BASE = "block w-full bg-transparent text-body-lg text-(--text) outline-none transition-colors placeholder:text-(--text-muted) aria-[invalid=true]:border-vermilion";
-// 2px amber-ink underline on focus (1px border + 1px shadow)
+// 2px vermilion underline on focus (1px border + 1px shadow)
 const INPUT = `${INPUT_BASE} border-0 border-b border-(--text)/40 px-0 py-3 focus:border-vermilion focus:shadow-[0_1px_0_0_var(--color-vermilion)]`;
-// Textarea gets a hairline box; focus thickens it to 2px amber-ink
+// Textarea gets a hairline box; focus thickens it to 2px vermilion
 const TEXTAREA = `${INPUT_BASE} border border-(--text)/40 px-3 py-3 focus:border-vermilion focus:shadow-[inset_0_0_0_1px_var(--color-vermilion)]`;
 
 function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: string; children: React.ReactNode }) {
