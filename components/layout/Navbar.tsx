@@ -300,6 +300,18 @@ export default function Navbar({ latest }: { latest: PlayerEpisode }) {
                                 <li key={item.name}>{link(item, true)}</li>
                             ))}
                         </ul>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                skipRestore.current = true;
+                                setOpen(false);
+                                requestAnimationFrame(() => window.dispatchEvent(new Event('syntinuum:open-palette')));
+                            }}
+                            className={`telemetry mt-8 inline-flex min-h-12 items-center justify-between rounded-[2px] border border-(--structure) px-4 text-caption text-(--text) transition-colors hover:border-(--life) hover:text-(--life) ${ring}`}
+                        >
+                            <span>SEARCH EPISODES &amp; SFX</span>
+                            <span aria-hidden className="text-(--text-muted)">⌘K</span>
+                        </button>
                     </div>
                 </div>
             )}

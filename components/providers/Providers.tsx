@@ -5,6 +5,7 @@ import AudioEngine from "@/components/player/AudioEngine";
 import PlayerDeck from "@/components/player/PlayerDeck";
 import SmoothScroll from "@/components/scroll/SmoothScroll";
 import CommandPalette, { type PaletteEpisode } from "@/components/layout/CommandPalette";
+import ShortcutSheet from "@/components/layout/ShortcutSheet";
 
 /**
  * Client-side app shell for the root layout. Keeps layout.tsx a server component.
@@ -25,6 +26,7 @@ export default function Providers({
             <PlayerDeck />
             <AudioEngine />
             <CommandPalette episodes={paletteEpisodes} />
+            <ShortcutSheet />
         </>
     );
 }

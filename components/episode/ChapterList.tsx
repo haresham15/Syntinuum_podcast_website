@@ -6,6 +6,7 @@ import { audioStore, useAudio } from "@/lib/audio/store";
 import type { Chapter, PlayerEpisode } from "@/lib/content/types";
 import { formatTime } from "@/components/player/format-time";
 import { playFoley } from "@/lib/audio/foley";
+import { copyToClipboard } from "@/lib/clipboard";
 
 /** Chapter rows that load the episode if needed, seek and play, plus copy-timestamp deep links. */
 export default function ChapterList({ episode, chapters }: { episode: PlayerEpisode; chapters: Chapter[] }) {
@@ -29,29 +30,7 @@ export default function ChapterList({ episode, chapters }: { episode: PlayerEpis
 
     const copyLink = async (timeSeconds: number, idx: number) => {
         const url = `${window.location.origin}/episodes/${episode.slug}?t=${Math.floor(timeSeconds)}`;
-        let ok = false;
-        try {
-            await navigator.clipboard.writeText(url);
-            ok = true;
-        } catch {
-            // Fallback when clipboard permission is unavailable.
-            const ta = document.createElement("textarea");
-            ta.value = url;
-            ta.setAttribute("readonly", "");
-            ta.style.position = "fixed";
-            ta.style.top = "0";
-            ta.style.left = "0";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            try {
-                ta.select();
-                ok = document.execCommand("copy");
-            } catch {
-                ok = false;
-            } finally {
-                ta.remove();
-            }
-        }
+        const ok = await copyToClipboard(url);
         if (!ok) return;
         playFoley("click");
         setCopiedIdx(idx);

@@ -280,7 +280,7 @@ export default function CommandPalette({ episodes }: { episodes: PaletteEpisode[
 
                 <div className="telemetry flex flex-wrap items-center justify-between gap-3 border-t border-(--hairline) px-4 py-2.5 text-[11px] text-(--text-muted)">
                     <span>↑↓ MOVE · ↵ OPEN · ESC CLOSE</span>
-                    <span>SPACE PLAY/PAUSE · ←/→ SEEK</span>
+                    <span>SPACE PLAY/PAUSE · ←/→ SEEK · ? KEYS</span>
                 </div>
             </div>
         </dialog>

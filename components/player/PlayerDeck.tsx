@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronUp, Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { Check, ChevronUp, Link2, Loader2, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { audioStore, useAudio, SKIP_BACK_SECONDS, SKIP_FORWARD_SECONDS } from "@/lib/audio/store";
+import { playFoley } from "@/lib/audio/foley";
+import { copyToClipboard } from "@/lib/clipboard";
 import { safeEpisodeAccent } from "@/lib/episode-accent";
 import type { PlayerEpisode } from "@/lib/content/types";
 import { restoreLast } from "./AudioEngine";
@@ -52,6 +54,46 @@ function RateButton() {
     );
 }
 
+function CopyTimestampButton({ slug }: { slug: string }) {
+    const [copiedAt, setCopiedAt] = useState<number | null>(null);
+    const timerRef = useRef<number | null>(null);
+
+    useEffect(
+        () => () => {
+            if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        },
+        [],
+    );
+
+    const onCopy = async () => {
+        const t = Math.floor(audioStore.getState().currentTime);
+        const url = `${window.location.origin}/episodes/${slug}?t=${t}`;
+        if (!(await copyToClipboard(url))) return;
+        playFoley("click");
+        setCopiedAt(t);
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        timerRef.current = window.setTimeout(() => setCopiedAt(null), 1800);
+    };
+
+    const copied = copiedAt !== null;
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => void onCopy()}
+                aria-label={copied ? `Copied link at ${formatTime(copiedAt)}` : "Copy link at current timestamp"}
+                title="Copy link at current timestamp"
+                className={`${iconBtn} hidden rounded-[2px] md:grid`}
+            >
+                {copied ? <Check size={16} className="text-(--life)" aria-hidden /> : <Link2 size={16} aria-hidden />}
+            </button>
+            <span aria-live="polite" className="sr-only">
+                {copied ? `Copied link at ${formatTime(copiedAt)}` : ""}
+            </span>
+        </>
+    );
+}
+
 const INTERACTIVE_ROLES = new Set([
     "button", "menuitem", "tab", "checkbox", "switch", "option", "combobox", "slider", "textbox", "radio",
 ]);
@@ -90,14 +132,22 @@ export default function PlayerDeck() {
         return unsub;
     }, []);
 
-    // Space toggles playback unless focus is on a control.
+    // Space toggles playback and Left/Right arrows seek unless focus is on a control.
     useEffect(() => {
         if (!hasEpisode) return;
         const onKey = (e: KeyboardEvent) => {
-            if (e.code !== "Space" || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
             if (isInteractiveTarget(e.target)) return;
-            e.preventDefault();
-            void audioStore.getState().toggle();
+            if (e.code === "Space" && !e.repeat) {
+                e.preventDefault();
+                void audioStore.getState().toggle();
+            } else if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                audioStore.getState().skip(SKIP_BACK_SECONDS);
+            } else if (e.key === "ArrowRight") {
+                e.preventDefault();
+                audioStore.getState().skip(SKIP_FORWARD_SECONDS);
+            }
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
@@ -256,6 +306,7 @@ function Body({ episode, status }: { episode: PlayerEpisode; status: string }) {
                 </div>
             )}
 
+            {!failed && <CopyTimestampButton slug={episode.slug} />}
             {!failed && <RateButton />}
             <PlatformHandoff episode={episode} className={failed ? "" : "hidden md:block"} />
         </>
